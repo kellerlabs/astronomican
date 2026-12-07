@@ -1,0 +1,190 @@
+{
+  "source": "Warhammer Event Companion v1.2, Base Size Guide (last updated June 2026)",
+  "bases": [
+    {
+      "type": "Citadel compatible",
+      "shape": "round",
+      "diameter": 25,
+      "inner_diameter": 21.26,
+      "inner_height": 2.5,
+      "default_magnet_count": 1,
+      "default_floor_thickness": 0.4
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "round",
+      "diameter": 28.5,
+      "inner_diameter": null,
+      "inner_height": null,
+      "default_magnet_count": 1,
+      "default_floor_thickness": 0.4
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "round",
+      "diameter": 32,
+      "inner_diameter": 27.3,
+      "inner_height": 2.8,
+      "default_magnet_count": 1,
+      "default_floor_thickness": 0.4
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "round",
+      "diameter": 40,
+      "inner_diameter": null,
+      "inner_height": null,
+      "default_magnet_count": 3,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "round",
+      "diameter": 50,
+      "inner_diameter": null,
+      "inner_height": null,
+      "default_magnet_count": 3,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "round",
+      "diameter": 60,
+      "inner_diameter": 59.85,
+      "inner_height": 2.8,
+      "default_magnet_count": 3,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "round",
+      "diameter": 80,
+      "inner_diameter": null,
+      "inner_height": null,
+      "default_magnet_count": 3,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "round",
+      "diameter": 90,
+      "inner_diameter": null,
+      "inner_height": null,
+      "default_magnet_count": 3,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "round",
+      "diameter": 100,
+      "inner_diameter": null,
+      "inner_height": null,
+      "default_magnet_count": 3,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "round",
+      "diameter": 120,
+      "inner_diameter": null,
+      "inner_height": null,
+      "default_magnet_count": 3,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "round",
+      "diameter": 130,
+      "inner_diameter": null,
+      "inner_height": null,
+      "default_magnet_count": 3,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "round",
+      "diameter": 160,
+      "inner_diameter": null,
+      "inner_height": null,
+      "default_magnet_count": 3,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "oval",
+      "length": 60,
+      "width": 35.5,
+      "inner_length": null,
+      "inner_width": null,
+      "inner_height": null,
+      "default_magnet_count": 2,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "oval",
+      "length": 75,
+      "width": 42,
+      "inner_length": null,
+      "inner_width": null,
+      "inner_height": null,
+      "default_magnet_count": 2,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "oval",
+      "length": 90,
+      "width": 52.5,
+      "inner_length": null,
+      "inner_width": null,
+      "inner_height": null,
+      "default_magnet_count": 2,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "oval",
+      "length": 105,
+      "width": 70,
+      "inner_length": null,
+      "inner_width": null,
+      "inner_height": null,
+      "default_magnet_count": 2,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "oval",
+      "length": 120,
+      "width": 92,
+      "inner_length": null,
+      "inner_width": null,
+      "inner_height": null,
+      "default_magnet_count": 2,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "oval",
+      "length": 150,
+      "width": 95,
+      "inner_length": null,
+      "inner_width": null,
+      "inner_height": null,
+      "default_magnet_count": 2,
+      "default_floor_thickness": 0.6
+    },
+    {
+      "type": "Citadel compatible",
+      "shape": "oval",
+      "length": 170,
+      "width": 109,
+      "inner_length": null,
+      "inner_width": null,
+      "inner_height": null,
+      "default_magnet_count": 2,
+      "default_floor_thickness": 0.6
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+---
+paths: ["**/*.scad"]
+---
+
+# OpenSCAD Guidelines
+
+Follows HomeRacker's [OpenSCAD rules](https://github.com/kellerlabs/homeracker/blob/main/.claude/rules/openscad.md); the points below matter most here.
+
+## Composing Geometry
+
+- Use [BOSL2](https://github.com/BelfrySCAD/BOSL2/wiki) and check its wiki before writing custom geometry.
+- Build a part as a parent with attached children (`attach`/`align`/`position`). No `union()`, `difference()` or `intersection()` around siblings: cutters go into `diff()` with tags.
+- Position with anchors. A bare `move()` only places geometry inside its own `attachable()` box; any other offset is a named directional shift (`up`, `right`) after an `attach`/`position`.
+- Model modules are attachables with a correct bounding box and `anchor`/`spin`/`orient` parameters.
+
+## Data
+
+- Base dimensions come from [data/bases.json](../../data/bases.json) via `import()`. Customizer dropdowns list the same sizes, so keep both in sync.
+- Unmeasured values are `null` (OpenSCAD `undef`); modules assert on them with a message naming what to measure.
+
+## Constants and Colors
+
+- Shared values (`KL_TOLERANCE`, `KL_PRINTING_LAYER_HEIGHT`, `KL_PRINTING_LAYER_WIDTH`, `KL_EPSILON`) and colors come from [essentials/lib/constants.scad](../../models/essentials/lib/constants.scad). Derive chamfers, floors and walls from the layer constants.
+- Each lib sets its primary color from those colors and wraps its parts in `recolor(...)`, which also colors the faces cut by `diff()`. Parts files never color a lib module from outside.
+
+## Debug Parameters
+
+- Every parts file has a `/* [Debug Parameters] */` section with `debug_colors`, `debug_anchors` and `disable_chamfer`, passed to the lib module or, for anchors, as a `show_anchors()` child.
+
+## Naming
+
+- Descriptive names (`inner_diameter`, `ring_radius`), loop counters excepted. Locals in modules and functions carry a leading underscore.
+- Every constant carries the `KL_` prefix plus the library name (`KL_BASE_INSERT_FIT_CLEARANCE`).
+- No GW trademarks or faction names in identifiers, file or folder names. See [AGENTS.md](../../AGENTS.md#%EF%B8%8F-trademarks-and-ip).
+
+## Formatting
+
+- The `scadfmt` pre-commit hook formats every `.scad` file. Use `// fmt: off` / `// fmt: on` only for hand-aligned tables.
+
+## Quality and Customizer
+
+- `$fn = 100` in parts files, lower in tests.
+- Group parameters with `/* [Section] */`, internals under `/* [Hidden] */`.
+- Assert on critical parameters (sizes that don't fit, too-shallow pockets) with a message the user can act on.
+
+## File Organization
+
+- Printable models: `models/<model>/parts/`. Library modules: `models/<model>/lib/`. Tests: `models/<model>/test/`.
+- `include <BOSL2/std.scad>` for BOSL2, relative paths for same-model includes.
+
+## Catalog Render PNGs
+
+- Regenerate a part's PNG with `scadm export-png models/<model>/parts/<file>.scad` (full F6 render). It lands in `parts/renders/`.
+- Dark models use `--colorscheme Metallic`.
+- Update the model's README 📸 Catalog and [models/README.md](../../models/README.md).
