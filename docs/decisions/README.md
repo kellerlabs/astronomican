@@ -1,0 +1,11 @@
+# 📋 Decision Records
+
+Lightweight records capturing the **why** behind architecture, tooling and workflow decisions.
+
+## Active Decisions
+
+| Decision | Date | Summary |
+|---|---|---|
+| [match-colors-to-bambu-lab-pla](match-colors-to-bambu-lab-pla.md) | 2026-12-07 | Shared `KL_` colors use Bambu Lab PLA hex codes; charcoal renders as `#333333` |
+| [name-without-gw-trademarks](name-without-gw-trademarks.md) | 2026-12-07 | Names stay free of GW trademarks and faction names; descriptions only state fit and carry a disclaimer |
+| [read-base-sizes-from-json](read-base-sizes-from-json.md) | 2026-12-07 | `data/bases.json` holds nominal and measured base sizes; OpenSCAD reads it via `import()` |
