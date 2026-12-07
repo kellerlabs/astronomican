@@ -45,7 +45,7 @@ Games Workshop enforces its trademarks against third-party listings, free files 
 ## 💻 Terminal Session Setup
 
 1. `git fetch origin && git rebase origin/main`
-2. `python -m venv .venv && pip install -r requirements.txt` once, then `source .venv/Scripts/activate` (Windows) or `source .venv/bin/activate`
+2. `source .venv/Scripts/activate` (Windows) or `source .venv/bin/activate`; on a fresh clone run `python -m venv .venv` first, then `pip install -r requirements.txt` inside it
 3. `scadm install` if OpenSCAD or a library in `scadm.json` is missing or out of date
 4. `pre-commit install --hook-type pre-commit --hook-type commit-msg` once
 

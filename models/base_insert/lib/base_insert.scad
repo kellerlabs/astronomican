@@ -59,11 +59,11 @@ function round_base(diameter) =
  * Returns how many pockets fit on a ring, 1 for a single centred pocket, 0 if none fits.
  *
  * Parameters:
- *   ring_radius (number): largest ring radius the insert allows; negative when even a centred pocket doesn't fit.
- *   pocket_spacing (number): minimum distance between pocket centres, pocket diameter plus wall.
+ *   ring_radius (number): radius of the ring the pockets sit on; negative when even a centred pocket doesn't fit.
+ *   pocket_spacing (number): minimum distance between pocket centres, chamfered pocket mouth plus wall.
  *
  * Usage:
- *   max_magnets_on_ring(5.28, 7.7)  // 3
+ *   max_magnets_on_ring(5.28, 8.5)  // 3
  */
 function max_magnets_on_ring(ring_radius, pocket_spacing) =
   ring_radius < 0 ? 0
@@ -113,17 +113,19 @@ module base_insert(inner_diameter, inner_height, magnet_count = 1,
   _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE;
   _hole_depth = _height - floor_thickness;
   _chamfer = disable_chamfer ? 0 : KL_BASE_INSERT_CHAMFER;
+  _pocket_spacing = _hole_diameter + 2 * _chamfer + KL_BASE_INSERT_MIN_WALL;                       // wall measured between chamfered pocket mouths
   _max_ring_radius = _diameter / 2 - _hole_diameter / 2 - _chamfer * 2 - KL_BASE_INSERT_MIN_WALL;  // wall measured at the chamfered top
-  _max_magnet_count = max_magnets_on_ring(_max_ring_radius, _hole_diameter + KL_BASE_INSERT_MIN_WALL);
+  _ring_limit = is_undef(magnet_ring_radius) ? _max_ring_radius : magnet_ring_radius;
+  _max_magnet_count = _max_ring_radius < 0 ? 0 : max_magnets_on_ring(_ring_limit, _pocket_spacing);
   _magnet_count = min(magnet_count, _max_magnet_count);
-  _ring_radius = _magnet_count == 1 ? 0 : is_undef(magnet_ring_radius) ? _max_ring_radius : magnet_ring_radius;
+  _ring_radius = _magnet_count == 1 ? 0 : _ring_limit;
 
   assert(is_int(magnet_count) && magnet_count >= 1, "magnet_count must be a positive integer");
   assert(_max_magnet_count >= 1, str("A ", _diameter, "mm insert is too small for a ", magnet_diameter, "mm magnet"));
   assert(_ring_radius <= _max_ring_radius, str("Magnet pockets don't fit inside a ", _diameter, "mm insert"));
-  assert(_magnet_count < 2 || 2 * _ring_radius * sin(180 / _magnet_count) >= _hole_diameter + KL_BASE_INSERT_MIN_WALL, str(_magnet_count, " magnets overlap on a ", _ring_radius, "mm ring"));
+  assert(_magnet_count < 2 || 2 * _ring_radius * sin(180 / _magnet_count) >= _pocket_spacing, str(_magnet_count, " magnets overlap on a ", _ring_radius, "mm ring"));
   if (magnet_count > _max_magnet_count)
-    echo(str("WARNING: a ", _diameter, "mm insert fits at most ", _max_magnet_count, " magnets of ", magnet_diameter, "mm, rendering ", _max_magnet_count, " instead of ", magnet_count));
+    echo(str("WARNING: a ", _diameter, "mm insert fits at most ", _max_magnet_count, " magnets of ", magnet_diameter, "mm on a ", _ring_limit, "mm ring, rendering ", _max_magnet_count, " instead of ", magnet_count));
   if (_protrusion > 0)
     echo(str("WARNING: floor and magnet need ", _height, "mm, the insert sticks out ", _protrusion, "mm below the base rim"));
 

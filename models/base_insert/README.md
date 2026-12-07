@@ -27,7 +27,7 @@ Base defaults: one magnet on a 0.4 mm floor up to 32 mm, three magnets on a 0.6 
 
 ⚠️ Check the console for warnings:
 
-- A magnet count above what fits renders the maximum instead: 3 on a 25 mm base, 6 on a 32 mm base.
+- A magnet count above what fits on the ring renders the maximum instead: 3 on a 25 mm base, 5 on a 32 mm base, 18 on a 60 mm base.
 - Floor plus magnet taller than the hollow sticks out below the base rim, so the model stands on the insert. The 25 mm base (2.5 mm hollow) takes at most a 0.4 mm floor under a 2 mm magnet.
 
 An unmeasured base stops with an error naming the missing value.
