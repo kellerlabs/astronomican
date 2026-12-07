@@ -10,6 +10,11 @@ $fn = 32;
 assert(round_base(25).inner_diameter == 21.26);
 assert(is_undef(round_base(40).inner_height));
 
+// Base defaults: one magnet on a thin floor for small bases, three on a thicker floor above
+assert(round_base(32).default_magnet_count == 1 && round_base(32).default_floor_thickness == 0.4);
+assert(round_base(60).default_magnet_count == 3 && round_base(60).default_floor_thickness == 0.6);
+assert(len([for (base = KL_BASES.bases) if (base.shape == "oval" && base.default_magnet_count != 2) base]) == 0);
+
 // Magnet limits: none, centred only, ring
 assert(max_magnets_on_ring(-1, 7.7) == 0);
 assert(max_magnets_on_ring(3, 7.7) == 1);

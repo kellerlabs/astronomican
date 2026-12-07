@@ -7,7 +7,7 @@ A round insert that fills the hollow underside of a miniature base and holds 6x2
 ## 🔧 How
 
 1. Measure the base hollow: inner diameter (the smallest value, the wall tapers) and inner height. Add both to [data/bases.json](../../data/bases.json), or enter them in the Customizer.
-2. Open `parts/base_insert.scad` in OpenSCAD, pick the base size and magnet count in the **Customizer**.
+2. Open `parts/base_insert.scad` in OpenSCAD, pick the base size in the **Customizer**. Magnet count and floor follow the base defaults unless you set them.
 3. Print tray side down. Drop the magnets in **North pole up**, glue them with CA gel, then glue the insert into the base.
 
 | Parameter | Default | Description |
@@ -15,13 +15,15 @@ A round insert that fills the hollow underside of a miniature base and holds 6x2
 | `base_diameter` | `25` | Nominal base diameter; looks up the measured values in `bases.json` |
 | `inner_diameter` | `0` | Measured inner diameter; `0` takes the value from `bases.json` |
 | `inner_height` | `0` | Measured inner height, also the insert height; `0` takes the value from `bases.json` |
-| `magnet_count` | `1` | One magnet sits centred, more spread evenly on a ring as far out as the wall allows; capped at what fits |
+| `magnet_count` | `0` | One magnet sits centred, more spread evenly on a ring as far out as the wall allows; capped at what fits. `0` takes the base default from `bases.json` |
 | `magnet_diameter` | `6` | Magnet diameter; the pocket adds 0.5 mm |
 | `magnet_height` | `2` | Magnet height |
-| `floor_thickness` | `0.4` | Material between magnet and tray; each extra 0.2 mm layer weakens the pull. Floor plus magnet taller than the hollow makes the insert stick out below the rim |
+| `floor_thickness` | `0` | Material between magnet and tray; each extra 0.2 mm layer weakens the pull. Floor plus magnet taller than the hollow makes the insert stick out below the rim. `0` takes the base default from `bases.json` |
 | `debug_colors` | `false` | Color the magnet pockets red |
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
 | `disable_chamfer` | `false` | Drop the chamfers on both edges and the pocket openings |
+
+Base defaults: one magnet on a 0.4 mm floor up to 32 mm, three magnets on a 0.6 mm floor above, two on a 0.6 mm floor for ovals.
 
 ⚠️ Check the console for warnings:
 
@@ -32,7 +34,7 @@ An unmeasured base stops with an error naming the missing value.
 
 ### Geometry
 
-- Insert diameter is the inner diameter minus `KL_TOLERANCE` (0.2 mm). Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
+- Insert diameter is the inner diameter minus `KL_TOLERANCE` (0.2 mm). Bambu TPU for AMS prints it about 0.2 mm smaller again, so the printed gap is about 0.4 mm and the insert needs glue. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
 - Magnet pockets open toward the model and reach down to the floor, so magnets sit as close to the tray as `floor_thickness` allows.
 
 ### Usage

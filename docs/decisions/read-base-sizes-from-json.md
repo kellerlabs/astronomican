@@ -13,6 +13,7 @@
 ## 🔧 Decision
 
 - [data/bases.json](../../data/bases.json) is the single source: one entry per round and oval base with `type`, `shape`, nominal size and measured inner size, `null` until measured.
+- Each entry carries `default_magnet_count` and `default_floor_thickness`: 1 magnet on 0.4 mm up to 32 mm, 3 on 0.6 mm above, 2 on 0.6 mm for ovals. Larger bases carry heavier models and take the thicker floor.
 - Inner diameter is the smallest value of the tapered wall.
 - OpenSCAD libraries read it via `import()`; the web configurator will read the same file.
 - Flying, hull and unique bases stay out, they have no hollow to fill.
