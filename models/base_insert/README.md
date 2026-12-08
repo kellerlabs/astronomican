@@ -62,6 +62,14 @@ echo(magnet_layout(59.85, 3));  // [3, 19.95]: magnet count and ring radius for 
 |------|---------|
 | Base Insert (25 mm base) | ![Base Insert](parts/renders/base_insert.png) |
 
+Test prints in Bambu TPU for AMS for 60, 32 and 25 mm bases:
+
+| Underside markings | Magnet pockets | Fitted in the bases |
+|---|---|---|
+| ![Underside markings](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_inserts_25_32_60_underside_markings.jpg) | ![Magnet pockets](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_inserts_25_32_60_magnet_pockets.jpg) | ![Fitted in the bases](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_inserts_25_32_60_fitted_in_bases.jpg) |
+| **Magnets set** | **Under a Martian lead infantryman** | **Hanging from steel** |
+| ![Magnets set](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_inserts_25_32_60_magnets_set.jpg) | ![Under a Martian lead infantryman](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_25_under_martian_lead_infantryman.jpg) | ![Hanging from steel](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_25_martian_lead_infantryman_hanging_from_steel.jpg) |
+
 To generate or refresh previews:
 
 ```sh
