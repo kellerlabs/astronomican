@@ -119,6 +119,7 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
   _transition_disc = [for (angle = _transition_angles) _diameter / 2 * [cos(angle), sin(angle)]];
   _transition_socket = [for (angle = _transition_angles) painting_handle_top_socket_radius(angle) * [cos(angle), sin(angle)]];
 
+  assert(is_undef(inner_opening_diameter) || inner_opening_diameter >= inner_diameter, "inner_opening_diameter must not be smaller than inner_diameter");
   assert(_magnet_count >= 1, str("A ", inner_diameter, "mm hollow is too small for a ", magnet_diameter, "mm magnet"));
   if (magnet_count > _magnet_count)
     echo(str("WARNING: a ", inner_diameter, "mm hollow fits at most ", _magnet_count, " magnets of ", magnet_diameter, "mm on a ", _ring_radius, "mm ring, rendering ", _magnet_count, " instead of ", magnet_count));
