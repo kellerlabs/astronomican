@@ -163,7 +163,7 @@
       "inner_height": null,
       "inner_nub_diameter": null,
       "inner_nub_height": null,
-      "default_magnet_count": 2,
+      "default_magnet_count": 4,
       "default_floor_thickness": 0.6
     },
     {
@@ -178,7 +178,7 @@
       "inner_height": null,
       "inner_nub_diameter": null,
       "inner_nub_height": null,
-      "default_magnet_count": 2,
+      "default_magnet_count": 4,
       "default_floor_thickness": 0.6
     },
     {
@@ -193,7 +193,7 @@
       "inner_height": null,
       "inner_nub_diameter": null,
       "inner_nub_height": null,
-      "default_magnet_count": 2,
+      "default_magnet_count": 4,
       "default_floor_thickness": 0.6
     },
     {
@@ -208,7 +208,7 @@
       "inner_height": null,
       "inner_nub_diameter": null,
       "inner_nub_height": null,
-      "default_magnet_count": 2,
+      "default_magnet_count": 4,
       "default_floor_thickness": 0.6
     },
     {
@@ -223,7 +223,7 @@
       "inner_height": null,
       "inner_nub_diameter": null,
       "inner_nub_height": null,
-      "default_magnet_count": 2,
+      "default_magnet_count": 4,
       "default_floor_thickness": 0.6
     }
   ]

@@ -1,6 +1,6 @@
 // Astronomican - Base Insert Test
 //
-// Test file for base_insert module, magnet_layout and round_base lookup.
+// Test file for the round and oval inserts, their magnet layouts and the base lookups.
 
 include <../lib/base_insert.scad>
 
@@ -15,7 +15,6 @@ assert(is_undef(round_base(40).inner_opening_diameter));
 // Base defaults: one magnet on a thin floor for small bases, three on a thicker floor above
 assert(round_base(32).default_magnet_count == 1 && round_base(32).default_floor_thickness == 0.4);
 assert(round_base(60).default_magnet_count == 3 && round_base(60).default_floor_thickness == 0.6);
-assert(len([for (base = KL_BASES.bases) if (base.shape == "oval" && base.default_magnet_count != 2) base]) == 0);
 
 // Magnet limits: none, centred only, ring
 assert(max_magnets_on_ring(-1, 8.5) == 0);
@@ -31,6 +30,20 @@ assert(approx(magnet_layout(59.85, 3), [3, 19.95]));  // 60mm base at 2/3
 assert(approx(magnet_layout(59.85, 20), [14, 19.95]));
 assert(approx(magnet_layout(59.85, 13, magnet_ring_radius = 15), [10, 15]));
 assert(approx(magnet_layout(59.85, 3, ring_fraction = 0.5), [3, 14.9625]));
+
+// Oval lookups and Customizer names
+assert(oval_base(60, 35.5).inner_nub_height == 0.82);
+assert(base_name(round_base(28.5)) == "28.5" && base_name(oval_base(60, 35.5)) == "60x35.5");
+assert(base_by_name("60x35.5").shape == "oval" && base_by_name("32").diameter == 32);
+assert(len([for (base = KL_BASES.bases) if (base.shape == "oval" && base.default_magnet_count != (base.length >= 90 ? 4 : 2)) base]) == 0);
+
+// Oval layout: ellipse at 2/3 of the inner size, the short axis capped by the wall
+assert(approx(oval_magnet_layout(54.62, 30.16, 2), [2, [54.62 / 3, 9.73]]));
+assert(approx(oval_magnet_layout(54.62, 30.16, 4), [4, [54.62 / 3, 9.73]]));
+assert(approx(magnet_positions(2, [18, 9]), [[18, 0], [-18, 0]]));
+assert(approx(magnet_positions(4, [18, 9]), [[18, 0], [0, 9], [-18, 0], [0, -9]]));
+assert(approx(magnet_positions(3, 6), [[6, 0], [-3, 6 * sin(120)], [-3, -6 * sin(120)]]));
+assert(magnet_positions(1, 0) == [[0, 0]]);
 
 // Every measured base renders tapered with its default magnets and floor
 for (i = [0:2]) let(_base = round_base([25, 32, 60][i]))
@@ -60,3 +73,18 @@ back(210) base_insert(inner_diameter = 59.85, inner_height = 2.8, magnet_count =
 
 // Smaller magnets
 back(70) right(-50) base_insert(inner_diameter = 28, inner_height = 3, magnet_diameter = 5, magnet_height = 1);
+
+// Oval: 60x35.5 tapered with its nub recess, 4 magnets in a cross, a protruding floor, straight walls without chamfers
+let(_oval = oval_base(60, 35.5)) {
+  back(280) oval_base_insert(
+    inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height,
+    inner_opening_length = _oval.inner_opening_length, inner_opening_width = _oval.inner_opening_width,
+    floor_thickness = _oval.default_floor_thickness, inner_nub_diameter = _oval.inner_nub_diameter, inner_nub_height = _oval.inner_nub_height, debug_colors = true
+  );
+  back(280) right(70) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height, magnet_count = 4);
+  back(330) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height, floor_thickness = 1.2);
+  back(330) right(70) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height, disable_chamfer = true, shrink_compensation = 0);
+}
+
+// A nub recess in a round insert
+back(70) right(80) base_insert(inner_diameter = 27.26, inner_height = 2.8, inner_opening_diameter = 28.88, inner_nub_diameter = 4, inner_nub_height = 0.6);

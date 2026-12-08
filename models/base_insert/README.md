@@ -2,22 +2,22 @@
 
 ## 📌 What
 
-A round insert that fills the hollow underside of a miniature base and holds 6x2 mm magnets, so the model sticks to a magnetized transport plate or other accessories.
+A round or oval insert that fills the hollow underside of a miniature base and holds 6x2 mm magnets, so the model sticks to a magnetized transport plate or other accessories.
 
 ## 🔧 How
 
-1. Measure the base hollow: inner diameter at the deep end, inner diameter at the open rim, and inner height. Add them to [data/bases.json](../../data/bases.json), or enter them in the Customizer.
+1. Measure the base hollow: inner diameter (ovals: length and width) at the deep end and at the open rim, the inner height, and any nub in the centre. Add them to [data/bases.json](../../data/bases.json); round values also go into the Customizer.
 2. Open `parts/base_insert.scad` in OpenSCAD, pick the base size in the **Customizer**. Magnet count and floor follow the base defaults unless you set them.
 3. Print tray side down. Drop the magnets in **North pole up**, glue them with CA gel, then glue the insert into the base.
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `base_diameter` | `25` | Nominal base diameter; looks up the measured values in `bases.json` |
-| `inner_diameter` | `0` | Measured inner diameter at the deep end; `0` takes the value from `bases.json` |
-| `inner_opening_diameter` | `0` | Measured inner diameter at the open rim; `0` takes the value from `bases.json`. Unmeasured gives a cylinder |
+| `base` | `"25"` | Diameter for round bases, length x width for ovals (`"60x35.5"`); looks up the measured values in `bases.json` |
+| `inner_diameter` | `0` | Round bases only: measured inner diameter at the deep end; `0` takes the value from `bases.json` |
+| `inner_opening_diameter` | `0` | Round bases only: measured inner diameter at the open rim; `0` takes the value from `bases.json`. Unmeasured gives a cylinder |
 | `inner_height` | `0` | Measured inner height, also the insert height; `0` takes the value from `bases.json` |
 | `shrink_compensation` | `0.25` | Added to the diameter against filament shrink. `0.25` fits Bambu TPU for AMS (68D); other filaments need a test print |
-| `magnet_count` | `0` | One magnet sits centred, more spread evenly on a ring; capped at what fits. `0` takes the base default from `bases.json` |
+| `magnet_count` | `0` | Round: one magnet sits centred, more spread evenly on a ring, capped at what fits. Oval: 2 on the long axis or 4 in a cross. `0` takes the base default from `bases.json` |
 | `magnet_diameter` | `6` | Magnet diameter; the pocket adds 0.5 mm |
 | `magnet_height` | `2` | Magnet height |
 | `magnet_ring_fraction` | `0` | Ring radius as a fraction of the inner radius; `0` takes the shared 2/3. Mating parts need the same value |
@@ -26,7 +26,7 @@ A round insert that fills the hollow underside of a miniature base and holds 6x2
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
 | `disable_chamfer` | `false` | Drop the chamfers on both edges and the pocket openings |
 
-Base defaults: one magnet on a 0.4 mm floor up to 32 mm, three magnets on a 0.6 mm floor above, two on a 0.6 mm floor for ovals.
+Base defaults: one magnet on a 0.4 mm floor up to 32 mm, three magnets on a 0.6 mm floor above. Ovals take a 0.6 mm floor with two magnets, four from 90 mm length.
 
 ⚠️ A [painting handle top](../painting_handle_top/README.md) or other mating part needs the same base size and magnet settings (`magnet_count`, `magnet_diameter`, `magnet_ring_fraction`), or the magnets miss each other.
 
@@ -44,7 +44,9 @@ An unmeasured base stops with an error naming the missing value.
 ### Geometry
 
 - The insert tapers from the opening to the deep end, each measured diameter minus `KL_TOLERANCE` (0.2 mm) plus `shrink_compensation`. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
+- Ovals are true ellipses tapering from the measured opening to the deep end. Their magnets sit on an ellipse at 2/3 of the inner length and width, through `oval_magnet_layout()`.
 - Magnet pockets open toward the model and reach down to the floor, so magnets sit as close to the tray as `floor_thickness` allows.
+- A nub in the hollow's centre, listed in `bases.json`, gets a recess 0.2 mm larger all round, so the insert sits flush.
 - The tray side carries 1 mm wide, two-layer grooves: a circle around each magnet with a 1 mm gap, and spokes from the centre, so you find the magnets on a finished base. The floor under each magnet stays intact.
 - ⚠️ Magnet positions are the interface for painting handles and other mating parts: `magnet_layout()` derives them from `inner_diameter` and the magnets only, so print tuning never moves them. See [magnet-interface-for-painting-handles](../../docs/decisions/magnet-interface-for-painting-handles.md).
 
@@ -56,6 +58,8 @@ include <base_insert/lib/base_insert.scad>
 base_insert(inner_diameter = 21.38, inner_height = 2.5, inner_opening_diameter = 22.36);
 base_insert(inner_diameter = 59.85, inner_height = 2.8, inner_opening_diameter = 61.53, magnet_count = 3);
 echo(magnet_layout(59.85, 3));  // [3, 19.95]: magnet count and ring radius for mating parts
+oval_base_insert(inner_length = 54.62, inner_width = 30.16, inner_height = 2.83, inner_opening_length = 56.89, inner_opening_width = 31.75, inner_nub_diameter = 5.44, inner_nub_height = 0.82);
+echo(oval_magnet_layout(54.62, 30.16, 2));  // [2, [18.21, 9.73]]: magnet count and ellipse semi-axes for mating parts
 ```
 
 ## 📸 Catalog
@@ -63,6 +67,7 @@ echo(magnet_layout(59.85, 3));  // [3, 19.95]: magnet count and ring radius for 
 | Part | Preview |
 |------|---------|
 | Base Insert (25 mm base) | ![Base Insert](parts/renders/base_insert.png) |
+| Base Insert (60x35.5 oval) | ![Base Insert oval](parts/renders/base_insert_60x35.png) |
 
 Test prints in Bambu TPU for AMS for 60, 32 and 25 mm bases:
 
@@ -76,6 +81,7 @@ To generate or refresh previews:
 
 ```sh
 scadm export-png models/base_insert/parts/base_insert.scad --colorscheme Metallic
+scadm export-png models/base_insert/parts/base_insert.scad --colorscheme Metallic -D 'base="60x35.5"' --camera 0,0,0,55,0,25,110 --output models/base_insert/parts/renders/base_insert_60x35.png
 ```
 
 ## 📚 References
@@ -83,5 +89,6 @@ scadm export-png models/base_insert/parts/base_insert.scad --colorscheme Metalli
 - [bases.json](../../data/bases.json): base sizes from the Warhammer Event Companion's Base Size Guide, plus measured inner dimensions
 - [read-base-sizes-from-json](../../docs/decisions/read-base-sizes-from-json.md)
 - [magnet-interface-for-painting-handles](../../docs/decisions/magnet-interface-for-painting-handles.md)
+- [oval-base-inserts](../../docs/decisions/oval-base-inserts.md)
 
 Citadel is a trademark of Games Workshop Limited. Not affiliated with Games Workshop.
