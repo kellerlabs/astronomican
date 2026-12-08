@@ -28,6 +28,7 @@ include <../../base_insert/lib/base_insert.scad>
 
 KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR = KL_PRAETORIAN_GOLD;
 KL_PAINTING_HANDLE_TOP_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
+KL_PAINTING_HANDLE_TOP_POCKET_SAG = KL_PRINTING_LAYER_HEIGHT;  // the bridged pocket ceiling sags about a layer, so magnets still sit flush
 KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH = connector_outer_side_length;
 KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS = norm([KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 - BASE_CHAMFER]);
 
@@ -61,7 +62,7 @@ function painting_handle_top_transition_height(disc_radius) =
  *   inner_opening_diameter (number, default=undef): measured inner diameter at the open rim; sets the disc size, undef uses inner_diameter.
  *   magnet_count (int, default=1): number of magnets, capped at what fits; must match the insert.
  *   magnet_diameter (number, default=6): magnet diameter.
- *   magnet_height (number, default=2): magnet height, also the pocket depth.
+ *   magnet_height (number, default=2): magnet height; the pocket adds one layer for its sagging ceiling.
  *   magnet_ring_radius (number, default=undef): explicit ring radius for magnet_count > 1; must match the insert.
  *   magnet_ring_fraction (number, default=2/3): ring radius as a fraction of the inner radius; must match the insert.
  *   debug_colors (bool, default=false): color the disc KL_INFANTRY_GREEN, the transition KL_SPACE_NAVY_BLUE, and pockets, socket and lockpin holes KL_MARTIAN_RED.
@@ -86,7 +87,8 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
   assert(is_int(magnet_count) && magnet_count >= 1, "magnet_count must be a positive integer");
 
   _diameter = (is_undef(inner_opening_diameter) ? inner_diameter : inner_opening_diameter) - KL_TOLERANCE;
-  _thickness = magnet_height + BASE_STRENGTH;
+  _pocket_depth = magnet_height + KL_PAINTING_HANDLE_TOP_POCKET_SAG;
+  _thickness = _pocket_depth + BASE_STRENGTH;
   _transition_height = painting_handle_top_transition_height(_diameter / 2);
   _height = _thickness + _transition_height + BASE_UNIT;
   _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE;
@@ -108,7 +110,7 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
           recolor(debug_colors ? KL_INFANTRY_GREEN : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) cyl(d = _diameter, h = _thickness, chamfer1 = _chamfer, chamfer2 = _transition_height > 0 ? 0 : _chamfer, anchor = BOTTOM) {
             align(BOTTOM, inside = true, shiftout = KL_EPSILON)
               zrot_copies(n = _magnet_count, r = _ring_radius)
-                recolor(_cut_color) cyl(d = _hole_diameter, h = magnet_height + KL_EPSILON, chamfer1 = -_chamfer);
+                recolor(_cut_color) cyl(d = _hole_diameter, h = _pocket_depth + KL_EPSILON, chamfer1 = -_chamfer);
             if (_transition_height > 0)
               attach(TOP, BOTTOM, overlap = KL_EPSILON)
                 recolor(debug_colors ? KL_SPACE_NAVY_BLUE : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) skin([circle(d = _diameter, $fn = len(_socket_profile) * 8), _socket_profile], z = [0, _transition_height + KL_EPSILON], slices = 0, method = "reindex", sampling = "segment")

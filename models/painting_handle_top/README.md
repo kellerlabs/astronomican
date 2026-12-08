@@ -18,7 +18,7 @@ A magnetic handle top that holds a based model by its [base insert](../base_inse
 | `inner_opening_diameter` | `0` | Measured inner diameter at the open rim; sets the disc size. `0` takes the value from `bases.json`, `inner_diameter` if unmeasured |
 | `magnet_count` | `0` | Same as the insert; capped at what fits. `0` takes the base default from `bases.json` |
 | `magnet_diameter` | `6` | Magnet diameter; the pocket adds 0.5 mm |
-| `magnet_height` | `2` | Magnet height, also the pocket depth |
+| `magnet_height` | `2` | Magnet height; the pocket adds one 0.2 mm layer for its sagging ceiling |
 | `magnet_ring_fraction` | `0` | Same as the insert; `0` takes the shared 2/3 |
 | `debug_colors` | `false` | Color the disc green, the transition blue, and pockets, socket and lockpin holes red |
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
@@ -28,7 +28,7 @@ A magnetic handle top that holds a based model by its [base insert](../base_inse
 
 ### Geometry
 
-- The disc is as wide as the insert's tray side and magnet height plus 2 mm thick, which leaves 2 mm between a centred magnet and the socket.
+- The disc is as wide as the insert's tray side. Its pockets are one layer deeper than the magnet, since the bridged pocket ceiling sags about that much when printed face down, and 2 mm of material separates them from the socket.
 - The socket is a HomeRacker connector arm (19.2 mm square, 15 mm deep) with lockpin holes in both axes.
 - The arm sits inside the disc's footprint wherever it fits, so spray reaches the whole base. On discs narrower than the arm's corners (25 mm bases), a short round-to-square transition carries the corners at no more than 45°.
 
