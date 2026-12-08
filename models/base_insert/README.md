@@ -53,7 +53,7 @@ include <base_insert/lib/base_insert.scad>
 
 base_insert(inner_diameter = 21.38, inner_height = 2.5, inner_opening_diameter = 22.36);
 base_insert(inner_diameter = 59.85, inner_height = 2.8, inner_opening_diameter = 61.53, magnet_count = 3);
-magnet_layout(59.85, 3);  // [3, 19.95]: magnet count and ring radius for mating parts
+echo(magnet_layout(59.85, 3));  // [3, 19.95]: magnet count and ring radius for mating parts
 ```
 
 ## 📸 Catalog
