@@ -49,6 +49,12 @@ back(140) base_insert(inner_diameter = 21.38, inner_height = 2.5, inner_opening_
 // Thick floor extends the tapered insert straight below the rim, with a warning
 back(140) right(30) base_insert(inner_diameter = 21.38, inner_height = 2.5, inner_opening_diameter = 22.36, floor_thickness = 1);
 
+// Protrusion thinner than the chamfer renders
+back(210) right(-50) base_insert(inner_diameter = 21.38, inner_height = 2.5, inner_opening_diameter = 22.36, floor_thickness = 0.6);
+
+// Ring too close to the centre for spokes renders circles only
+back(210) right(-80) base_insert(inner_diameter = 21.38, inner_height = 2.5, magnet_count = 2, magnet_ring_fraction = 0.4);
+
 // Explicit inner ring caps the count at what fits on it, with a warning
 back(210) base_insert(inner_diameter = 59.85, inner_height = 2.8, magnet_count = 13, magnet_ring_radius = 15);
 

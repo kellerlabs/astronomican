@@ -180,7 +180,7 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
         up(_protrusion / 2)  // the frustum fills the hollow; a protrusion hangs below it inside the same bounding box
           cyl(d1 = _bottom_diameter, d2 = _top_diameter, h = inner_height, chamfer1 = _protrusion > 0 ? 0 : _chamfer, chamfer2 = _chamfer) {
             if (_protrusion > 0)
-              attach(BOTTOM, TOP) cyl(d = _bottom_diameter, h = _protrusion, chamfer1 = _chamfer) _magnet_markings();
+              attach(BOTTOM, TOP) cyl(d = _bottom_diameter, h = _protrusion, chamfer1 = min(_chamfer, _protrusion)) _magnet_markings();
             else
               _magnet_markings();
             align(TOP, inside = true, shiftout = KL_EPSILON)
@@ -197,7 +197,7 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
       recolor(debug_colors ? KL_MARTIAN_RED : KL_BASE_INSERT_PRIMARY_COLOR) {
         zrot_copies(n = _magnet_count, r = _ring_radius)
           tube(ir = _marking_inner_radius, wall = KL_BASE_INSERT_MARKING_WIDTH, h = KL_BASE_INSERT_MARKING_DEPTH + KL_EPSILON);
-        if (_magnet_count > 1)
+        if (_magnet_count > 1 && _spoke_length > 0)
           zrot_copies(n = _magnet_count, r = _spoke_length / 2)
             cuboid([_spoke_length, KL_BASE_INSERT_MARKING_WIDTH, KL_BASE_INSERT_MARKING_DEPTH + KL_EPSILON]);
       }
