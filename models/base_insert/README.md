@@ -8,7 +8,13 @@ A round or oval insert that fills the hollow underside of a miniature base and h
 
 1. Measure the base hollow: inner diameter (ovals: length and width) at the deep end and at the open rim, the inner height, and any nub in the centre. Add them to [data/bases.json](../../data/bases.json); round values also go into the Customizer.
 2. Open `parts/base_insert.scad` in OpenSCAD, pick the base size in the **Customizer**. Magnet count and floor follow the base defaults unless you set them.
-3. Print tray side down. Drop the magnets in **North pole up**, glue them with CA gel, then glue the insert into the base.
+3. Print tray side down. Drop the magnets in **North pole up** and glue them with CA gel.
+4. Dry-fit the insert into the base without glue. It has to sit flat. If it rocks, a moulding spike in the centre of the base hollow holds it up: cut it off with flush cutters, level the rest with a craft knife, and fit again.
+5. Glue the insert into the base.
+
+| Moulding spike in the base hollow | Cut flush |
+|---|---|
+| ![Moulding spike in the centre of a base hollow](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/injection_modling_spike.jpg) | ![Flush cutters after trimming the spike](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_moulding_spike_trimmed_with_flush_cutters.jpg) |
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -81,6 +87,8 @@ Test prints in Bambu TPU for AMS for 60, 32 and 25 mm bases:
 | ![Underside markings](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_inserts_25_32_60_underside_markings.jpg) | ![Magnet pockets](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_inserts_25_32_60_magnet_pockets.jpg) | ![Fitted in the bases](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_inserts_25_32_60_fitted_in_bases.jpg) |
 | **Magnets set** | **Under a Martian lead infantryman** | **Hanging from steel** |
 | ![Magnets set](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_inserts_25_32_60_magnets_set.jpg) | ![Under a Martian lead infantryman](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_25_under_martian_lead_infantryman.jpg) | ![Hanging from steel](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_25_martian_lead_infantryman_hanging_from_steel.jpg) |
+| **Grooves on a 60 mm insert** | **Nub in a 60x35.5 oval base** | **Oval insert with its nub recess** |
+| ![Grooves on a 60 mm insert](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_60_magnet_markings.jpg) | ![Nub in a 60x35.5 oval base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_60x35_hollow_with_nub.jpg) | ![Oval insert with its nub recess](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_60x35_nub_recess_next_to_martian_lead_infantryman.jpg) |
 
 To generate or refresh previews:
 

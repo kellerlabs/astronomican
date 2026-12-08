@@ -58,8 +58,10 @@ Test prints in PLA for 25, 32 and 60 mm bases:
 | Magnet pockets | With supports and lockpins | Magnets glued in |
 |---|---|---|
 | ![Magnet pockets](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_tops_25_32_60_magnet_pockets.jpg) | ![With supports and lockpins](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_tops_25_32_60_with_supports_and_lockpins.jpg) | ![Magnets glued in, with a magnet pen](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_tops_25_32_60_assembled_with_magnet_pen.jpg) |
-| **Setting glued magnets with a magnet pen** | **Upside down on a 25 mm top** | |
-| ![Setting glued magnets with a magnet pen](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_setting_magnets_with_magnet_pen.jpg) | ![Upside down on a 25 mm top](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_25_martian_lead_infantryman_upside_down.jpg) | |
+| **Setting glued magnets with a magnet pen** | **Upside down on a 25 mm top** | **Rim free to paint** |
+| ![Setting glued magnets with a magnet pen](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_setting_magnets_with_magnet_pen.jpg) | ![Upside down on a 25 mm top](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_25_martian_lead_infantryman_upside_down.jpg) | ![The base rim stays free to paint](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_32_undershot_rim_free_to_paint.jpg) |
+| **32 mm top next to an unpainted model** | **Mounted** | |
+| ![32 mm top next to an unpainted model](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_32_next_to_unpainted_martian_artisan.jpg) | ![Unpainted model mounted on a 32 mm top](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_32_unpainted_martian_artisan_mounted.jpg) | |
 
 To generate or refresh previews:
 
