@@ -183,7 +183,7 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
               attach(BOTTOM, TOP) cyl(d = _bottom_diameter, h = _protrusion, chamfer1 = _chamfer) _magnet_markings();
             else
               _magnet_markings();
-            attach(TOP, TOP, inside = true, shiftout = KL_EPSILON)
+            align(TOP, inside = true, shiftout = KL_EPSILON)
               zrot_copies(n = _magnet_count, r = _ring_radius)
                 recolor(debug_colors ? KL_MARTIAN_RED : KL_BASE_INSERT_PRIMARY_COLOR)
                   cyl(d = _hole_diameter, h = _hole_depth + KL_EPSILON, chamfer2 = -_chamfer);
@@ -193,7 +193,7 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
 
   // Grooves into the tray side of whichever part is lowest
   module _magnet_markings() {
-    attach(BOTTOM, BOTTOM, inside = true, shiftout = KL_EPSILON)
+    align(BOTTOM, inside = true, shiftout = KL_EPSILON)
       recolor(debug_colors ? KL_MARTIAN_RED : KL_BASE_INSERT_PRIMARY_COLOR) {
         zrot_copies(n = _magnet_count, r = _ring_radius)
           tube(ir = _marking_inner_radius, wall = KL_BASE_INSERT_MARKING_WIDTH, h = KL_BASE_INSERT_MARKING_DEPTH + KL_EPSILON);
