@@ -43,6 +43,7 @@ An unmeasured base stops with an error naming the missing value.
 
 - The insert tapers from the opening to the deep end, each measured diameter minus `KL_TOLERANCE` (0.2 mm) plus `shrink_compensation`. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
 - Magnet pockets open toward the model and reach down to the floor, so magnets sit as close to the tray as `floor_thickness` allows.
+- The tray side carries 1 mm wide, two-layer grooves: a circle around each magnet with a 1 mm gap, and spokes from the centre, so you find the magnets on a finished base. The floor under each magnet stays intact.
 - ⚠️ Magnet positions are the interface for painting handles and other mating parts: `magnet_layout()` derives them from `inner_diameter` and the magnets only, so print tuning never moves them. See [magnet-interface-for-painting-handles](../../docs/decisions/magnet-interface-for-painting-handles.md).
 
 ### Usage
