@@ -6,18 +6,21 @@ A round insert that fills the hollow underside of a miniature base and holds 6x2
 
 ## 🔧 How
 
-1. Measure the base hollow: inner diameter (the smallest value, the wall tapers) and inner height. Add both to [data/bases.json](../../data/bases.json), or enter them in the Customizer.
+1. Measure the base hollow: inner diameter at the deep end, inner diameter at the open rim, and inner height. Add them to [data/bases.json](../../data/bases.json), or enter them in the Customizer.
 2. Open `parts/base_insert.scad` in OpenSCAD, pick the base size in the **Customizer**. Magnet count and floor follow the base defaults unless you set them.
 3. Print tray side down. Drop the magnets in **North pole up**, glue them with CA gel, then glue the insert into the base.
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `base_diameter` | `25` | Nominal base diameter; looks up the measured values in `bases.json` |
-| `inner_diameter` | `0` | Measured inner diameter; `0` takes the value from `bases.json` |
+| `inner_diameter` | `0` | Measured inner diameter at the deep end; `0` takes the value from `bases.json` |
+| `inner_opening_diameter` | `0` | Measured inner diameter at the open rim; `0` takes the value from `bases.json`. Unmeasured gives a cylinder |
 | `inner_height` | `0` | Measured inner height, also the insert height; `0` takes the value from `bases.json` |
-| `magnet_count` | `0` | One magnet sits centred, more spread evenly on a ring as far out as the wall allows; capped at what fits. `0` takes the base default from `bases.json` |
+| `shrink_compensation` | `0.25` | Added to the diameter against filament shrink. `0.25` fits Bambu TPU for AMS (68D); other filaments need a test print |
+| `magnet_count` | `0` | One magnet sits centred, more spread evenly on a ring; capped at what fits. `0` takes the base default from `bases.json` |
 | `magnet_diameter` | `6` | Magnet diameter; the pocket adds 0.5 mm |
 | `magnet_height` | `2` | Magnet height |
+| `magnet_ring_fraction` | `0` | Ring radius as a fraction of the inner radius; `0` takes the shared 2/3. Mating parts need the same value |
 | `floor_thickness` | `0` | Material between magnet and tray; each extra 0.2 mm layer weakens the pull. Floor plus magnet taller than the hollow makes the insert stick out below the rim. `0` takes the base default from `bases.json` |
 | `debug_colors` | `false` | Color the magnet pockets red |
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
@@ -25,26 +28,31 @@ A round insert that fills the hollow underside of a miniature base and holds 6x2
 
 Base defaults: one magnet on a 0.4 mm floor up to 32 mm, three magnets on a 0.6 mm floor above, two on a 0.6 mm floor for ovals.
 
+### 🎯 Fit in your filament
+
+Print one insert, measure its wide face and compare it with `inner_opening_diameter` minus 0.2 mm. Raise `shrink_compensation` by the shortfall, or lower it by the excess. The value stays the same for every base size.
+
 ⚠️ Check the console for warnings:
 
-- A magnet count above what fits on the ring renders the maximum instead: 3 on a 25 mm base, 5 on a 32 mm base, 18 on a 60 mm base.
+- A magnet count above what fits on the ring renders the maximum instead: 3 on a 25 mm base, 5 on a 32 mm base, 14 on a 60 mm base.
 - Floor plus magnet taller than the hollow sticks out below the base rim, so the model stands on the insert. The 25 mm base (2.5 mm hollow) takes at most a 0.4 mm floor under a 2 mm magnet.
 
 An unmeasured base stops with an error naming the missing value.
 
 ### Geometry
 
-- Insert diameter is the inner diameter minus `KL_TOLERANCE` (0.2 mm). Bambu TPU for AMS prints it about 0.2 mm smaller again, so the printed gap is about 0.4 mm and the insert needs glue. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
+- The insert tapers from the opening to the deep end, each measured diameter minus `KL_TOLERANCE` (0.2 mm) plus `shrink_compensation`. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
 - Magnet pockets open toward the model and reach down to the floor, so magnets sit as close to the tray as `floor_thickness` allows.
+- ⚠️ Magnet positions are the interface for painting handles and other mating parts: `magnet_layout()` derives them from `inner_diameter` and the magnets only, so print tuning never moves them. See [magnet-interface-for-painting-handles](../../docs/decisions/magnet-interface-for-painting-handles.md).
 
 ### Usage
 
 ```scad
 include <base_insert/lib/base_insert.scad>
 
-base_insert(inner_diameter = 21.26, inner_height = 2.5);
-base_insert(inner_diameter = 59.85, inner_height = 2.8, magnet_count = 3);
-base_insert(inner_diameter = round_base(32).inner_diameter, inner_height = round_base(32).inner_height);
+base_insert(inner_diameter = 21.38, inner_height = 2.5, inner_opening_diameter = 22.36);
+base_insert(inner_diameter = 59.85, inner_height = 2.8, inner_opening_diameter = 61.53, magnet_count = 3);
+magnet_layout(59.85, 3);  // [3, 19.95]: magnet count and ring radius for mating parts
 ```
 
 ## 📸 Catalog
@@ -63,5 +71,6 @@ scadm export-png models/base_insert/parts/base_insert.scad --colorscheme Metalli
 
 - [bases.json](../../data/bases.json): base sizes from the Warhammer Event Companion's Base Size Guide, plus measured inner dimensions
 - [read-base-sizes-from-json](../../docs/decisions/read-base-sizes-from-json.md)
+- [magnet-interface-for-painting-handles](../../docs/decisions/magnet-interface-for-painting-handles.md)
 
 Citadel is a trademark of Games Workshop Limited. Not affiliated with Games Workshop.
