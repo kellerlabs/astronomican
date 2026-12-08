@@ -8,7 +8,7 @@ A magnetic handle top that holds a based model by its [base insert](../base_inse
 
 1. Open `parts/painting_handle_top.scad` in OpenSCAD and pick the same base size and magnet settings as the insert in the **Customizer**.
 2. Print magnet face down in PLA, no supports needed.
-3. Glue 6x2 mm magnets in flush, **North pole up**, so they pull the insert's magnets.
+3. Glue 6x2 mm magnets in flush with CA glue, **North pole up**, so they pull the insert's magnets. The 6.5 mm pockets don't hold a magnet without glue.
 4. Plug a 5 to 6 unit HomeRacker support into the socket and secure it with a lockpin through either pair of holes.
 
 | Parameter | Default | Description |
@@ -29,6 +29,10 @@ A magnetic handle top that holds a based model by its [base insert](../base_inse
 ### Geometry
 
 - The disc is as wide as the insert's tray side. Its pockets are one layer deeper than the magnet, since the bridged pocket ceiling sags about that much when printed face down, and 2 mm of material separates them from the socket.
+
+  Without the extra layer, the sagging ceiling pushes the magnet proud and the base sits on a gap:
+
+  ![Base sitting on a gap above a proud magnet](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/magnet_holes_sagging_no_additional_layer_height.jpg)
 - The socket is a HomeRacker connector arm (19.2 mm square, 15 mm deep) with lockpin holes in both axes.
 - The arm sits inside the disc's footprint wherever it fits, so spray reaches the whole base. On discs narrower than the arm's corners (25 mm bases), a short round-to-square transition carries the corners at no more than 45°.
 
@@ -47,6 +51,14 @@ painting_handle_top(inner_diameter = 59.85, inner_opening_diameter = 61.53, magn
 |------|-------------|-------------|
 | 25 mm base | ![Painting Handle Top 25 mm](parts/renders/painting_handle_top_25.png) | ![Painting Handle Top 25 mm magnet side](parts/renders/painting_handle_top_25_bottom.png) |
 | 60 mm base | ![Painting Handle Top 60 mm](parts/renders/painting_handle_top_60.png) | ![Painting Handle Top 60 mm magnet side](parts/renders/painting_handle_top_60_bottom.png) |
+
+Test prints in PLA for 25, 32 and 60 mm bases:
+
+| Magnet pockets | Sockets | On supports |
+|---|---|---|
+| ![Magnet pockets](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_tops_25_32_60_magnet_pockets.jpg) | ![Sockets](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_tops_25_32_60_sockets.jpg) | ![On supports](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_tops_25_32_60_on_supports.jpg) |
+| **Setting glued magnets with a magnet pen** | **Magnets glued in** | **Upside down on a 25 mm top** |
+| ![Setting glued magnets with a magnet pen](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_setting_magnets_with_magnet_pen.jpg) | ![Magnets glued in](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_tops_25_32_60_magnets_set.jpg) | ![Upside down on a 25 mm top](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_25_martian_lead_infantryman_upside_down.jpg) |
 
 To generate or refresh previews:
 

@@ -17,3 +17,6 @@ bin/
 
 # Self-test renders
 _test*
+
+# Photo archives belong unpacked in kellerlabs/assets
+*.zip
