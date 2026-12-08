@@ -31,6 +31,23 @@ KL_PAINTING_HANDLE_TOP_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
 KL_PAINTING_HANDLE_TOP_POCKET_SAG = KL_PRINTING_LAYER_HEIGHT;  // the bridged pocket ceiling sags about a layer, so magnets still sit flush
 KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH = connector_outer_side_length;
 KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS = norm([KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 - BASE_CHAMFER]);
+KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS = 128;
+
+/**
+ * 📐 painting_handle_top_socket_radius function
+ *
+ * Returns the distance from the centre to the socket arm's chamfered square outline at the given angle.
+ * The transition pairs each disc point with this outline point at the same angle, so every face rises straight outward.
+ *
+ * Parameters:
+ *   angle (number): angle in degrees from the X axis.
+ *
+ * Usage:
+ *   painting_handle_top_socket_radius(0)  // 9.6
+ */
+function painting_handle_top_socket_radius(angle) =
+  let(_half = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, _cos = abs(cos(angle)), _sin = abs(sin(angle)))
+  min(_cos > 0 ? _half / _cos : _half / _sin, _sin > 0 ? _half / _sin : _half / _cos, (2 * _half - BASE_CHAMFER) / (_cos + _sin));
 
 /**
  * 📏 painting_handle_top_transition_height function
@@ -98,6 +115,9 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
   _ring_radius = _layout[1];
   _cut_color = debug_colors ? KL_MARTIAN_RED : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR;
   _socket_profile = rect(KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, chamfer = BASE_CHAMFER);
+  _transition_angles = [for (i = [0:KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS - 1]) 360 * i / KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS];
+  _transition_disc = [for (angle = _transition_angles) _diameter / 2 * [cos(angle), sin(angle)]];
+  _transition_socket = [for (angle = _transition_angles) painting_handle_top_socket_radius(angle) * [cos(angle), sin(angle)]];
 
   assert(_magnet_count >= 1, str("A ", inner_diameter, "mm hollow is too small for a ", magnet_diameter, "mm magnet"));
   if (magnet_count > _magnet_count)
@@ -113,7 +133,7 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
                 recolor(_cut_color) cyl(d = _hole_diameter, h = _pocket_depth + KL_EPSILON, chamfer1 = -_chamfer);
             if (_transition_height > 0)
               attach(TOP, BOTTOM, overlap = KL_EPSILON)
-                recolor(debug_colors ? KL_SPACE_NAVY_BLUE : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) skin([circle(d = _diameter, $fn = len(_socket_profile) * 8), _socket_profile], z = [0, _transition_height + KL_EPSILON], slices = 0, method = "reindex", sampling = "segment")
+                recolor(debug_colors ? KL_SPACE_NAVY_BLUE : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) skin([_transition_disc, _transition_socket], z = [0, _transition_height + KL_EPSILON], slices = 0)
                   attach(TOP, BOTTOM, overlap = KL_EPSILON) recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) _socket_arm();
             else
               attach(TOP, BOTTOM, overlap = KL_EPSILON) recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) _socket_arm();

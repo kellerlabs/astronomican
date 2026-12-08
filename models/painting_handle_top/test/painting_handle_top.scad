@@ -17,6 +17,17 @@ assert(approx(painting_handle_top_transition_height(11.08), KL_PAINTING_HANDLE_T
 assert(approx(painting_handle_top_transition_height(12.5), KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS - 12.5));
 assert(approx(painting_handle_top_transition_height(9), KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS - 9));
 
+// Socket outline: sides, chamfered corner, never past the corner radius
+assert(approx(painting_handle_top_socket_radius(0), 9.6));
+assert(approx(painting_handle_top_socket_radius(90), 9.6));
+assert(approx(painting_handle_top_socket_radius(45), (19.2 - 1) / sqrt(2)));
+assert(max([for (angle = [0:0.5:360]) painting_handle_top_socket_radius(angle)]) <= KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS + 1e-9);
+
+// Every transition face rises straight outward, so the steepest overhang stays within 45°
+for (disc_radius = [9, 11.08, 12.5])
+  let(_height = painting_handle_top_transition_height(disc_radius))
+    assert(max([for (angle = [0:0.5:360]) painting_handle_top_socket_radius(angle) - disc_radius]) <= _height + 1e-9, str("Overhang past 45° on a ", disc_radius, "mm disc"));
+
 // Every measured base renders with its default magnets, matching the insert's layout; 25mm with a transition
 for (i = [0:2]) let(_base = round_base([25, 32, 60][i]))
   right([0, 35, 90][i])

@@ -17,6 +17,7 @@
   // OpenSCAD nightly + library versions (BOSL2, homeracker) are tracked in scadm.json
   // via the renovate-dependencies preset inherited from kellerlabs/homeracker.
   // Package rules to group updates and override semanticPrefixFixDepsChoreOthers preset
+  // No CI renders the models yet, so every update waits for a manual merge
   "packageRules": [
     // Override the semanticPrefixFixDepsChoreOthers preset from config:recommended
     // That preset sets semanticCommitType to "chore" for everything by default
@@ -29,34 +30,19 @@
       "groupName": "OpenSCAD nightly",
       "groupSlug": "openscad-nightly",
       "separateMajorMinor": false,
-      "schedule": ["* * * * 6"],
-      "automerge": true
+      "schedule": ["* * * * 6"]
     },
     {
       // Group all GitHub Actions updates together
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions",
-      "groupSlug": "github-actions",
-      "automerge": true
-    },
-    {
-      // Since we have a test-suite running (pre-commit), we can safely automerge the following dependencies
-      // If checks fail, Renovate will not automerge
-      "matchPackageNames": [
-        "BelfrySCAD/BOSL2",
-        "kellerlabs/homeracker",
-        "kellerlabs/homeracker/.github/actions/setup-openscad",
-        "pre-commit",
-        "scadm"
-      ],
-      "automerge": true
+      "groupSlug": "github-actions"
     },
     {
       "matchManagers": ["pre-commit"],
       "groupName": "pre-commit hooks",
       "groupSlug": "pre-commit-hooks",
-      "separateMajorMinor": false,
-      "automerge": true
+      "separateMajorMinor": false
     }
   ]
 }
