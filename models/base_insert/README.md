@@ -30,6 +30,10 @@ Base defaults: one magnet on a 0.4 mm floor up to 32 mm, three magnets on a 0.6 
 
 ⚠️ A [painting handle top](../painting_handle_top/README.md) or other mating part needs the same base size and magnet settings (`magnet_count`, `magnet_diameter`, `magnet_ring_fraction`), or the magnets miss each other.
 
+### 🥚 Find an oval's outline
+
+For developers measuring a new oval base; users take the exponent from `bases.json`. Print `parts/oval_fit_gauge.scad` for the oval base: five inserts from exponent 2 to 3, each labelled on its tray side. Press each into the base; the one that sits without rotating is the base's `inner_shape_exponent`.
+
 ### 🎯 Fit in your filament
 
 Print one insert with `disable_chamfer` ticked, measure its wide face and compare it with `inner_opening_diameter` minus 0.2 mm. Raise `shrink_compensation` by the shortfall, or lower it by the excess. The value stays the same for every base size.
@@ -44,7 +48,7 @@ An unmeasured base stops with an error naming the missing value.
 ### Geometry
 
 - The insert tapers from the opening to the deep end, each measured diameter minus `KL_TOLERANCE` (0.2 mm) plus `shrink_compensation`. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
-- Ovals are true ellipses tapering from the measured opening to the deep end. Their magnets sit on an ellipse at 2/3 of the inner length and width, through `oval_magnet_layout()`.
+- Oval outlines are superellipses: exponent 2 is a true ellipse, higher values fill the shoulders. Each base stores its exponent as `inner_shape_exponent` in `bases.json`, 2 when unset. Ovals taper from the measured opening to the deep end. Their magnets sit on an ellipse at 2/3 of the inner length and width, through `oval_magnet_layout()`.
 - Magnet pockets open toward the model and reach down to the floor, so magnets sit as close to the tray as `floor_thickness` allows.
 - A nub in the hollow's centre, listed in `bases.json`, gets a recess 0.2 mm larger all round, so the insert sits flush.
 - The tray side carries 1 mm wide, two-layer grooves: a circle around each magnet with a 1 mm gap, and spokes from the centre, so you find the magnets on a finished base. The floor under each magnet stays intact.
@@ -68,6 +72,7 @@ echo(oval_magnet_layout(54.62, 30.16, 2));  // [2, [18.21, 9.73]]: magnet count 
 |------|---------|
 | Base Insert (25 mm base) | ![Base Insert](parts/renders/base_insert.png) |
 | Base Insert (60x35.5 oval) | ![Base Insert oval](parts/renders/base_insert_60x35.png) |
+| Oval Fit Gauge (60x35.5, tray side) | ![Oval Fit Gauge](parts/renders/oval_fit_gauge.png) |
 
 Test prints in Bambu TPU for AMS for 60, 32 and 25 mm bases:
 
@@ -82,6 +87,7 @@ To generate or refresh previews:
 ```sh
 scadm export-png models/base_insert/parts/base_insert.scad --colorscheme Metallic
 scadm export-png models/base_insert/parts/base_insert.scad --colorscheme Metallic -D 'base="60x35.5"' --camera 0,0,0,55,0,25,110 --output models/base_insert/parts/renders/base_insert_60x35.png
+scadm export-png models/base_insert/parts/oval_fit_gauge.scad --colorscheme Metallic --camera 0,0,0,180,0,0,260
 ```
 
 ## 📚 References

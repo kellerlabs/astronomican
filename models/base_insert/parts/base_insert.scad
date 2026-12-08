@@ -49,6 +49,7 @@ if (_base.shape == "oval")
   oval_base_insert(
     inner_length = _base.inner_length, inner_width = _base.inner_width, inner_height = _inner_height,
     inner_opening_length = _base.inner_opening_length, inner_opening_width = _base.inner_opening_width,
+    shape_exponent = is_undef(_base.inner_shape_exponent) ? KL_BASE_INSERT_OVAL_SHAPE_EXPONENT : _base.inner_shape_exponent,
     magnet_count = _magnet_count, magnet_diameter = magnet_diameter, magnet_height = magnet_height, magnet_ring_fraction = _magnet_ring_fraction,
     floor_thickness = _floor_thickness, inner_nub_diameter = _base.inner_nub_diameter, inner_nub_height = _base.inner_nub_height,
     shrink_compensation = shrink_compensation, debug_colors = debug_colors, disable_chamfer = disable_chamfer

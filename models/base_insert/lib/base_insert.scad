@@ -39,7 +39,10 @@ KL_BASE_INSERT_SHRINK_COMPENSATION = 0.25;  // Bambu TPU for AMS (68D) prints in
 KL_BASE_INSERT_MARKING_WIDTH = 1;
 KL_BASE_INSERT_MARKING_GAP = 1;  // keeps the grooves off the floor that holds the magnets
 KL_BASE_INSERT_MARKING_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;
-KL_BASE_INSERT_NUB_CLEARANCE = KL_TOLERANCE;  // around and above the nub some bases carry inside their hollow
+KL_BASE_INSERT_NUB_CLEARANCE = KL_TOLERANCE;
+KL_BASE_INSERT_OVAL_SHAPE_EXPONENT = 2;  // a true ellipse; higher values fill the shoulders toward a rounded rectangle
+KL_BASE_INSERT_LABEL_SIZE = 5;
+KL_BASE_INSERT_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;  // around and above the nub some bases carry inside their hollow
 KL_BASES = import("../../../data/bases.json");
 
 /**
@@ -148,6 +151,23 @@ function magnet_layout(inner_diameter, magnet_count, magnet_diameter = KL_BASE_I
   assert(_count < 2 || _ring_radius <= _max_ring_radius, str("Magnet pockets don't fit on a ", _ring_radius, "mm ring inside a ", inner_diameter, "mm hollow"))
   assert(_count < 2 || 2 * _ring_radius * sin(180 / _count) >= _pocket_spacing, str(_count, " magnets overlap on a ", _ring_radius, "mm ring"))
   [_count, _count == 1 ? 0 : _ring_radius];
+
+/**
+ * 🥚 superellipse function
+ *
+ * Returns the outline |x/a|^n + |y/b|^n = 1 as a path, starting on the X axis. Exponent 2 gives a true ellipse.
+ *
+ * Parameters:
+ *   semi_axes ([number, number]): semi-length a and semi-width b.
+ *   exponent (number, default=2): n; higher values fill the shoulders.
+ *
+ * Usage:
+ *   superellipse([27.3, 15.1], 2.5)
+ */
+function superellipse(semi_axes, exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT) =
+  let(_segments = segs(max(semi_axes)))
+  [for (i = [0:_segments - 1]) let(_angle = 360 * i / _segments, _cos = cos(_angle), _sin = sin(_angle))
+    [semi_axes.x * sign(_cos) * pow(abs(_cos), 2 / exponent), semi_axes.y * sign(_sin) * pow(abs(_sin), 2 / exponent)]];
 
 /**
  * 🧲 oval_magnet_layout function
@@ -290,7 +310,7 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
  * 🥚 oval_base_insert module
  *
  * Public, the module consumers call. BOSL2 attachable.
- * An elliptical frustum that fills the tapered hollow underside of an oval base; otherwise the same as base_insert().
+ * A superellipse frustum that fills the tapered hollow underside of an oval base; otherwise the same as base_insert().
  * Magnet positions come from oval_magnet_layout(): 2 on the long axis or 4 in a cross.
  *
  * Parameters:
@@ -299,6 +319,7 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
  *   inner_height (number): measured depth of the base hollow.
  *   inner_opening_length (number, default=undef): measured inner length at the open rim; undef gives straight walls.
  *   inner_opening_width (number, default=undef): measured inner width at the open rim; undef gives straight walls.
+ *   shape_exponent (number, default=2): superellipse exponent of the outline; 2 is a true ellipse, more fills the shoulders.
  *   magnet_count (int, default=2): 2 or 4.
  *   magnet_diameter (number, default=6): magnet diameter.
  *   magnet_height (number, default=2): magnet height.
@@ -308,6 +329,7 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
  *   inner_nub_height (number, default=undef): height of that nub; the insert gets a recess over it.
  *   fit_clearance (number, default=KL_TOLERANCE): gap left between insert and hollow wall.
  *   shrink_compensation (number, default=0.25): added to length and width to offset filament shrink.
+ *   label (string, default=undef): text pressed two layers into the tray side, beside the long-axis spoke.
  *   debug_colors (bool, default=false): color pockets, recess and grooves KL_MARTIAN_RED.
  *   disable_chamfer (bool, default=false): drop the chamfers on both edges, the pockets and the recess.
  *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
@@ -320,12 +342,14 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
  * Usage:
  *   oval_base_insert(inner_length = 54.62, inner_width = 30.16, inner_height = 2.83, inner_opening_length = 56.89, inner_opening_width = 31.75);
  */
-module oval_base_insert(inner_length, inner_width, inner_height, inner_opening_length = undef, inner_opening_width = undef, magnet_count = 2,
+module oval_base_insert(inner_length, inner_width, inner_height, inner_opening_length = undef, inner_opening_width = undef,
+  shape_exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT, magnet_count = 2,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
   floor_thickness = KL_BASE_INSERT_FLOOR_THICKNESS, inner_nub_diameter = undef, inner_nub_height = undef,
-  fit_clearance = KL_TOLERANCE, shrink_compensation = KL_BASE_INSERT_SHRINK_COMPENSATION,
+  fit_clearance = KL_TOLERANCE, shrink_compensation = KL_BASE_INSERT_SHRINK_COMPENSATION, label = undef,
   debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
 
+  assert(is_num(shape_exponent) && shape_exponent >= 2, "shape_exponent must be 2 (ellipse) or more");
   assert(is_num(inner_length) && is_num(inner_width) && is_num(inner_height), "inner_length, inner_width and inner_height must be measured numbers");
 
   _size_offset = shrink_compensation - fit_clearance;
@@ -340,6 +364,7 @@ module oval_base_insert(inner_length, inner_width, inner_height, inner_opening_l
   _layout = oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diameter, magnet_ring_fraction);
   _positions = magnet_positions(_layout[0], _layout[1]);
   _chamfer_axes = [_chamfer, _chamfer];
+  _label_offset = KL_BASE_INSERT_LABEL_SIZE;  // clears the spoke on the long axis
   _bottom_chamfer_axes = [_bottom_chamfer, _bottom_chamfer];
 
   // Semi-axes along the taper, which runs from the rim to the top; a protrusion below the rim stays straight
@@ -352,7 +377,7 @@ module oval_base_insert(inner_length, inner_width, inner_height, inner_opening_l
     if (_chamfer > 0)[_height - _chamfer, _semi_axes_at(_height - _chamfer)],
     [_height, _top_semi_axes - _chamfer_axes],
   ];
-  _vnf = skin([for (level = _levels) ellipse(r = level[1])], z = [for (level = _levels) level[0] - _height / 2], slices = 0);
+  _vnf = skin([for (level = _levels) superellipse(level[1], shape_exponent)], z = [for (level = _levels) level[0] - _height / 2], slices = 0);
 
   assert(_bottom_semi_axes.x >= _top_semi_axes.x && _bottom_semi_axes.y >= _top_semi_axes.y, "The opening must not be smaller than the deep end");
   if (_protrusion > 0)
@@ -365,6 +390,10 @@ module oval_base_insert(inner_length, inner_width, inner_height, inner_opening_l
           _base_insert_markings(_positions, _hole_diameter, debug_colors);
           _base_insert_pockets(_positions, _hole_diameter, _hole_depth, _chamfer, debug_colors);
           _base_insert_nub_recess(inner_nub_diameter, inner_nub_height, _hole_depth, _chamfer, debug_colors);
+          if (!is_undef(label))
+            align(BOTTOM, inside = true, shiftout = KL_EPSILON)
+              recolor(debug_colors ? KL_MARTIAN_RED : KL_BASE_INSERT_PRIMARY_COLOR)
+                fwd(_label_offset) text3d(label, h = KL_BASE_INSERT_LABEL_DEPTH + KL_EPSILON, size = KL_BASE_INSERT_LABEL_SIZE, atype = "ycenter", anchor = CENTER, spin = 180, orient = DOWN);
         }
     children();
   }

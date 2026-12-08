@@ -45,6 +45,11 @@ assert(approx(magnet_positions(4, [18, 9]), [[18, 0], [0, 9], [-18, 0], [0, -9]]
 assert(approx(magnet_positions(3, 6), [[6, 0], [-3, 6 * sin(120)], [-3, -6 * sin(120)]]));
 assert(magnet_positions(1, 0) == [[0, 0]]);
 
+// Superellipse: exponent 2 is the ellipse, every point lies on the curve, higher exponents fill the shoulders
+assert(max([for (point = superellipse([20, 10], 2, $fn = 32)) abs(pow(point.x / 20, 2) + pow(point.y / 10, 2) - 1)]) < 1e-9);
+assert(max([for (point = superellipse([20, 10], 2.5, $fn = 32)) abs(pow(abs(point.x / 20), 2.5) + pow(abs(point.y / 10), 2.5) - 1)]) < 1e-9);
+assert(norm(superellipse([20, 10], 3, $fn = 8)[1]) > norm(superellipse([20, 10], 2, $fn = 8)[1]));
+
 // Every measured base renders tapered with its default magnets and floor
 for (i = [0:2]) let(_base = round_base([25, 32, 60][i]))
   right([0, 30, 80][i])
@@ -88,3 +93,6 @@ let(_oval = oval_base(60, 35.5)) {
 
 // A nub recess in a round insert
 back(70) right(80) base_insert(inner_diameter = 27.26, inner_height = 2.8, inner_opening_diameter = 28.88, inner_nub_diameter = 4, inner_nub_height = 0.6);
+
+// Fuller oval outline with a tray-side label
+back(380) oval_base_insert(inner_length = 54.62, inner_width = 30.16, inner_height = 2.83, shape_exponent = 2.5, label = "2.5");

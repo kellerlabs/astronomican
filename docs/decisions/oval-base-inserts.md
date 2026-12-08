@@ -12,7 +12,8 @@
 
 ## 🔧 Decision
 
-- **Shape**: a true ellipse, set by measured length and width at the opening and at the deep end, tapering between them like the round frustum.
+- **Shape**: a superellipse |x/a|ⁿ + |y/b|ⁿ = 1, set by measured length and width at the opening and at the deep end, tapering between them like the round frustum. Each base stores its exponent n; 2 is a true ellipse.
+- **Finding n**: a fit gauge prints inserts at several exponents, each labelled on the tray side. The one that sits in the base without rotating sets n.
 - **Magnets**: `oval_magnet_layout()` places them on an ellipse at ⅔ of the inner length and width, each axis capped by the wall. 2 sit on the long axis, 4 form a cross. Ovals from 90 mm length default to 4.
 - **Nub**: a nub listed in `bases.json` gets a centred recess 0.2 mm larger all round. Round bases take the same fields.
 - **Customizer**: one `base` dropdown names round bases by diameter and ovals by length x width.
@@ -20,9 +21,11 @@
   - A centre magnet: the nub sits there.
   - Rings of 3 or more on the ellipse: positions spread by angle bunch toward the ends, and no oval needs them yet.
   - A stadium outline: the 60x35.5 shows no straight flanks.
+  - A four-arc outline: two more measured radii per base, where one exponent from a gauge print does the job.
 
 ## 📊 Consequences
 
-- A four-arc outline would differ from the ellipse by a few tenths; test prints of the 60x35.5 decide whether the shape holds.
+- A true ellipse rotated in the 60x35.5 with gaps at the shoulders, so the base is fuller than an ellipse. A superellipse also matches four-arc outlines within a few hundredths.
+- Each oval needs one gauge print before its inserts fit.
 - Each oval needs five measurements, plus the nub where present, before it renders.
 - Handle tops for ovals call `oval_magnet_layout()` and stay a follow-up.
