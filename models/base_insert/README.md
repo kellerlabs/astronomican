@@ -40,6 +40,12 @@ Base defaults: one magnet on a 0.4 mm floor up to 32 mm, three magnets on a 0.6 
 
 For developers measuring a new oval base; users take the exponent from `bases.json`. Print `parts/oval_fit_gauge.scad` for the oval base: five inserts from exponent 2 to 3, each labelled on its tray side. Press each into the base; the one that sits without rotating is the base's `inner_shape_exponent`.
 
+Set `shape_exponents` in the Customizer to narrow down, for example `[2.15, 2.2]` once 2 rotates and 2.25 is too tight.
+
+| Gauge set for 60x35.5 | 2: shoulders gap | 2.25: slightly too full | 2.75: doesn't fit |
+|---|---|---|---|
+| ![Gauge inserts from exponent 2 to 3](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/oval_fit_gauge_60x35_exponents_2_to_3.jpg) | ![Exponent 2 in the base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/oval_fit_gauge_60x35_exponent_2_in_base.jpg) | ![Exponent 2.25 in the base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/oval_fit_gauge_60x35_exponent_2_25_in_base.jpg) | ![Exponent 2.75 on the base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/oval_fit_gauge_60x35_exponent_2_75_on_base.jpg) |
+
 ### 🎯 Fit in your filament
 
 Print one insert with `disable_chamfer` ticked, measure its wide face and compare it with `inner_opening_diameter` minus 0.2 mm. Raise `shrink_compensation` by the shortfall, or lower it by the excess. The value stays the same for every base size.
