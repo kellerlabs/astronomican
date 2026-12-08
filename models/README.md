@@ -17,3 +17,11 @@ Round magnet insert glued into the hollow underside of a miniature base, with on
 ![Base Insert](./base_insert/parts/renders/base_insert.png)
 
 See [base_insert/README.md](base_insert/README.md) for details.
+
+### 🎨 Painting Plateau
+
+Magnetic plateau that holds a based model by its insert while painting, with a HomeRacker support plugged in as the handle.
+
+![Painting Plateau](./painting_plateau/parts/renders/painting_plateau.png)
+
+See [painting_plateau/README.md](painting_plateau/README.md) for details.
