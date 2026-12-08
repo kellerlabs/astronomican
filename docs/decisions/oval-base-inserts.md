@@ -26,6 +26,7 @@
 ## 📊 Consequences
 
 - A true ellipse rotated in the 60x35.5 with gaps at the shoulders, so the base is fuller than an ellipse. A superellipse also matches four-arc outlines within a few hundredths.
-- Each oval needs one gauge print before its inserts fit.
+- The 60x35.5 fits at n = 2.2: 2.15 leaves gaps at the shoulders, 2.25 is too full. Every other oval assumes 2.2, flagged unverified in `bases.json`.
+- Each further oval needs a gauge print to confirm or correct the assumed 2.2.
 - Each oval needs five measurements, plus the nub where present, before it renders.
 - Handle tops for ovals call `oval_magnet_layout()` and stay a follow-up.

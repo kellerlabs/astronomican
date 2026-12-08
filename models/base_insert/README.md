@@ -36,15 +36,20 @@ Base defaults: one magnet on a 0.4 mm floor up to 32 mm, three magnets on a 0.6 
 
 ⚠️ A [painting handle top](../painting_handle_top/README.md) or other mating part needs the same base size and magnet settings (`magnet_count`, `magnet_diameter`, `magnet_ring_fraction`), or the magnets miss each other.
 
+> [!WARNING]
+> Only the 60x35.5 oval is measured: its outline exponent is 2.2. Every other oval assumes the same 2.2 and stays unverified until someone runs the fit gauge on it, see `inner_shape_exponent_note` in `bases.json`. Print one test insert before a batch.
+
 ### 🥚 Find an oval's outline
 
-For developers measuring a new oval base; users take the exponent from `bases.json`. Print `parts/oval_fit_gauge.scad` for the oval base: five inserts from exponent 2 to 3, each labelled on its tray side. Press each into the base; the one that sits without rotating is the base's `inner_shape_exponent`.
+For developers measuring a new oval base; users take the exponent from `bases.json`. Print `parts/oval_fit_gauge.scad` for the oval base: five inserts from exponent 2 to 2.4, each labelled on its tray side. Press each into the base; the one that sits without rotating is the base's `inner_shape_exponent`.
 
-Set `shape_exponents` in the Customizer to narrow down, for example `[2.15, 2.2]` once 2 rotates and 2.25 is too tight.
+Set `shape_exponents` in the Customizer to narrow down, for example `[2.15, 2.2]` once 2 rotates and 2.25 is too tight. The 60x35.5 settled at 2.2:
 
 | Gauge set for 60x35.5 | 2: shoulders gap | 2.25: slightly too full | 2.75: doesn't fit |
 |---|---|---|---|
 | ![Gauge inserts from exponent 2 to 3](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/oval_fit_gauge_60x35_exponents_2_to_3.jpg) | ![Exponent 2 in the base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/oval_fit_gauge_60x35_exponent_2_in_base.jpg) | ![Exponent 2.25 in the base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/oval_fit_gauge_60x35_exponent_2_25_in_base.jpg) | ![Exponent 2.75 on the base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/oval_fit_gauge_60x35_exponent_2_75_on_base.jpg) |
+| **2.15: still a gap** | **2.2: fits** | | |
+| ![Exponent 2.15 in the base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/oval_fit_gauge_60x35_exponent_2_15_in_base.jpg) | ![Exponent 2.2 in the base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/oval_fit_gauge_60x35_exponent_2_2_in_base.jpg) | | |
 
 ### 🎯 Fit in your filament
 
@@ -60,7 +65,7 @@ An unmeasured base stops with an error naming the missing value.
 ### Geometry
 
 - The insert tapers from the opening to the deep end, each measured diameter minus `KL_TOLERANCE` (0.2 mm) plus `shrink_compensation`. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
-- Oval outlines are superellipses: exponent 2 is a true ellipse, higher values fill the shoulders. Each base stores its exponent as `inner_shape_exponent` in `bases.json`, 2 when unset. Ovals taper from the measured opening to the deep end. Their magnets sit on an ellipse at 2/3 of the inner length and width, through `oval_magnet_layout()`.
+- Oval outlines are superellipses: exponent 2 is a true ellipse, higher values fill the shoulders. Each base stores its exponent as `inner_shape_exponent` in `bases.json`, 2 when unset, with `inner_shape_exponent_note` saying whether it was measured. Ovals taper from the measured opening to the deep end. Their magnets sit on an ellipse at 2/3 of the inner length and width, through `oval_magnet_layout()`.
 - Magnet pockets open toward the model and reach down to the floor, so magnets sit as close to the tray as `floor_thickness` allows.
 - A nub in the hollow's centre, listed in `bases.json`, gets a recess 0.2 mm larger all round, so the insert sits flush.
 - The tray side carries 1 mm wide, two-layer grooves: a circle around each magnet with a 1 mm gap, and spokes from the centre, so you find the magnets on a finished base. The floor under each magnet stays intact.

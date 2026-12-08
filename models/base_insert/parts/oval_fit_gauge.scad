@@ -9,7 +9,7 @@ include <../lib/base_insert.scad>
 // Oval base, length x width in mm
 base = "60x35.5";  // ["60x35.5", "75x42", "90x52.5", "105x70", "120x92", "150x95", "170x109"]
 // Outline exponents to print; 2 is a true ellipse, higher values fill the shoulders
-shape_exponents = [2, 2.25, 2.5, 2.75, 3];
+shape_exponents = [2, 2.1, 2.2, 2.3, 2.4];
 // Added to length and width against filament shrink in mm; 0.25 fits Bambu TPU for AMS (68D)
 shrink_compensation = 0.25;  // [-0.3:0.05:0.3]
 

@@ -33,6 +33,7 @@ assert(approx(magnet_layout(59.85, 3, ring_fraction = 0.5), [3, 14.9625]));
 
 // Oval lookups and Customizer names
 assert(oval_base(60, 35.5).inner_nub_height == 0.82);
+assert(oval_base(60, 35.5).inner_shape_exponent == 2.2 && oval_base(90, 52.5).inner_shape_exponent == 2.2);
 assert(base_name(round_base(28.5)) == "28.5" && base_name(oval_base(60, 35.5)) == "60x35.5");
 assert(base_by_name("60x35.5").shape == "oval" && base_by_name("32").diameter == 32);
 assert(len([for (base = KL_BASES.bases) if (base.shape == "oval" && base.default_magnet_count != (base.length >= 90 ? 4 : 2)) base]) == 0);
