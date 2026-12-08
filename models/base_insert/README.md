@@ -79,7 +79,7 @@ include <base_insert/lib/base_insert.scad>
 base_insert(inner_diameter = 21.38, inner_height = 2.5, inner_opening_diameter = 22.36);
 base_insert(inner_diameter = 59.85, inner_height = 2.8, inner_opening_diameter = 61.53, magnet_count = 3);
 echo(magnet_layout(59.85, 3));  // [3, 19.95]: magnet count and ring radius for mating parts
-oval_base_insert(inner_length = 54.62, inner_width = 30.16, inner_height = 2.83, inner_opening_length = 56.89, inner_opening_width = 31.75, inner_nub_diameter = 5.44, inner_nub_height = 0.82);
+oval_base_insert(inner_length = 54.62, inner_width = 30.16, inner_height = 2.83, inner_opening_length = 56.89, inner_opening_width = 31.75, shape_exponent = 2.2, inner_nub_diameter = 5.44, inner_nub_height = 0.82);
 echo(oval_magnet_layout(54.62, 30.16, 2));  // [2, [18.21, 9.73]]: magnet count and ellipse semi-axes for mating parts
 ```
 

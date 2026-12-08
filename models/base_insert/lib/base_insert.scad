@@ -341,7 +341,7 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
  *   The insert in print orientation, tray side down, long axis along X.
  *
  * Usage:
- *   oval_base_insert(inner_length = 54.62, inner_width = 30.16, inner_height = 2.83, inner_opening_length = 56.89, inner_opening_width = 31.75);
+ *   oval_base_insert(inner_length = 54.62, inner_width = 30.16, inner_height = 2.83, inner_opening_length = 56.89, inner_opening_width = 31.75, shape_exponent = 2.2);
  */
 module oval_base_insert(inner_length, inner_width, inner_height, inner_opening_length = undef, inner_opening_width = undef,
   shape_exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT, magnet_count = 2,
