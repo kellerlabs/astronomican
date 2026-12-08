@@ -1,0 +1,45 @@
+// Astronomican - Painting Handle Top Test
+//
+// Test file for painting_handle_top module and its transition height.
+
+include <../lib/painting_handle_top.scad>
+
+$fn = 32;
+
+// HomeRacker connector arm: 19.2mm square with 1mm chamfered corners
+assert(approx(KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, 19.2));
+assert(approx(KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS, norm([9.6, 8.6])));
+
+// Only discs narrower than the arm's corners get a transition, overhanging at most 45°
+assert(painting_handle_top_transition_height(30.665) == 0);
+assert(painting_handle_top_transition_height(KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS) == 0);
+assert(approx(painting_handle_top_transition_height(11.08), KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS - 11.08));
+assert(approx(painting_handle_top_transition_height(12.5), KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS - 12.5));
+assert(approx(painting_handle_top_transition_height(9), KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS - 9));
+
+// Socket outline: sides, chamfered corner, never past the corner radius
+assert(approx(painting_handle_top_socket_radius(0), 9.6));
+assert(approx(painting_handle_top_socket_radius(90), 9.6));
+assert(approx(painting_handle_top_socket_radius(45), (19.2 - 1) / sqrt(2)));
+assert(max([for (angle = [0:0.5:360]) painting_handle_top_socket_radius(angle)]) <= KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS + 1e-9);
+
+// Every transition face rises straight outward, so the steepest overhang stays within 45°
+for (disc_radius = [9, 11.08, 12.5])
+  let(_height = painting_handle_top_transition_height(disc_radius))
+    assert(max([for (angle = [0:0.5:360]) painting_handle_top_socket_radius(angle) - disc_radius]) <= _height + 1e-9, str("Overhang past 45° on a ", disc_radius, "mm disc"));
+
+// Every measured base renders with its default magnets, matching the insert's layout; 25mm with a transition
+for (i = [0:2]) let(_base = round_base([25, 32, 60][i]))
+  right([0, 35, 90][i])
+    painting_handle_top(inner_diameter = _base.inner_diameter, inner_opening_diameter = _base.inner_opening_diameter, magnet_count = _base.default_magnet_count);
+
+// Unmeasured opening uses the inner diameter; debug colors, no chamfers
+back(80) painting_handle_top(inner_diameter = 59.85, magnet_count = 4, debug_colors = true, disable_chamfer = true);
+
+// Too many magnets render the maximum of 3, with a warning
+back(80) right(-50) painting_handle_top(inner_diameter = 21.38, inner_opening_diameter = 22.36, magnet_count = 7);
+
+// Explicit ring and smaller magnets; a disc narrower than the arm's sides
+back(160) right(-50) painting_handle_top(inner_diameter = 17, inner_opening_diameter = 18);
+
+back(160) painting_handle_top(inner_diameter = 59.85, magnet_count = 5, magnet_ring_radius = 15, magnet_diameter = 5, magnet_height = 1);

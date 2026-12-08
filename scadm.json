@@ -9,6 +9,12 @@
       "repository": "BelfrySCAD/BOSL2",
       "version": "v2.0.788",
       "source": "github"
+    },
+    {
+      "name": "homeracker",
+      "repository": "kellerlabs/homeracker",
+      "version": "homeracker-v3.22.1",
+      "source": "github"
     }
   ]
 }

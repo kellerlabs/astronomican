@@ -19,18 +19,18 @@
 - **Polarity**: North pole up on every part.
 - **Insert shape**: a frustum from `inner_opening_diameter` on the tray side to `inner_diameter` toward the model, each measured per base in `bases.json`. Bases without an opening value get a straight cylinder.
 - **Material tuning**: `shrink_compensation` (-0.3 to +0.3 mm, default +0.25 for TPU for AMS) restores the 0.2 mm `KL_TOLERANCE` gap after shrink.
-- **Painting handle**: a plateau per base size, as wide as the insert, with magnet pockets open on top and a HomeRacker connector underneath. A standard 5 to 6 unit HomeRacker support plugs in as the handle, secured with a lockpin.
+- **Painting handle**: a handle top per base size, as wide as the insert, with magnet pockets open on top and a HomeRacker connector underneath. A standard 5 to 6 unit HomeRacker support plugs in as the handle, secured with a lockpin.
 - **Dependency**: homeracker joins `scadm.json` as a pinned GitHub dependency, bumped by Renovate. MakerWorld uploads get flattened.
 - **Rejected**:
-  - One 25 mm plateau gripping a centre magnet in every insert: large bases wobble and turn on a single magnet.
-  - One 25 mm plateau with three support arms out to 160 mm: one magnet holds the whole load, the handle is clumsy on small bases, and spray reaches the TPU underside.
+  - One 25 mm handle top gripping a centre magnet in every insert: large bases wobble and turn on a single magnet.
+  - One 25 mm handle top with three support arms out to 160 mm: one magnet holds the whole load, the handle is clumsy on small bases, and spray reaches the TPU underside.
   - A wall angle shared by all bases: the measured angles differ too much.
-  - Magnets sealed under a plateau skin: they need a print pause and hold less.
+  - Magnets sealed under a handle top skin: they need a print pause and hold less.
 
 ## 📊 Consequences
 
-- Inserts printed before this decision have their magnets out at the wall and don't match plateaus; reprint them.
-- Every mating part calls the shared ring function. A test asserts insert and plateau pockets match.
-- Each new base needs three measurements (`inner_diameter`, `inner_opening_diameter`, `inner_height`) before plateaus and tapered inserts exist for it.
+- Inserts printed before this decision have their magnets out at the wall and don't match handle tops; reprint them.
+- Every mating part calls the shared ring function. A test asserts insert and handle top pockets match.
+- Each new base needs three measurements (`inner_diameter`, `inner_opening_diameter`, `inner_height`) before handle tops and tapered inserts exist for it.
 - Astronomican builds depend on homeracker's connector, support and lockpin API.
 - Other filaments need a test print to find their `shrink_compensation`.

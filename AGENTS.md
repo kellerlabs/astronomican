@@ -39,6 +39,7 @@ Games Workshop enforces its trademarks against third-party listings, free files 
   - When adding or modifying `parts/*.scad`, regenerate the render PNGs with `scadm export-png` and update the model's README 📸 Catalog and [models/README.md](models/README.md).
 - **Measured data**: dimensions in `data/` come from the source document or from a physical measurement. Unmeasured values stay `null`, never a guess.
 - **Assets Policy**: manually created images live in [`kellerlabs/assets`](https://github.com/kellerlabs/assets) under `astronomican/`. Only render PNGs (`**/renders/*.png`) are tracked here.
+  - When the user says they added photos to assets, follow the [add-photos skill](https://github.com/kellerlabs/assets/blob/main/.claude/skills/add-photos/SKILL.md). Fetch it first: `curl -sS https://raw.githubusercontent.com/kellerlabs/assets/main/.claude/skills/add-photos/SKILL.md`
 - **ADRs**: when the user makes an architectural or design decision, add a record to `docs/decisions/` and a row to its [README](docs/decisions/README.md).
 - **Commits**: [Conventional Commits](https://www.conventionalcommits.org/) (`feat`, `fix`, `docs`, `chore`, `refactor`, `test`). Never amend; PRs are squash-merged.
 

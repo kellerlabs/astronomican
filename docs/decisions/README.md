@@ -6,7 +6,7 @@ Lightweight records capturing the **why** behind architecture, tooling and workf
 
 | Decision | Date | Summary |
 |---|---|---|
-| [magnet-interface-for-painting-handles](magnet-interface-for-painting-handles.md) | 2026-12-08 | Magnet ring at ⅔ of the measured radius, independent of print tuning; plateaus with open pockets on HomeRacker supports |
+| [magnet-interface-for-painting-handles](magnet-interface-for-painting-handles.md) | 2026-12-08 | Magnet ring at ⅔ of the measured radius, independent of print tuning; handle tops with open pockets on HomeRacker supports |
 | [match-colors-to-bambu-lab-pla](match-colors-to-bambu-lab-pla.md) | 2026-12-07 | Shared `KL_` colors use Bambu Lab PLA hex codes; charcoal renders as `#333333` |
 | [name-without-gw-trademarks](name-without-gw-trademarks.md) | 2026-12-07 | Names stay free of GW trademarks and faction names; descriptions only state fit and carry a disclaimer |
 | [read-base-sizes-from-json](read-base-sizes-from-json.md) | 2026-12-07 | `data/bases.json` holds nominal and measured base sizes; OpenSCAD reads it via `import()` |
