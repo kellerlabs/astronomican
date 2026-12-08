@@ -197,6 +197,7 @@ function oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diam
   )
   assert(is_num(inner_length) && is_num(inner_width), "inner_length and inner_width must be measured numbers, add them to data/bases.json")
   assert(magnet_count == 2 || magnet_count == 4, "Oval inserts take 2 magnets on the long axis or 4 in a cross")
+  assert((inner_width - KL_TOLERANCE) / 2 >= _edge_margin, str("Magnet pockets don't fit across a ", inner_width, "mm wide hollow"))
   assert(2 * _semi_length >= _pocket_spacing, str("Two magnets don't fit in a ", inner_length, "mm long hollow"))
   assert(magnet_count == 2 || (2 * _semi_width >= _pocket_spacing && norm([_semi_length, _semi_width]) >= _pocket_spacing),
     str("Four magnets don't fit in a ", inner_length, "x", inner_width, "mm hollow, use 2"))
@@ -300,7 +301,7 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
             else
               _base_insert_markings(_positions, _hole_diameter, debug_colors);
             _base_insert_pockets(_positions, _hole_diameter, _hole_depth, _chamfer, debug_colors);
-            _base_insert_nub_recess(inner_nub_diameter, inner_nub_height, _height - floor_thickness, _chamfer, debug_colors);
+            _base_insert_nub_recess(inner_nub_diameter, inner_nub_height, _height - floor_thickness, _positions, _hole_diameter, _chamfer, debug_colors);
           }
     children();
   }
@@ -389,7 +390,7 @@ module oval_base_insert(inner_length, inner_width, inner_height, inner_opening_l
         vnf_polyhedron(_vnf) {
           _base_insert_markings(_positions, _hole_diameter, debug_colors);
           _base_insert_pockets(_positions, _hole_diameter, _hole_depth, _chamfer, debug_colors);
-          _base_insert_nub_recess(inner_nub_diameter, inner_nub_height, _hole_depth, _chamfer, debug_colors);
+          _base_insert_nub_recess(inner_nub_diameter, inner_nub_height, _hole_depth, _positions, _hole_diameter, _chamfer, debug_colors);
           if (!is_undef(label))
             align(BOTTOM, inside = true, shiftout = KL_EPSILON)
               recolor(debug_colors ? KL_MARTIAN_RED : KL_BASE_INSERT_PRIMARY_COLOR)
@@ -424,9 +425,11 @@ module _base_insert_markings(positions, hole_diameter, debug_colors) {
 }
 
 // Recess over a nub in the hollow's centre, so the insert sits flush against the base
-module _base_insert_nub_recess(nub_diameter, nub_height, max_depth, chamfer, debug_colors) {
+module _base_insert_nub_recess(nub_diameter, nub_height, max_depth, positions, hole_diameter, chamfer, debug_colors) {
   if (!is_undef(nub_diameter) && !is_undef(nub_height)) {
     _depth = nub_height + KL_BASE_INSERT_NUB_CLEARANCE;
+    _clear_radius = nub_diameter / 2 + KL_BASE_INSERT_NUB_CLEARANCE + hole_diameter / 2;
+    assert(min([for (position = positions) norm(position)]) >= _clear_radius, "A magnet sits under the nub, use more magnets so they move onto a ring");
     assert(_depth < max_depth, str("A ", nub_height, "mm nub leaves no floor under its recess"));
     align(TOP, inside = true, shiftout = KL_EPSILON)
       recolor(debug_colors ? KL_MARTIAN_RED : KL_BASE_INSERT_PRIMARY_COLOR)

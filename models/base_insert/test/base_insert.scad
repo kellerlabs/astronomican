@@ -92,8 +92,8 @@ let(_oval = oval_base(60, 35.5)) {
   back(330) right(70) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height, disable_chamfer = true, shrink_compensation = 0);
 }
 
-// A nub recess in a round insert
-back(70) right(80) base_insert(inner_diameter = 27.26, inner_height = 2.8, inner_opening_diameter = 28.88, inner_nub_diameter = 4, inner_nub_height = 0.6);
+// A nub recess in a round insert, its magnets on a ring around it
+back(70) right(80) base_insert(inner_diameter = 27.26, inner_height = 2.8, inner_opening_diameter = 28.88, magnet_count = 3, inner_nub_diameter = 4, inner_nub_height = 0.6);
 
 // Fuller oval outline with a tray-side label
 back(380) oval_base_insert(inner_length = 54.62, inner_width = 30.16, inner_height = 2.83, shape_exponent = 2.5, label = "2.5");
