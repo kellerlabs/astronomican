@@ -1,6 +1,6 @@
-// Astronomican - Painting Plateau
+// Astronomican - Painting Handle Top
 //
-// Magnetic plateau that holds a base insert while painting, on a HomeRacker support as handle.
+// Magnetic handle top that holds a base insert while painting, on a HomeRacker support as handle.
 //
 // MIT License
 // Copyright (c) 2026 Patrick Pötz
@@ -26,34 +26,34 @@ include <BOSL2/std.scad>
 include <homeracker/models/core/lib/connector.scad>
 include <../../base_insert/lib/base_insert.scad>
 
-KL_PAINTING_PLATEAU_PRIMARY_COLOR = KL_PRAETORIAN_GOLD;
-KL_PAINTING_PLATEAU_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
-KL_PAINTING_PLATEAU_SOCKET_SIDE_LENGTH = connector_outer_side_length;
-KL_PAINTING_PLATEAU_SOCKET_CORNER_RADIUS = norm([KL_PAINTING_PLATEAU_SOCKET_SIDE_LENGTH / 2, KL_PAINTING_PLATEAU_SOCKET_SIDE_LENGTH / 2 - BASE_CHAMFER]);
+KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR = KL_PRAETORIAN_GOLD;
+KL_PAINTING_HANDLE_TOP_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
+KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH = connector_outer_side_length;
+KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS = norm([KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 - BASE_CHAMFER]);
 
 /**
- * 📏 painting_plateau_transition_height function
+ * 📏 painting_handle_top_transition_height function
  *
  * Returns the height of the round-to-square transition a disc needs under socket arm corners that reach past its edge.
  * The corners overhang at 45°; discs that hold the whole arm return 0.
  *
  * Parameters:
- *   plateau_radius (number): radius of the plateau disc.
+ *   disc_radius (number): radius of the disc.
  *
  * Usage:
- *   painting_plateau_transition_height(11.08)  // 1.81
+ *   painting_handle_top_transition_height(11.08)  // 1.81
  */
-function painting_plateau_transition_height(plateau_radius) =
-  max(0, KL_PAINTING_PLATEAU_SOCKET_CORNER_RADIUS - plateau_radius);
+function painting_handle_top_transition_height(disc_radius) =
+  max(0, KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS - disc_radius);
 
 /**
- * 🎨 painting_plateau module
+ * 🎨 painting_handle_top module
  *
  * Public, the module consumers call. BOSL2 attachable.
  * A disc as wide as the insert's tray side, with magnet pockets open on top, and a HomeRacker connector arm below it.
  * A standard HomeRacker support plugs into the arm as the handle, locked by a lockpin through either axis.
  * Magnet positions come from magnet_layout(), so they meet the insert's magnets; glue them flush, North pole up.
- * Under arm corners that reach past the disc, a transition morphs the disc into the arm's square with no overhang past 45°, so the plateau prints top face down without supports.
+ * Under arm corners that reach past the disc, a transition morphs the disc into the arm's square with no overhang past 45°, so the handle top prints top face down without supports.
  * The arm stays inside the disc's footprint wherever it fits, so spray reaches the whole base.
  *
  * Parameters:
@@ -64,20 +64,20 @@ function painting_plateau_transition_height(plateau_radius) =
  *   magnet_height (number, default=2): magnet height, also the pocket depth.
  *   magnet_ring_radius (number, default=undef): explicit ring radius for magnet_count > 1; must match the insert.
  *   magnet_ring_fraction (number, default=2/3): ring radius as a fraction of the inner radius; must match the insert.
- *   debug_colors (bool, default=false): color the magnet pockets, socket and lockpin holes KL_MARTIAN_RED.
+ *   debug_colors (bool, default=false): color the disc KL_INFANTRY_GREEN, the transition KL_SPACE_NAVY_BLUE, and pockets, socket and lockpin holes KL_MARTIAN_RED.
  *   disable_chamfer (bool, default=false): drop the disc and pocket chamfers.
  *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
  *   spin (number, default=0): BOSL2 spin rotation.
  *   orient (vector, default=UP): BOSL2 orientation vector.
  *
  * Produces:
- *   The plateau in print orientation, magnet face down, with children attached to its bounding cylinder.
+ *   The handle top in print orientation, magnet face down, with children attached to the outline of disc and arm seen from above.
  *
  * Usage:
- *   painting_plateau(inner_diameter = 21.38, inner_opening_diameter = 22.36);
- *   painting_plateau(inner_diameter = 59.85, inner_opening_diameter = 61.53, magnet_count = 3);
+ *   painting_handle_top(inner_diameter = 21.38, inner_opening_diameter = 22.36);
+ *   painting_handle_top(inner_diameter = 59.85, inner_opening_diameter = 61.53, magnet_count = 3);
  */
-module painting_plateau(inner_diameter, inner_opening_diameter = undef, magnet_count = 1,
+module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magnet_count = 1,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT,
   magnet_ring_radius = undef, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
   debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
@@ -87,46 +87,46 @@ module painting_plateau(inner_diameter, inner_opening_diameter = undef, magnet_c
 
   _diameter = (is_undef(inner_opening_diameter) ? inner_diameter : inner_opening_diameter) - KL_TOLERANCE;
   _thickness = magnet_height + BASE_STRENGTH;
-  _transition_height = painting_plateau_transition_height(_diameter / 2);
+  _transition_height = painting_handle_top_transition_height(_diameter / 2);
   _height = _thickness + _transition_height + BASE_UNIT;
   _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE;
-  _chamfer = disable_chamfer ? 0 : KL_PAINTING_PLATEAU_CHAMFER;
+  _chamfer = disable_chamfer ? 0 : KL_PAINTING_HANDLE_TOP_CHAMFER;
   _layout = magnet_layout(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction);
   _magnet_count = _layout[0];
   _ring_radius = _layout[1];
-  _cut_color = debug_colors ? KL_MARTIAN_RED : KL_PAINTING_PLATEAU_PRIMARY_COLOR;
-  _socket_profile = rect(KL_PAINTING_PLATEAU_SOCKET_SIDE_LENGTH, chamfer = BASE_CHAMFER);
+  _cut_color = debug_colors ? KL_MARTIAN_RED : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR;
+  _socket_profile = rect(KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, chamfer = BASE_CHAMFER);
 
   assert(_magnet_count >= 1, str("A ", inner_diameter, "mm hollow is too small for a ", magnet_diameter, "mm magnet"));
   if (magnet_count > _magnet_count)
     echo(str("WARNING: a ", inner_diameter, "mm hollow fits at most ", _magnet_count, " magnets of ", magnet_diameter, "mm on a ", _ring_radius, "mm ring, rendering ", _magnet_count, " instead of ", magnet_count));
 
-  attachable(anchor = anchor, spin = spin, orient = orient, d = max(_diameter, 2 * KL_PAINTING_PLATEAU_SOCKET_CORNER_RADIUS), h = _height) {
-    recolor(KL_PAINTING_PLATEAU_PRIMARY_COLOR)
+  attachable(anchor = anchor, spin = spin, orient = orient, region = union(circle(d = _diameter), _socket_profile), h = _height, extent = false) {
+    recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR)
       diff()
         down(_height / 2)
-          cyl(d = _diameter, h = _thickness, chamfer1 = _chamfer, chamfer2 = _transition_height > 0 ? 0 : _chamfer, anchor = BOTTOM) {
+          recolor(debug_colors ? KL_INFANTRY_GREEN : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) cyl(d = _diameter, h = _thickness, chamfer1 = _chamfer, chamfer2 = _transition_height > 0 ? 0 : _chamfer, anchor = BOTTOM) {
             align(BOTTOM, inside = true, shiftout = KL_EPSILON)
               zrot_copies(n = _magnet_count, r = _ring_radius)
                 recolor(_cut_color) cyl(d = _hole_diameter, h = magnet_height + KL_EPSILON, chamfer1 = -_chamfer);
             if (_transition_height > 0)
               attach(TOP, BOTTOM, overlap = KL_EPSILON)
-                skin([circle(d = _diameter, $fn = len(_socket_profile) * 8), _socket_profile], z = [0, _transition_height + KL_EPSILON], slices = 0, method = "reindex", sampling = "segment")
-                  attach(TOP, BOTTOM, overlap = KL_EPSILON) _socket_arm();
+                recolor(debug_colors ? KL_SPACE_NAVY_BLUE : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) skin([circle(d = _diameter, $fn = len(_socket_profile) * 8), _socket_profile], z = [0, _transition_height + KL_EPSILON], slices = 0, method = "reindex", sampling = "segment")
+                  attach(TOP, BOTTOM, overlap = KL_EPSILON) recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) _socket_arm();
             else
-              attach(TOP, BOTTOM, overlap = KL_EPSILON) _socket_arm();
+              attach(TOP, BOTTOM, overlap = KL_EPSILON) recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) _socket_arm();
           }
     children();
   }
 
   // HomeRacker connector arm: a support plugs in from the open end, a lockpin crosses it in either axis
   module _socket_arm() {
-    cuboid([KL_PAINTING_PLATEAU_SOCKET_SIDE_LENGTH, KL_PAINTING_PLATEAU_SOCKET_SIDE_LENGTH, BASE_UNIT], chamfer = BASE_CHAMFER, except = BOTTOM) {
+    cuboid([KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, BASE_UNIT], chamfer = BASE_CHAMFER, except = BOTTOM) {
       align(TOP, inside = true, shiftout = KL_EPSILON)
         recolor(_cut_color) cuboid([arm_side_length_inner, arm_side_length_inner, BASE_UNIT], chamfer = BASE_CHAMFER, edges = BOTTOM);
       tag("remove") recolor(_cut_color) {
-        lockpin_hole(depth = KL_PAINTING_PLATEAU_SOCKET_SIDE_LENGTH + KL_EPSILON, orient = FRONT);
-        lockpin_hole(depth = KL_PAINTING_PLATEAU_SOCKET_SIDE_LENGTH + KL_EPSILON, orient = RIGHT);
+        lockpin_hole(depth = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH + KL_EPSILON, orient = FRONT);
+        lockpin_hole(depth = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH + KL_EPSILON, orient = RIGHT);
       }
     }
   }

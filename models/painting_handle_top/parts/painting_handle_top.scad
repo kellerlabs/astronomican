@@ -1,8 +1,8 @@
-// Astronomican - Painting Plateau
+// Astronomican - Painting Handle Top
 //
-// Magnetic plateau for painting a model on its base insert, on a HomeRacker support as handle.
+// Magnetic handle top for painting a model on its base insert, on a HomeRacker support as handle.
 
-include <../lib/painting_plateau.scad>
+include <../lib/painting_handle_top.scad>
 
 /* [Base] */
 // Nominal base diameter in mm
@@ -13,6 +13,7 @@ inner_diameter = 0;
 inner_opening_diameter = 0;
 
 /* [Magnets] */
+// Every magnet setting must match the insert, or the magnets miss each other
 // Number of magnets, same as the insert; 0 takes the base default from data/bases.json
 magnet_count = 0;  // [0:1:8]
 // Magnet diameter in mm
@@ -23,7 +24,7 @@ magnet_height = 2;
 magnet_ring_fraction = 0;  // [0:0.05:1]
 
 /* [Debug Parameters] */
-// Color the magnet pockets, socket and lockpin holes
+// Color the disc green, the transition blue, and pockets, socket and lockpin holes red
 debug_colors = false;  // [false,true]
 // Show the BOSL2 anchors
 debug_anchors = false;  // [false,true]
@@ -34,7 +35,7 @@ disable_chamfer = false;  // [false,true]
 $fn = 100;
 _base = round_base(base_diameter);
 
-painting_plateau(
+painting_handle_top(
   inner_diameter = inner_diameter > 0 ? inner_diameter : _base.inner_diameter,
   inner_opening_diameter = inner_opening_diameter > 0 ? inner_opening_diameter : _base.inner_opening_diameter,
   magnet_count = magnet_count > 0 ? magnet_count : _base.default_magnet_count, magnet_diameter = magnet_diameter, magnet_height = magnet_height,

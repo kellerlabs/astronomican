@@ -17,6 +17,7 @@ inner_height = 0;
 shrink_compensation = 0.25;  // [-0.3:0.05:0.3]
 
 /* [Magnets] */
+// Every magnet setting must match the handle top, or the magnets miss each other
 // Number of magnets; 0 takes the base default from data/bases.json
 magnet_count = 0;  // [0:1:8]
 // Magnet diameter in mm

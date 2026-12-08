@@ -18,10 +18,10 @@ Round magnet insert glued into the hollow underside of a miniature base, with on
 
 See [base_insert/README.md](base_insert/README.md) for details.
 
-### 🎨 Painting Plateau
+### 🎨 Painting Handle Top
 
-Magnetic plateau that holds a based model by its insert while painting, with a HomeRacker support plugged in as the handle.
+Magnetic handle top that holds a based model by its insert while painting, with a HomeRacker support plugged in as the handle.
 
-![Painting Plateau](./painting_plateau/parts/renders/painting_plateau.png)
+![Painting Handle Top](./painting_handle_top/parts/renders/painting_handle_top_25.png) ![Painting Handle Top magnet side](./painting_handle_top/parts/renders/painting_handle_top_60_bottom.png)
 
-See [painting_plateau/README.md](painting_plateau/README.md) for details.
+See [painting_handle_top/README.md](painting_handle_top/README.md) for details.

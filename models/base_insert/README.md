@@ -28,6 +28,8 @@ A round insert that fills the hollow underside of a miniature base and holds 6x2
 
 Base defaults: one magnet on a 0.4 mm floor up to 32 mm, three magnets on a 0.6 mm floor above, two on a 0.6 mm floor for ovals.
 
+⚠️ A [painting handle top](../painting_handle_top/README.md) or other mating part needs the same base size and magnet settings (`magnet_count`, `magnet_diameter`, `magnet_ring_fraction`), or the magnets miss each other.
+
 ### 🎯 Fit in your filament
 
 Print one insert with `disable_chamfer` ticked, measure its wide face and compare it with `inner_opening_diameter` minus 0.2 mm. Raise `shrink_compensation` by the shortfall, or lower it by the excess. The value stays the same for every base size.

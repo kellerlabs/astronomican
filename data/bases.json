@@ -130,7 +130,9 @@
       "inner_width": 30.16,
       "inner_opening_length": 56.89,
       "inner_opening_width": 31.75,
-      "inner_height": null,
+      "inner_height": 2.83,
+      "inner_nub_diameter": 5.44,
+      "inner_nub_height": 0.82,
       "default_magnet_count": 2,
       "default_floor_thickness": 0.6
     },
@@ -144,6 +146,8 @@
       "inner_opening_length": null,
       "inner_opening_width": null,
       "inner_height": null,
+      "inner_nub_diameter": null,
+      "inner_nub_height": null,
       "default_magnet_count": 2,
       "default_floor_thickness": 0.6
     },
@@ -157,6 +161,8 @@
       "inner_opening_length": null,
       "inner_opening_width": null,
       "inner_height": null,
+      "inner_nub_diameter": null,
+      "inner_nub_height": null,
       "default_magnet_count": 2,
       "default_floor_thickness": 0.6
     },
@@ -170,6 +176,8 @@
       "inner_opening_length": null,
       "inner_opening_width": null,
       "inner_height": null,
+      "inner_nub_diameter": null,
+      "inner_nub_height": null,
       "default_magnet_count": 2,
       "default_floor_thickness": 0.6
     },
@@ -183,6 +191,8 @@
       "inner_opening_length": null,
       "inner_opening_width": null,
       "inner_height": null,
+      "inner_nub_diameter": null,
+      "inner_nub_height": null,
       "default_magnet_count": 2,
       "default_floor_thickness": 0.6
     },
@@ -196,6 +206,8 @@
       "inner_opening_length": null,
       "inner_opening_width": null,
       "inner_height": null,
+      "inner_nub_diameter": null,
+      "inner_nub_height": null,
       "default_magnet_count": 2,
       "default_floor_thickness": 0.6
     },
@@ -209,6 +221,8 @@
       "inner_opening_length": null,
       "inner_opening_width": null,
       "inner_height": null,
+      "inner_nub_diameter": null,
+      "inner_nub_height": null,
       "default_magnet_count": 2,
       "default_floor_thickness": 0.6
     }
