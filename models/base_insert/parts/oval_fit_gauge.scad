@@ -8,8 +8,12 @@ include <../lib/base_insert.scad>
 /* [Base] */
 // Oval base, length x width in mm
 base = "60x35.5";  // ["60x35.5", "75x42", "90x52.5", "105x70", "120x92", "150x95", "170x109"]
-// Outline exponents to print; 2 is a true ellipse, higher values fill the shoulders
-shape_exponents = [2, 2.1, 2.2, 2.3, 2.4];
+// Lowest outline exponent to print; 2 is a true ellipse, higher values fill the shoulders
+exponent_start = 2;  // [2:0.05:4]
+// Highest outline exponent to print
+exponent_end = 2.4;  // [2:0.05:4]
+// Step between printed exponents
+exponent_step = 0.1;  // [0.05:0.05:0.5]
 // Added to length and width against filament shrink in mm; 0.25 fits Bambu TPU for AMS (68D)
 shrink_compensation = 0.25;  // [-0.3:0.05:0.3]
 
@@ -22,10 +26,11 @@ disable_chamfer = false;  // [false,true]
 /* [Hidden] */
 $fn = 100;
 _base = base_by_name(base);
+_shape_exponents = [for (exponent = [exponent_start:exponent_step:exponent_end + KL_EPSILON]) exponent];
 assert(_base.shape == "oval", "The fit gauge takes oval bases");
 
-ycopies(spacing = _base.inner_opening_width + 5, n = len(shape_exponents))
-  let(exponent = shape_exponents[$idx])
+ycopies(spacing = _base.inner_opening_width + 5, n = len(_shape_exponents))
+  let(exponent = _shape_exponents[$idx])
     oval_base_insert(
       inner_length = _base.inner_length, inner_width = _base.inner_width, inner_height = _base.inner_height,
       inner_opening_length = _base.inner_opening_length, inner_opening_width = _base.inner_opening_width, shape_exponent = exponent,
