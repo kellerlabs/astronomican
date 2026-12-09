@@ -32,6 +32,11 @@ KL_PAINTING_HANDLE_TOP_POCKET_SAG = KL_PRINTING_LAYER_HEIGHT;  // the bridged po
 KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH = connector_outer_side_length;
 KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS = norm([KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 - BASE_CHAMFER]);
 KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS = 128;
+// Evenly spaced angles plus the arm's eight chamfer corners, so the transition reaches the exact corners
+KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES = let(
+  _corner = atan2(KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 - BASE_CHAMFER, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2),
+  _corners = [for (quadrant = [0:3]) each [90 * quadrant + _corner, 90 * quadrant + 90 - _corner]]
+) sort(concat([for (i = [0:KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS - 1]) 360 * i / KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS], _corners));
 
 /**
  * 📐 painting_handle_top_socket_radius function
@@ -53,16 +58,17 @@ function painting_handle_top_socket_radius(angle) =
  * 📏 painting_handle_top_transition_height function
  *
  * Returns the height of the round-to-square transition a disc needs under socket arm corners that reach past its edge.
- * The corners overhang at 45°; discs that hold the whole arm return 0.
+ * It equals the largest outward step from disc to arm, so the corners overhang at no more than 45°; discs that hold the whole arm return 0.
  *
  * Parameters:
- *   disc_radius (number): radius of the disc.
+ *   semi_axes ([number, number]): semi-length and semi-width of the disc; equal values for a round disc.
+ *   exponent (number, default=2): superellipse exponent of the disc outline.
  *
  * Usage:
- *   painting_handle_top_transition_height(11.08)  // 1.81
+ *   painting_handle_top_transition_height([11.08, 11.08])  // 1.81
  */
-function painting_handle_top_transition_height(disc_radius) =
-  max(0, KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS - disc_radius);
+function painting_handle_top_transition_height(semi_axes, exponent = 2) =
+  max(0, max([for (angle = KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES) painting_handle_top_socket_radius(angle) - superellipse_radius(semi_axes, exponent, angle)]));
 
 /**
  * 🎨 painting_handle_top module
@@ -160,9 +166,9 @@ module oval_painting_handle_top(inner_length, inner_width, inner_opening_length 
 module _painting_handle_top(semi_axes, exponent, positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) {
   _pocket_depth = magnet_height + KL_PAINTING_HANDLE_TOP_POCKET_SAG;
   _thickness = _pocket_depth + BASE_STRENGTH;
-  _transition_angles = [for (i = [0:KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS - 1]) 360 * i / KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS];
+  _transition_angles = KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES;
   _disc_radii = [for (angle = _transition_angles) superellipse_radius(semi_axes, exponent, angle)];
-  _transition_height = max(0, max([for (i = idx(_transition_angles)) painting_handle_top_socket_radius(_transition_angles[i]) - _disc_radii[i]]));
+  _transition_height = painting_handle_top_transition_height(semi_axes, exponent);
   _height = _thickness + _transition_height + BASE_UNIT;
   _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE;
   _chamfer = disable_chamfer ? 0 : KL_PAINTING_HANDLE_TOP_CHAMFER;
