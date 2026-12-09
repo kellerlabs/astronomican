@@ -102,43 +102,98 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
 
   assert(is_num(inner_diameter), "inner_diameter must be a measured number");
   assert(is_int(magnet_count) && magnet_count >= 1, "magnet_count must be a positive integer");
+  assert(is_undef(inner_opening_diameter) || inner_opening_diameter >= inner_diameter, "inner_opening_diameter must not be smaller than inner_diameter");
 
-  _diameter = (is_undef(inner_opening_diameter) ? inner_diameter : inner_opening_diameter) - KL_TOLERANCE;
+  _radius = ((is_undef(inner_opening_diameter) ? inner_diameter : inner_opening_diameter) - KL_TOLERANCE) / 2;
+  _layout = magnet_layout(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction);
+
+  assert(_layout[0] >= 1, str("A ", inner_diameter, "mm hollow is too small for a ", magnet_diameter, "mm magnet"));
+  if (magnet_count > _layout[0])
+    echo(str("WARNING: a ", inner_diameter, "mm hollow fits at most ", _layout[0], " magnets of ", magnet_diameter, "mm on a ", _layout[1], "mm ring, rendering ", _layout[0], " instead of ", magnet_count));
+
+  _painting_handle_top([_radius, _radius], 2, magnet_positions(_layout[0], _layout[1]), magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
+}
+
+/**
+ * 🥚 oval_painting_handle_top module
+ *
+ * Public, the module consumers call. BOSL2 attachable.
+ * The oval counterpart of painting_handle_top(): a superellipse disc as wide as the oval insert's tray side.
+ * Magnet positions come from oval_magnet_layout(), so they meet the oval insert's magnets.
+ *
+ * Parameters:
+ *   inner_length (number): measured inner length at the deep end of the base hollow; positions the magnets.
+ *   inner_width (number): measured inner width at the deep end of the base hollow; positions the magnets.
+ *   inner_opening_length (number, default=undef): measured inner length at the open rim; sets the disc size, undef uses inner_length.
+ *   inner_opening_width (number, default=undef): measured inner width at the open rim; sets the disc size, undef uses inner_width.
+ *   shape_exponent (number, default=2): superellipse exponent of the base outline, same as the insert.
+ *   magnet_count (int, default=2): 2 or 4; must match the insert.
+ *   magnet_diameter (number, default=6): magnet diameter.
+ *   magnet_height (number, default=2): magnet height; the pocket adds one layer for its sagging ceiling.
+ *   magnet_ring_fraction (number, default=2/3): magnet ellipse as a fraction of the inner length and width; must match the insert.
+ *   debug_colors (bool, default=false): color the disc, transition and cuts as painting_handle_top() does.
+ *   disable_chamfer (bool, default=false): drop the disc and pocket chamfers.
+ *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
+ *   spin (number, default=0): BOSL2 spin rotation.
+ *   orient (vector, default=UP): BOSL2 orientation vector.
+ *
+ * Produces:
+ *   The handle top in print orientation, magnet face down, long axis along X.
+ *
+ * Usage:
+ *   oval_painting_handle_top(inner_length = 54.62, inner_width = 30.16, inner_opening_length = 56.89, inner_opening_width = 31.75, shape_exponent = 2.2);
+ */
+module oval_painting_handle_top(inner_length, inner_width, inner_opening_length = undef, inner_opening_width = undef,
+  shape_exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT, magnet_count = 2,
+  magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
+  debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
+
+  assert(is_num(inner_length) && is_num(inner_width), "inner_length and inner_width must be measured numbers");
+  _opening = [is_undef(inner_opening_length) ? inner_length : inner_opening_length, is_undef(inner_opening_width) ? inner_width : inner_opening_width];
+  assert(_opening.x >= inner_length && _opening.y >= inner_width, "The opening must not be smaller than the deep end");
+
+  _layout = oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diameter, magnet_ring_fraction);
+  _painting_handle_top((_opening - [KL_TOLERANCE, KL_TOLERANCE]) / 2, shape_exponent, magnet_positions(_layout[0], _layout[1]), magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
+}
+
+// Shared body: a superellipse disc with pockets at the given positions, a transition where needed, and the socket arm
+module _painting_handle_top(semi_axes, exponent, positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) {
   _pocket_depth = magnet_height + KL_PAINTING_HANDLE_TOP_POCKET_SAG;
   _thickness = _pocket_depth + BASE_STRENGTH;
-  _transition_height = painting_handle_top_transition_height(_diameter / 2);
+  _transition_angles = [for (i = [0:KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS - 1]) 360 * i / KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS];
+  _disc_radii = [for (angle = _transition_angles) superellipse_radius(semi_axes, exponent, angle)];
+  _transition_height = max(0, max([for (i = idx(_transition_angles)) painting_handle_top_socket_radius(_transition_angles[i]) - _disc_radii[i]]));
   _height = _thickness + _transition_height + BASE_UNIT;
   _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE;
   _chamfer = disable_chamfer ? 0 : KL_PAINTING_HANDLE_TOP_CHAMFER;
-  _layout = magnet_layout(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction);
-  _magnet_count = _layout[0];
-  _ring_radius = _layout[1];
+  _top_chamfer = _transition_height > 0 ? 0 : _chamfer;
   _cut_color = debug_colors ? KL_MARTIAN_RED : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR;
   _socket_profile = rect(KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, chamfer = BASE_CHAMFER);
-  _transition_angles = [for (i = [0:KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS - 1]) 360 * i / KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS];
-  _transition_disc = [for (angle = _transition_angles) _diameter / 2 * [cos(angle), sin(angle)]];
+  _transition_disc = [for (i = idx(_transition_angles)) _disc_radii[i] * [cos(_transition_angles[i]), sin(_transition_angles[i])]];
   _transition_socket = [for (angle = _transition_angles) painting_handle_top_socket_radius(angle) * [cos(angle), sin(angle)]];
+  _levels = [
+    [0, semi_axes - [_chamfer, _chamfer]],
+    if (_chamfer > 0)[_chamfer, semi_axes],
+    if (_top_chamfer > 0)[_thickness - _top_chamfer, semi_axes],
+    [_thickness, semi_axes - [_top_chamfer, _top_chamfer]],
+  ];
 
-  assert(is_undef(inner_opening_diameter) || inner_opening_diameter >= inner_diameter, "inner_opening_diameter must not be smaller than inner_diameter");
-  assert(_magnet_count >= 1, str("A ", inner_diameter, "mm hollow is too small for a ", magnet_diameter, "mm magnet"));
-  if (magnet_count > _magnet_count)
-    echo(str("WARNING: a ", inner_diameter, "mm hollow fits at most ", _magnet_count, " magnets of ", magnet_diameter, "mm on a ", _ring_radius, "mm ring, rendering ", _magnet_count, " instead of ", magnet_count));
-
-  attachable(anchor = anchor, spin = spin, orient = orient, region = union(circle(d = _diameter), _socket_profile), h = _height, extent = false) {
+  attachable(anchor = anchor, spin = spin, orient = orient, region = union(superellipse(semi_axes, exponent), _socket_profile), h = _height, extent = false) {
     recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR)
       diff()
         down(_height / 2)
-          recolor(debug_colors ? KL_INFANTRY_GREEN : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) cyl(d = _diameter, h = _thickness, chamfer1 = _chamfer, chamfer2 = _transition_height > 0 ? 0 : _chamfer, anchor = BOTTOM) {
-            align(BOTTOM, inside = true, shiftout = KL_EPSILON)
-              zrot_copies(n = _magnet_count, r = _ring_radius)
-                recolor(_cut_color) cyl(d = _hole_diameter, h = _pocket_depth + KL_EPSILON, chamfer1 = -_chamfer);
-            if (_transition_height > 0)
-              attach(TOP, BOTTOM, overlap = KL_EPSILON)
-                recolor(debug_colors ? KL_SPACE_NAVY_BLUE : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) skin([_transition_disc, _transition_socket], z = [0, _transition_height + KL_EPSILON], slices = 0)
-                  attach(TOP, BOTTOM, overlap = KL_EPSILON) recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) _socket_arm();
-            else
-              attach(TOP, BOTTOM, overlap = KL_EPSILON) recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) _socket_arm();
-          }
+          recolor(debug_colors ? KL_INFANTRY_GREEN : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR)
+            skin([for (level = _levels) superellipse(level[1], exponent)], z = [for (level = _levels) level[0]], slices = 0) {
+              align(BOTTOM, inside = true, shiftout = KL_EPSILON)
+                move_copies(positions)
+                  recolor(_cut_color) cyl(d = _hole_diameter, h = _pocket_depth + KL_EPSILON, chamfer1 = -_chamfer);
+              if (_transition_height > 0)
+                attach(TOP, BOTTOM, overlap = KL_EPSILON)
+                  recolor(debug_colors ? KL_SPACE_NAVY_BLUE : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) skin([_transition_disc, _transition_socket], z = [0, _transition_height + KL_EPSILON], slices = 0)
+                    attach(TOP, BOTTOM, overlap = KL_EPSILON) recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) _socket_arm();
+              else
+                attach(TOP, BOTTOM, overlap = KL_EPSILON) recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) _socket_arm();
+            }
     children();
   }
 

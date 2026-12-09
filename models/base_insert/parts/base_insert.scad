@@ -5,8 +5,8 @@
 include <../lib/base_insert.scad>
 
 /* [Base] */
-// Base: diameter for round bases, length x width for ovals, all in mm
-base = "25";  // ["25", "28.5", "32", "40", "50", "60", "60x35.5", "75x42", "80", "90", "90x52.5", "100", "105x70", "120", "120x92", "130", "150x95", "160", "170x109"]
+// Base: diameter for round bases, length x width for ovals, all in mm; lists the fully measured bases
+base = "25";  // ["25", "32", "60", "60x35.5"]
 // Round bases only: measured inner diameter at the deep end in mm; 0 takes the value from data/bases.json
 inner_diameter = 0;
 // Round bases only: measured inner diameter at the open rim in mm; 0 takes the value from data/bases.json, a cylinder if unmeasured

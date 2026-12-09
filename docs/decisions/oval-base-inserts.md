@@ -29,4 +29,4 @@
 - The 60x35.5 fits at n = 2.2: 2.15 leaves gaps at the shoulders, 2.25 is too full. Every other oval assumes 2.2, flagged unverified in `bases.json`.
 - Each further oval needs a gauge print to confirm or correct the assumed 2.2.
 - Each oval needs five measurements, plus the nub where present, before it renders.
-- Handle tops for ovals call `oval_magnet_layout()` and stay a follow-up.
+- Handle tops for ovals call `oval_magnet_layout()` and share the insert's outline exponent.

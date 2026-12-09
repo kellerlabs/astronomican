@@ -43,3 +43,13 @@ back(80) right(-50) painting_handle_top(inner_diameter = 21.38, inner_opening_di
 back(160) right(-50) painting_handle_top(inner_diameter = 17, inner_opening_diameter = 18);
 
 back(160) painting_handle_top(inner_diameter = 59.85, magnet_count = 5, magnet_ring_radius = 15, magnet_diameter = 5, magnet_height = 1);
+
+// Oval: measured 60x35.5 with its 2.2 outline, 4 magnets in a cross, a plain ellipse
+let(_oval = oval_base(60, 35.5)) {
+  back(240) oval_painting_handle_top(
+    inner_length = _oval.inner_length, inner_width = _oval.inner_width,
+    inner_opening_length = _oval.inner_opening_length, inner_opening_width = _oval.inner_opening_width,
+    shape_exponent = _oval.inner_shape_exponent, debug_colors = true
+  );
+  back(240) right(70) oval_painting_handle_top(inner_length = _oval.inner_length, inner_width = _oval.inner_width, magnet_count = 4, disable_chamfer = true);
+}

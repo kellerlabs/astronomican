@@ -2,7 +2,7 @@
 
 ## 📌 What
 
-A magnetic handle top that holds a based model by its [base insert](../base_insert/README.md) while you paint. A standard [HomeRacker](https://github.com/kellerlabs/homeracker) support plugs into its socket as the handle.
+A magnetic handle top for round and oval bases that holds a based model by its [base insert](../base_insert/README.md) while you paint. A standard [HomeRacker](https://github.com/kellerlabs/homeracker) support plugs into its socket as the handle.
 
 ## 🔧 How
 
@@ -13,10 +13,10 @@ A magnetic handle top that holds a based model by its [base insert](../base_inse
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `base_diameter` | `25` | Nominal base diameter; looks up the measured values in `bases.json` |
-| `inner_diameter` | `0` | Measured inner diameter at the deep end; places the magnets. `0` takes the value from `bases.json` |
-| `inner_opening_diameter` | `0` | Measured inner diameter at the open rim; sets the disc size. `0` takes the value from `bases.json`, `inner_diameter` if unmeasured |
-| `magnet_count` | `0` | Same as the insert; capped at what fits. `0` takes the base default from `bases.json` |
+| `base` | `"25"` | A fully measured base: diameter for round bases, length x width for ovals (`"60x35.5"`); looks up the measured values and the oval outline in `bases.json` |
+| `inner_diameter` | `0` | Round bases only: measured inner diameter at the deep end; places the magnets. `0` takes the value from `bases.json` |
+| `inner_opening_diameter` | `0` | Round bases only: measured inner diameter at the open rim; sets the disc size. `0` takes the value from `bases.json`, `inner_diameter` if unmeasured |
+| `magnet_count` | `0` | Same as the insert; capped at what fits, ovals take 2 or 4. `0` takes the base default from `bases.json` |
 | `magnet_diameter` | `6` | Magnet diameter; the pocket adds 0.5 mm |
 | `magnet_height` | `2` | Magnet height; the pocket adds one 0.2 mm layer for its sagging ceiling |
 | `magnet_ring_fraction` | `0` | Same as the insert; `0` takes the shared 2/3 |
@@ -24,18 +24,18 @@ A magnetic handle top that holds a based model by its [base insert](../base_inse
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
 | `disable_chamfer` | `false` | Drop the disc and pocket chamfers |
 
-⚠️ Base size and every magnet setting (`magnet_count`, `magnet_diameter`, `magnet_ring_fraction`) must match the insert exactly, or the magnets miss each other. Both parts place magnets with the insert's `magnet_layout()`.
+⚠️ Base size and every magnet setting (`magnet_count`, `magnet_diameter`, `magnet_ring_fraction`) must match the insert exactly, or the magnets miss each other. Both parts place magnets with the insert's `magnet_layout()` or `oval_magnet_layout()`.
 
 ### Geometry
 
-- The disc is as wide as the insert's tray side. Its pockets are one layer deeper than the magnet, since the bridged pocket ceiling sags about that much when printed face down, and 2 mm of material separates them from the socket.
+- The disc is as wide as the insert's tray side; oval discs share the insert's superellipse outline. Its pockets are one layer deeper than the magnet, since the bridged pocket ceiling sags about that much when printed face down, and 2 mm of material separates them from the socket.
 
   | Without the extra layer | With it |
   |---|---|
   | ![Base sitting on a gap above a proud magnet](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/magnet_holes_sagging_no_additional_layer_height.jpg) | ![Base sitting flush on the top](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_25_flush_with_extra_layer.jpg) |
   | The sagging ceiling pushes the magnet proud and the base sits on a gap | The magnet sits flush and the base rests on the top |
 - The socket is a HomeRacker connector arm (19.2 mm square, 15 mm deep) with lockpin holes in both axes.
-- The arm sits inside the disc's footprint wherever it fits, so spray reaches the whole base. On discs narrower than the arm's corners (25 mm bases), a short round-to-square transition carries the corners at no more than 45°.
+- The arm sits inside the disc's footprint wherever it fits, so spray reaches the whole base. Where the arm's corners reach past the disc (25 mm bases), a short round-to-square transition carries the corners at no more than 45°.
 
 ### Usage
 
@@ -44,6 +44,7 @@ include <painting_handle_top/lib/painting_handle_top.scad>
 
 painting_handle_top(inner_diameter = 21.38, inner_opening_diameter = 22.36);
 painting_handle_top(inner_diameter = 59.85, inner_opening_diameter = 61.53, magnet_count = 3);
+oval_painting_handle_top(inner_length = 54.62, inner_width = 30.16, inner_opening_length = 56.89, inner_opening_width = 31.75, shape_exponent = 2.2);
 ```
 
 ## 📸 Catalog
@@ -52,6 +53,7 @@ painting_handle_top(inner_diameter = 59.85, inner_opening_diameter = 61.53, magn
 |------|-------------|-------------|
 | 25 mm base | ![Painting Handle Top 25 mm](parts/renders/painting_handle_top_25.png) | ![Painting Handle Top 25 mm magnet side](parts/renders/painting_handle_top_25_bottom.png) |
 | 60 mm base | ![Painting Handle Top 60 mm](parts/renders/painting_handle_top_60.png) | ![Painting Handle Top 60 mm magnet side](parts/renders/painting_handle_top_60_bottom.png) |
+| 60x35.5 oval | ![Painting Handle Top 60x35.5](parts/renders/painting_handle_top_60x35.png) | ![Painting Handle Top 60x35.5 magnet side](parts/renders/painting_handle_top_60x35_bottom.png) |
 
 Test prints in PLA for 25, 32 and 60 mm bases:
 
@@ -66,10 +68,12 @@ Test prints in PLA for 25, 32 and 60 mm bases:
 To generate or refresh previews:
 
 ```sh
-scadm export-png models/painting_handle_top/parts/painting_handle_top.scad -D base_diameter=25 --camera 0,0,10,55,0,35,80 --output models/painting_handle_top/parts/renders/painting_handle_top_25.png
-scadm export-png models/painting_handle_top/parts/painting_handle_top.scad -D base_diameter=25 --camera 0,0,10,125,0,35,80 --output models/painting_handle_top/parts/renders/painting_handle_top_25_bottom.png
-scadm export-png models/painting_handle_top/parts/painting_handle_top.scad -D base_diameter=60 --camera 0,0,10,55,0,35,140 --output models/painting_handle_top/parts/renders/painting_handle_top_60.png
-scadm export-png models/painting_handle_top/parts/painting_handle_top.scad -D base_diameter=60 --camera 0,0,10,108,0,35,120 --output models/painting_handle_top/parts/renders/painting_handle_top_60_bottom.png
+scadm export-png models/painting_handle_top/parts/painting_handle_top.scad -D 'base="25"' --camera 0,0,10,55,0,35,80 --output models/painting_handle_top/parts/renders/painting_handle_top_25.png
+scadm export-png models/painting_handle_top/parts/painting_handle_top.scad -D 'base="25"' --camera 0,0,10,125,0,35,80 --output models/painting_handle_top/parts/renders/painting_handle_top_25_bottom.png
+scadm export-png models/painting_handle_top/parts/painting_handle_top.scad -D 'base="60"' --camera 0,0,10,55,0,35,140 --output models/painting_handle_top/parts/renders/painting_handle_top_60.png
+scadm export-png models/painting_handle_top/parts/painting_handle_top.scad -D 'base="60"' --camera 0,0,10,108,0,35,120 --output models/painting_handle_top/parts/renders/painting_handle_top_60_bottom.png
+scadm export-png models/painting_handle_top/parts/painting_handle_top.scad -D 'base="60x35.5"' --camera 0,0,10,55,0,35,120 --output models/painting_handle_top/parts/renders/painting_handle_top_60x35.png
+scadm export-png models/painting_handle_top/parts/painting_handle_top.scad -D 'base="60x35.5"' --camera 0,0,10,108,0,35,110 --output models/painting_handle_top/parts/renders/painting_handle_top_60x35_bottom.png
 ```
 
 ## 📚 References

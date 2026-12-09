@@ -51,6 +51,11 @@ assert(max([for (point = superellipse([20, 10], 2, $fn = 32)) abs(pow(point.x / 
 assert(max([for (point = superellipse([20, 10], 2.5, $fn = 32)) abs(pow(abs(point.x / 20), 2.5) + pow(abs(point.y / 10), 2.5) - 1)]) < 1e-9);
 assert(norm(superellipse([20, 10], 3, $fn = 8)[1]) > norm(superellipse([20, 10], 2, $fn = 8)[1]));
 
+// Superellipse radius: semi-axes on the axes, the circle everywhere for equal axes
+assert(approx(superellipse_radius([20, 10], 2.2, 0), 20) && approx(superellipse_radius([20, 10], 2.2, 90), 10));
+assert(approx(superellipse_radius([7, 7], 2, 33), 7));
+assert(superellipse_radius([20, 10], 3, 45) > superellipse_radius([20, 10], 2, 45));
+
 // Every measured base renders tapered with its default magnets and floor
 for (i = [0:2]) let(_base = round_base([25, 32, 60][i]))
   right([0, 30, 80][i])
