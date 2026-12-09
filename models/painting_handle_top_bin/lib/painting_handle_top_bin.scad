@@ -231,12 +231,19 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
     }
 }
 
+// One pocket cutter centred on the origin, chamfered at the top; superellipse() runs counterclockwise, so the faces need reversing
+function _painting_handle_top_bin_pocket_vnf(pocket_axes, exponent) =
+  let(
+    _depth = KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_EPSILON,
+    _outline = superellipse(pocket_axes, exponent),
+    _mouth = superellipse(pocket_axes + [KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER, KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER], exponent)
+  )
+  vnf_vertex_array([path3d(_outline, -_depth / 2), path3d(_outline, _depth / 2 - KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER), path3d(_mouth, _depth / 2)], caps = true, col_wrap = true, reverse = true);
+
 // All pockets as one polyhedron and all floor labels as one solid: cheap to evaluate, and two elements the preview never expands per pocket
 module _painting_handle_top_bin_pockets(counts, pitch, pocket_axes, exponent, label, rotated, anchor = CENTER, spin = 0, orient = UP) {
   _depth = KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_EPSILON;
-  _outline = superellipse(pocket_axes, exponent);
-  _mouth = superellipse(pocket_axes + [KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER, KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER], exponent);
-  _pocket = vnf_vertex_array([path3d(_outline, -_depth / 2), path3d(_outline, _depth / 2 - KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER), path3d(_mouth, _depth / 2)], caps = true, col_wrap = true);
+  _pocket = _painting_handle_top_bin_pocket_vnf(pocket_axes, exponent);
   _centers = [for (x = [0:counts.x - 1], y = [0:counts.y - 1])[(x - (counts.x - 1) / 2) * pitch.x, (y - (counts.y - 1) / 2) * pitch.y, 0]];
   attachable(anchor, spin, orient, size = [(counts.x - 1) * pitch.x + 2 * pocket_axes.x, (counts.y - 1) * pitch.y + 2 * pocket_axes.y, _depth]) {
     vnf_polyhedron(_painting_handle_vnf_copies(_pocket, _centers)) {
