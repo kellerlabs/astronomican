@@ -37,11 +37,18 @@ Follows HomeRacker's [OpenSCAD rules](https://github.com/kellerlabs/homeracker/b
 
 - The `scadfmt` pre-commit hook formats every `.scad` file. Use `// fmt: off` / `// fmt: on` only for hand-aligned tables.
 
+## Performance
+
+- Budget: a model's extreme case (largest grid, every feature on) previews and renders in under 15 seconds each. Models built on HomeRacker's Gridfinity bin get 16 seconds, since the bin alone takes most of that; their Customizer caps the grid where they still fit (painting handle stand 9x9, top bin 8x8, measured 2026-12-09).
+- Apply HomeRacker's [known improvements](https://github.com/kellerlabs/homeracker/blob/main/.claude/skills/model-refactor/references/known-improvements.md) while building, and measure with its [model-refactor skill](https://github.com/kellerlabs/homeracker/blob/main/.claude/skills/model-refactor/SKILL.md) and benchmark script. Fetch them first: `curl -sS https://raw.githubusercontent.com/kellerlabs/homeracker/main/.claude/skills/model-refactor/references/known-improvements.md`
+- Repeated cutters are the usual cost: build one copy as a VNF, move it to every position and join them into a single `vnf_polyhedron()`. Many separate cutters also push the preview past OpenSCAD's normalization limit, which then shows nothing: check the preview log for `Aborting normalization`.
+
 ## Quality and Customizer
 
 - `$fn = 100` in parts files, lower in tests.
 - Group parameters with `/* [Section] */`, internals under `/* [Hidden] */`.
 - Assert on critical parameters (sizes that don't fit, too-shallow pockets) with a message the user can act on.
+- **Test the rule itself.** When a rule picks the outcome across parameter ranges, assert it for every combination when that runs in seconds; otherwise for every extreme against every other, one normal case, and the values on either side of each threshold in the rule.
 
 ## File Organization
 

@@ -67,4 +67,4 @@ Games Workshop enforces its trademarks against third-party listings, free files 
 
 ## 📚 Technology-Specific Guidelines
 
-- OpenSCAD: [openscad.md](.claude/rules/openscad.md)
+- OpenSCAD: [openscad.md](.claude/rules/openscad.md), including the 15 s render budget and the HomeRacker performance guidance it links

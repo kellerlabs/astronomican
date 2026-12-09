@@ -25,3 +25,19 @@ Magnetic handle top for round and oval bases that holds a based model by its ins
 ![Painting Handle Top](./painting_handle_top/parts/renders/painting_handle_top_25.png) ![Painting Handle Top magnet side](./painting_handle_top/parts/renders/painting_handle_top_60_bottom.png)
 
 See [painting_handle_top/README.md](painting_handle_top/README.md) for details.
+
+### 🧺 Painting Handle Stand
+
+Gridfinity bin with support holes, so painting handles stand upright to dry; spare supports lie flat inside.
+
+![Painting Handle Stand](./painting_handle_stand/parts/renders/painting_handle_stand.png)
+
+See [painting_handle_stand/README.md](painting_handle_stand/README.md) for details.
+
+### 🗃️ Painting Handle Top Bin
+
+Gridfinity bin for handle tops of one base size, lying flat in labelled pockets; bins stack under the stand.
+
+![Painting Handle Top Bin](./painting_handle_top_bin/parts/renders/painting_handle_top_bin.png)
+
+See [painting_handle_top_bin/README.md](painting_handle_top_bin/README.md) for details.
