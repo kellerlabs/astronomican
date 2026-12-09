@@ -25,7 +25,7 @@
 ## 📊 Consequences
 
 - Users stack only the bins for the sizes they own; a stacking planner across bins is a follow-up.
-- Neighbouring 60 mm handles collide in the stand; users leave holes free.
+- Neighbouring 60 mm handles collide in the stand; users keep them three holes apart.
 - A single row or column keeps the walls along it free of magnets, so tops slide in; with several of both, tops come in from the middle.
 - The front and back, side and corner magnet options come from HomeRacker's bin, which needs them first.
 - Handle tops printed before the ribs and the fixed thickness still work in both models.

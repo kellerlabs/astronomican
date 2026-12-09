@@ -8,7 +8,7 @@ A Gridfinity bin for [painting handle tops](../painting_handle_top/README.md) of
 
 1. Open `parts/painting_handle_top_bin.scad` in OpenSCAD, pick the base size in the **Customizer**, and keep `units_y` the same for every bin and the stand.
 2. Leave `units_x` at `0` for the [auto width](#-auto-width), or set it.
-3. Print feet down. Press 6x2 mm magnets into the feet and into the top magnet pockets, so bins stack and the stand holds on top.
+3. Print feet down. Glue 6x2 mm magnets with CA glue, **North pole up**, into the feet and into the top magnet pockets, so bins stack and the stand holds on top. The 6.5 mm pockets don't hold a magnet without glue.
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -29,7 +29,7 @@ Top magnets follow the layout. A row or column whose arms would hit a top magnet
 
 ### 📏 Auto width
 
-`units_x = 0` takes the narrowest width that holds a column of tops, then one unit more when the wider bin leaves less space unused beside its columns. Columns count after the top magnets have taken theirs, so the depth doesn't change the width.
+`units_x = 0` takes the narrowest width that holds a column of tops, then one unit more when the wider bin leaves less space unused beside its columns. Columns count after the top magnets have taken theirs.
 
 | Base | Depth | Narrowest | Unused | One unit wider | Unused | Auto width |
 |------|-------|-----------|--------|----------------|--------|------------|
