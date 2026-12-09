@@ -170,6 +170,22 @@ function superellipse(semi_axes, exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT) 
     [semi_axes.x * sign(_cos) * pow(abs(_cos), 2 / exponent), semi_axes.y * sign(_sin) * pow(abs(_sin), 2 / exponent)]];
 
 /**
+ * 📏 superellipse_radius function
+ *
+ * Returns the distance from the centre to the superellipse |x/a|^n + |y/b|^n = 1 at the given angle.
+ *
+ * Parameters:
+ *   semi_axes ([number, number]): semi-length a and semi-width b.
+ *   exponent (number): n; 2 is a true ellipse.
+ *   angle (number): angle in degrees from the X axis.
+ *
+ * Usage:
+ *   superellipse_radius([20, 10], 2, 90)  // 10
+ */
+function superellipse_radius(semi_axes, exponent, angle) =
+  1 / pow(pow(abs(cos(angle)) / semi_axes.x, exponent) + pow(abs(sin(angle)) / semi_axes.y, exponent), 1 / exponent);
+
+/**
  * 🧲 oval_magnet_layout function
  *
  * Returns [magnet_count, [semi_length, semi_width]] for an oval hollow: the shared magnet interface of oval inserts and every mating part.

@@ -15,7 +15,7 @@ Follows HomeRacker's [OpenSCAD rules](https://github.com/kellerlabs/homeracker/b
 
 ## Data
 
-- Base dimensions come from [data/bases.json](../../data/bases.json) via `import()`. Customizer dropdowns list the same sizes, so keep both in sync.
+- Base dimensions come from [data/bases.json](../../data/bases.json) via `import()`. Customizer base dropdowns list only fully measured bases, sorted by size; add a base once its measurements land in the JSON.
 - Unmeasured values are `null` (OpenSCAD `undef`); modules assert on them with a message naming what to measure.
 
 ## Constants and Colors

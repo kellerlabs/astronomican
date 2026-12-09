@@ -20,7 +20,7 @@ See [base_insert/README.md](base_insert/README.md) for details.
 
 ### 🎨 Painting Handle Top
 
-Magnetic handle top that holds a based model by its insert while painting, with a HomeRacker support plugged in as the handle.
+Magnetic handle top for round and oval bases that holds a based model by its insert while painting, with a HomeRacker support plugged in as the handle.
 
 ![Painting Handle Top](./painting_handle_top/parts/renders/painting_handle_top_25.png) ![Painting Handle Top magnet side](./painting_handle_top/parts/renders/painting_handle_top_60_bottom.png)
 

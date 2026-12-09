@@ -18,7 +18,7 @@ A round or oval insert that fills the hollow underside of a miniature base and h
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `base` | `"25"` | Diameter for round bases, length x width for ovals (`"60x35.5"`); looks up the measured values in `bases.json` |
+| `base` | `"25"` | A fully measured base: diameter for round bases, length x width for ovals (`"60x35.5"`); looks up the measured values in `bases.json` |
 | `inner_diameter` | `0` | Round bases only: measured inner diameter at the deep end; `0` takes the value from `bases.json` |
 | `inner_opening_diameter` | `0` | Round bases only: measured inner diameter at the open rim; `0` takes the value from `bases.json`. Unmeasured gives a cylinder |
 | `inner_height` | `0` | Measured inner height, also the insert height; `0` takes the value from `bases.json` |

@@ -5,16 +5,16 @@
 include <../lib/painting_handle_top.scad>
 
 /* [Base] */
-// Nominal base diameter in mm
-base_diameter = 25;  // [25, 28.5, 32, 40, 50, 60, 80, 90, 100, 120, 130, 160]
-// Measured inner diameter at the deep end in mm; 0 takes the value from data/bases.json
+// Base: diameter for round bases, length x width for ovals, all in mm; lists the fully measured bases
+base = "25";  // ["25", "32", "60", "60x35.5"]
+// Round bases only: measured inner diameter at the deep end in mm; 0 takes the value from data/bases.json
 inner_diameter = 0;
-// Measured inner diameter at the open rim in mm; 0 takes the value from data/bases.json, inner_diameter if unmeasured
+// Round bases only: measured inner diameter at the open rim in mm; 0 takes the value from data/bases.json, inner_diameter if unmeasured
 inner_opening_diameter = 0;
 
 /* [Magnets] */
 // Every magnet setting must match the insert, or the magnets miss each other
-// Number of magnets, same as the insert; 0 takes the base default from data/bases.json
+// Number of magnets, same as the insert; ovals take 2 or 4; 0 takes the base default from data/bases.json
 magnet_count = 0;  // [0:1:8]
 // Magnet diameter in mm
 magnet_diameter = 6;
@@ -33,14 +33,26 @@ disable_chamfer = false;  // [false,true]
 
 /* [Hidden] */
 $fn = 100;
-_base = round_base(base_diameter);
+_base = base_by_name(base);
+_magnet_count = magnet_count > 0 ? magnet_count : _base.default_magnet_count;
+_magnet_ring_fraction = magnet_ring_fraction > 0 ? magnet_ring_fraction : KL_BASE_INSERT_MAGNET_RING_FRACTION;
 
-painting_handle_top(
-  inner_diameter = inner_diameter > 0 ? inner_diameter : _base.inner_diameter,
-  inner_opening_diameter = inner_opening_diameter > 0 ? inner_opening_diameter : _base.inner_opening_diameter,
-  magnet_count = magnet_count > 0 ? magnet_count : _base.default_magnet_count, magnet_diameter = magnet_diameter, magnet_height = magnet_height,
-  magnet_ring_fraction = magnet_ring_fraction > 0 ? magnet_ring_fraction : KL_BASE_INSERT_MAGNET_RING_FRACTION,
-  debug_colors = debug_colors, disable_chamfer = disable_chamfer
-) {
-  if (debug_anchors) show_anchors();
-}
+if (_base.shape == "oval")
+  oval_painting_handle_top(
+    inner_length = _base.inner_length, inner_width = _base.inner_width,
+    inner_opening_length = _base.inner_opening_length, inner_opening_width = _base.inner_opening_width,
+    shape_exponent = is_undef(_base.inner_shape_exponent) ? KL_BASE_INSERT_OVAL_SHAPE_EXPONENT : _base.inner_shape_exponent,
+    magnet_count = _magnet_count, magnet_diameter = magnet_diameter, magnet_height = magnet_height, magnet_ring_fraction = _magnet_ring_fraction,
+    debug_colors = debug_colors, disable_chamfer = disable_chamfer
+  ) {
+    if (debug_anchors) show_anchors();
+  }
+else
+  painting_handle_top(
+    inner_diameter = inner_diameter > 0 ? inner_diameter : _base.inner_diameter,
+    inner_opening_diameter = inner_opening_diameter > 0 ? inner_opening_diameter : _base.inner_opening_diameter,
+    magnet_count = _magnet_count, magnet_diameter = magnet_diameter, magnet_height = magnet_height, magnet_ring_fraction = _magnet_ring_fraction,
+    debug_colors = debug_colors, disable_chamfer = disable_chamfer
+  ) {
+    if (debug_anchors) show_anchors();
+  }
