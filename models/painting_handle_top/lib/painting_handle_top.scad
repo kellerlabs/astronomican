@@ -111,7 +111,7 @@ function painting_handle_top_height(semi_axes, exponent = 2) =
  * 🧩 _painting_handle_vnf_copies function
  *
  * Internal, for the stand and the top bin. Returns one VNF holding a copy of vnf at every offset, without merging vertices.
- * Far cheaper than vnf_join() of moved copies for hundreds of identical cutters.
+ * Keeps hundreds of identical cutters cheap to evaluate.
  *
  * Usage:
  *   vnf_polyhedron(_painting_handle_vnf_copies(cube_vnf, [[0, 0, 0], [20, 0, 0]]));

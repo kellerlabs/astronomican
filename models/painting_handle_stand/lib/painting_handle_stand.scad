@@ -1,7 +1,6 @@
 // Astronomican - Painting Handle Stand
 //
 // Gridfinity bin that holds painting handles upright to dry and stores spare supports lying flat.
-// It contains the base_insert module: a round magnet insert glued into the hollow underside of a miniature base.
 //
 // MIT License
 // Copyright (c) 2026 Patrick Pötz

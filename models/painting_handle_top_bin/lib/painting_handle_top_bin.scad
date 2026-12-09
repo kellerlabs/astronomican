@@ -1,7 +1,6 @@
 // Astronomican - Painting Handle Top Bin
 //
 // Gridfinity bin that stores painting handle tops of one base size lying flat in pockets.
-// It contains the base_insert module: a round magnet insert glued into the hollow underside of a miniature base.
 //
 // MIT License
 // Copyright (c) 2026 Patrick Pötz
@@ -35,8 +34,6 @@ KL_PAINTING_HANDLE_TOP_BIN_FLOOR_THICKNESS = KL_PAINTING_HANDLE_TOP_BIN_POCKET_D
 KL_PAINTING_HANDLE_TOP_BIN_LABEL_SIZE = 5;
 KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;     // into the front wall
 KL_PAINTING_HANDLE_TOP_BIN_POCKET_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT;  // into each pocket floor
-// Top magnet islands stand along the walls; pockets keep clear of them
-KL_PAINTING_HANDLE_TOP_BIN_ISLAND_RESERVE = KL_GRIDFINITY_MAGNET_OUTLINE_OFFSET - KL_GRIDFINITY_BIN_WALL_THICKNESS + KL_GRIDFINITY_ISLAND_SIZE / 2 + KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP;
 
 /**
  * 📏 painting_handle_top_bin_pitch function
@@ -54,50 +51,115 @@ function painting_handle_top_bin_pitch(pocket_axes) =
     KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2) + KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP];
 
 /**
+ * 🧲 painting_handle_top_bin_magnet_rule function
+ *
+ * Returns the top magnets a grid of columns and rows asks for: several of both "perimeter", several rows "front_back", several columns "sides", a single top "none".
+ *
+ * Usage:
+ *   painting_handle_top_bin_magnet_rule([1, 3])  // "front_back"
+ */
+function painting_handle_top_bin_magnet_rule(counts) =
+  min(counts) == 0 ? "none"
+  : counts.x >= 2 && counts.y >= 2 ? "perimeter"
+  : counts.y >= 2 ? "front_back"
+  : counts.x >= 2 ? "sides"
+  : "none";
+
+/**
  * 🗂️ painting_handle_top_bin_layout function
  *
  * Returns [columns, rows, rotated, top_magnets] for handle tops lying flat in a bin of the given grid units.
- * Top magnets follow the layout: several columns and rows get "perimeter", several rows "front_back", several columns "sides", a single top "none".
- * Each option keeps the pockets clear of its magnet islands; rotated turns ovals by 90° when that fits more.
+ * Top magnets follow painting_handle_top_bin_magnet_rule() for the grid that fits; a row or column whose arms would hit one of their islands is left out.
+ * Where the grid is a single row or column, an option higher up "perimeter", "front_back", "sides", "corners" wins when the islands it adds clear every disc and arm.
+ * Rotated turns ovals by 90° when that fits more.
  *
  * Parameters:
  *   semi_axes ([number, number]): semi-length and semi-width of the disc.
  *   units_x (int): grid units along X.
  *   units_y (int): grid units along Y.
+ *   exponent (number, default=2): superellipse exponent of the disc outline.
  *
  * Usage:
- *   painting_handle_top_bin_layout([28.345, 15.775], 1, 5)  // [1, 3, true, "front_back"]
+ *   painting_handle_top_bin_layout([28.345, 15.775], 1, 5, 2.2)  // [1, 3, true, "front_back"]
  */
-function painting_handle_top_bin_layout(semi_axes, units_x, units_y) =
+function painting_handle_top_bin_layout(semi_axes, units_x, units_y, exponent = 2) =
+  let(
+    _options = ["perimeter", "front_back", "sides", "corners", "none"],
+    _place = function (option, rule_islands) _painting_handle_top_bin_place(semi_axes, exponent, units_x, units_y, option, rule_islands),
+    _full = _place("none", []),
+    _rule = painting_handle_top_bin_magnet_rule([_full[0], _full[1]]),
+    _rule_islands = [for (island = _painting_handle_top_bin_islands(_rule, units_x, units_y)) island[0]],
+    _higher = min(_full[0], _full[1]) == 0 ? [] : [for (i = [0:1:search([_rule], _options)[0] - 1]) _options[i]],
+    _upgrades = [for (option = _higher) let(_layout = _place(option, _rule_islands)) if (_layout[0] * _layout[1] == _full[0] * _full[1]) concat(_layout, option)]
+  )
+  len(_upgrades) > 0 ? _upgrades[0] : concat(_place(_rule, _rule_islands), _rule);
+
+// Islands homeracker's bin() puts in for a top_magnets option
+function _painting_handle_top_bin_islands(option, units_x, units_y) =
+  option == "none" ? [] : let(_walls = bin_top_magnet_walls(option)) top_magnet_islands_layout(units_x, units_y, _walls[0], _walls[1], _walls[2], between = _walls[3]);
+
+// [columns, rows, rotated] that fit with the option's islands, turned when that fits more
+function _painting_handle_top_bin_place(semi_axes, exponent, units_x, units_y, option, rule_islands) =
   let(
     _inside = bin_outline(units_x, units_y) - 2 * [KL_GRIDFINITY_BIN_WALL_THICKNESS, KL_GRIDFINITY_BIN_WALL_THICKNESS],
-    // [option, islands along the side walls, islands along the front and back walls, the layout it needs]
-    _options = [["perimeter", true, true, [2, 2]], ["front_back", false, true, [1, 2]], ["sides", true, false, [2, 1]], ["none", false, false, [0, 0]]],
-    _fit = function (axes, reserve)
-    let(_room = _inside - 2 * KL_PAINTING_HANDLE_TOP_BIN_ISLAND_RESERVE * reserve, _pitch = painting_handle_top_bin_pitch(axes))
-    [for (axis = [0, 1]) max(0, floor((_room[axis] + KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP) / _pitch[axis]))],
-    _best = function (reserve)
-    let(_straight = _fit(semi_axes, reserve), _turned = _fit([semi_axes.y, semi_axes.x], reserve))
-    _turned.x * _turned.y > _straight.x * _straight.y ? [_turned.x, _turned.y, true] : [_straight.x, _straight.y, false],
-    _layouts = [for (option = _options) let(_layout = _best([option[1] ? 1 : 0, option[2] ? 1 : 0])) if (_layout[0] >= option[3].x && _layout[1] >= option[3].y) concat(_layout, option[0])]
+    _islands = _painting_handle_top_bin_islands(option, units_x, units_y),
+    // corner islands belong to the side walls only for "sides"
+    _corner_axis = option == "sides" ? 0 : 1,
+    _fit = function (axes) let(_pitch = painting_handle_top_bin_pitch(axes))
+    _painting_handle_top_bin_clear([for (axis = [0, 1]) max(0, floor((_inside[axis] + KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP) / _pitch[axis]))], _pitch, axes, exponent, _islands, _corner_axis, rule_islands),
+    _straight = _fit(semi_axes),
+    _turned = _fit([semi_axes.y, semi_axes.x])
   )
-  _layouts[0];
+  _turned.x * _turned.y > _straight.x * _straight.y ? [_turned.x, _turned.y, true] : [_straight.x, _straight.y, false];
+
+// Distance from a coordinate to the nearest of count centres spaced pitch apart around 0
+function _painting_handle_top_bin_offset(coordinate, count, pitch) =
+  let(_index = max(0, min(count - 1, round(coordinate / pitch + (count - 1) / 2))))
+  abs(coordinate - (_index - (count - 1) / 2) * pitch);
+
+// True when an arm, offset from the island centre, hits the island
+function _painting_handle_top_bin_arm_hits(island, offset) =
+  let(_reach = [for (a = [0, 1]) KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 + KL_GRIDFINITY_ISLAND_SIZE / 2 + island[2][a] / 2 + KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP])
+  offset.x < _reach.x && offset.y < _reach.y;
+
+// True when a disc, offset from the island centre, lies under the island: its corner nearest the disc centre falls inside the disc outline
+function _painting_handle_top_bin_disc_hits(island, offset, semi_axes, exponent) =
+  let(_corner = [for (a = [0, 1]) max(0, offset[a] - KL_GRIDFINITY_ISLAND_SIZE / 2 - island[2][a] / 2) / (semi_axes[a] + KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE + KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP)])
+  pow(_corner.x, exponent) + pow(_corner.y, exponent) < 1;
+
+// Drops a column or row while an arm hits an island, or a disc lies under one not at rule_islands; a corner island counts for corner_axis
+function _painting_handle_top_bin_clear(counts, pitch, semi_axes, exponent, islands, corner_axis, rule_islands) =
+  min(counts) == 0 ? counts :
+  let(_axes = [for (island = islands) let(
+    _offset = [for (a = [0, 1]) _painting_handle_top_bin_offset(island[0][a], counts[a], pitch[a])],
+    _rule_island = len([for (position = rule_islands) if (position == island[0]) position]) > 0,
+    _side = island[1][0] || island[1][1],
+    _row = island[1][2] || island[1][3]
+  ) if (_painting_handle_top_bin_arm_hits(island, _offset) || (!_rule_island && _painting_handle_top_bin_disc_hits(island, _offset, semi_axes, exponent)))
+    _side && _row ? corner_axis : _row ? 1 : 0])
+  len(_axes) == 0 ? counts : _painting_handle_top_bin_clear(counts - [in_list(0, _axes) ? 1 : 0, in_list(1, _axes) ? 1 : 0], pitch, semi_axes, exponent, islands, corner_axis, rule_islands);
 
 /**
  * ↔️ painting_handle_top_bin_width function
  *
- * Returns the grid width (1 to units_y) that stores the most tops per unit of width, the narrowest on a tie.
+ * Returns the narrowest grid width that holds a column of tops, one unit wider when that leaves less unused width beside the columns.
  *
  * Usage:
- *   painting_handle_top_bin_width([11.08, 11.08], 5)  // 3
+ *   painting_handle_top_bin_width([30.665, 30.665], 5)  // 2
  */
-function painting_handle_top_bin_width(semi_axes, units_y) =
+function painting_handle_top_bin_width(semi_axes, units_y, exponent = 2) =
+  let(_narrowest = [for (units = [1:10]) let(_layout = painting_handle_top_bin_layout(semi_axes, units, units_y, exponent)) if (_layout[0] * _layout[1] >= 1) units])
+  assert(len(_narrowest) > 0, "This handle top doesn't fit a bin of that depth up to 10 units wide")
+  _painting_handle_top_bin_unused_x(semi_axes, _narrowest[0] + 1, units_y, exponent) < _painting_handle_top_bin_unused_x(semi_axes, _narrowest[0], units_y, exponent)
+  ? _narrowest[0] + 1 : _narrowest[0];
+
+// Inside width left free beside the columns of tops
+function _painting_handle_top_bin_unused_x(semi_axes, units_x, units_y, exponent) =
   let(
-    _density = [for (units = [1:units_y]) let(_layout = painting_handle_top_bin_layout(semi_axes, units, units_y)) _layout[0] * _layout[1] / units],
-    _best = max(_density)
+    _layout = painting_handle_top_bin_layout(semi_axes, units_x, units_y, exponent),
+    _pitch = painting_handle_top_bin_pitch(_layout[2] ? [semi_axes.y, semi_axes.x] : semi_axes)
   )
-  assert(_best > 0, "This handle top doesn't fit a bin of that depth")
-  [for (i = idx(_density)) if (_density[i] == _best) i + 1][0];
+  bin_outline(units_x, units_y).x - 2 * KL_GRIDFINITY_BIN_WALL_THICKNESS - max(0, _layout[0] * _pitch.x - KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP);
 
 /**
  * 📐 painting_handle_top_bin_min_size function
@@ -124,7 +186,7 @@ function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
  *   semi_axes ([number, number]): semi-length and semi-width of the handle top disc, from painting_handle_top_disc().
  *   exponent (number, default=2): superellipse exponent of the disc outline.
  *   label (string): base size text, such as "25" or "60x35.5".
- *   units_x (int, default=0): grid units along X; 0 picks the width that stores the most tops per unit, a width too narrow for one top widens with a warning.
+ *   units_x (int, default=0): grid units along X; 0 picks it with painting_handle_top_bin_width(), a width too narrow for one top widens with a warning.
  *   units_y (int, default=5): grid units along Y, the same for every bin in a stack; a depth too shallow for one top deepens with a warning.
  *   debug_colors (bool, default=false): color the bin parts as homeracker's bin() does and the pockets KL_MARTIAN_RED.
  *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
@@ -142,12 +204,12 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
   _min_size = painting_handle_top_bin_min_size(semi_axes, max(units_x, 1), units_y);
   assert(!is_undef(_min_size), str("A ", label, " handle top doesn't fit a bin up to 10x10 units"));
   _units_y = _min_size.y;
-  _units_x = units_x > 0 ? _min_size.x : painting_handle_top_bin_width(semi_axes, _units_y);
+  _units_x = units_x > 0 ? _min_size.x : painting_handle_top_bin_width(semi_axes, _units_y, exponent);
   if (_units_y > units_y)
     echo(str("WARNING: a ", label, " handle top needs ", _units_y, " units of depth, deepened from ", units_y));
   if (units_x > 0 && _units_x > units_x)
     echo(str("WARNING: a ", label, " handle top needs ", _units_x, " units of width, widened from ", units_x));
-  _layout = painting_handle_top_bin_layout(semi_axes, _units_x, _units_y);
+  _layout = painting_handle_top_bin_layout(semi_axes, _units_x, _units_y, exponent);
   _pocket_axes = (_layout[2] ? [semi_axes.y, semi_axes.x] : semi_axes) + [KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE, KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE];
   _pitch = painting_handle_top_bin_pitch(_layout[2] ? [semi_axes.y, semi_axes.x] : semi_axes);
   // Arms stop below the wall top, where a stacked bin's feet sink in

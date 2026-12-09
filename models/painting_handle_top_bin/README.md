@@ -7,41 +7,62 @@ A Gridfinity bin for [painting handle tops](../painting_handle_top/README.md) of
 ## 🔧 How
 
 1. Open `parts/painting_handle_top_bin.scad` in OpenSCAD, pick the base size in the **Customizer**, and keep `units_y` the same for every bin and the stand.
-2. Leave `units_x` at `0` for the width that stores the most tops per unit, or set it.
+2. Leave `units_x` at `0` for the [auto width](#-auto-width), or set it.
 3. Print feet down. Press 6x2 mm magnets into the feet and into the top magnet pockets, so bins stack and the stand holds on top.
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `base` | `"25"` | A fully measured base: diameter for round bases, length x width for ovals |
-| `units_x` | `0` | Grid units along X; `0` picks the width that stores the most tops per unit. A width too narrow for one top widens to the next that fits, with a warning |
+| `units_x` | `0` | Grid units along X; `0` picks the [auto width](#-auto-width). A width too narrow for one top widens to the next that fits, with a warning |
 | `units_y` | `5` | Grid units along Y, the same for every bin in a stack. A depth too shallow for one top deepens to the next that fits, with a warning |
 | `debug_colors` | `false` | Color the bin parts and the pockets |
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
 
-| Base | Auto width | Tops | Top magnets |
-|------|------------|------|-------------|
-| 25 | 5x5 | 49 | perimeter |
-| 32 | 1x5 | 5 | front and back |
-| 60 | 2x5 | 2 | front and back |
-| 60x35.5 | 1x5 | 3 | front and back |
-
-Top magnets follow the layout, and pockets keep clear of them:
+Top magnets follow the layout. A row or column whose arms would hit a top magnet is left out. Where the layout leaves a single row or column, an option higher up the table wins when its magnets clear every disc and arm, so a single 60 top gets front and back magnets in a 2x3 bin and corner magnets in a 2x2 one.
 
 | Tops | Top magnets | Why |
 |------|-------------|-----|
-| One | none | No room beside a single top |
-| One row, several columns | left and right | The front and back stay free, so tops slide in |
-| One column, several rows | front and back | Holds a long bin at both ends; tops still go in at an angle |
 | Several rows and columns | every wall | Tops go in from the middle |
+| One column, several rows | front and back | Holds a long bin at both ends |
+| One row, several columns | left and right | The front and back stay free, so tops slide in |
+| One | none | No room beside a single top |
+
+### 📏 Auto width
+
+`units_x = 0` takes the narrowest width that holds a column of tops, then one unit more when the wider bin leaves less space unused beside its columns. Columns count after the top magnets have taken theirs, so the depth doesn't change the width.
+
+| Base | Depth | Narrowest | Unused | One unit wider | Unused | Auto width |
+|------|-------|-----------|--------|----------------|--------|------------|
+| 25 | 5 | 1x5, 7 tops | 14.5 mm | 2x5, 14 tops | 30.8 mm | 1 |
+| 32 | 5 | 1x5, 6 tops | 8.0 mm | 2x5, 12 tops | 17.7 mm | 1 |
+| 60 | 5 | 2x5, 3 tops | 17.4 mm | 3x5, 3 tops | 59.4 mm | 2 |
+| 60x35.5 | 5 | 1x5, 3 tops | 5.2 mm | 2x5, 6 tops | 12.0 mm | 1 |
+| 60x35.5 | 1 | 2x1, 1 top | 22.0 mm | 3x1, 2 tops | 3.7 mm | 3 |
+
+- 25 in 2x5: three columns fit, but the arms of the outer ones hit the side magnets, so the bin keeps two and stays 1 wide.
+- 60 in 3x5: a second column doesn't fit, so the extra unit only adds unused space.
+- 60x35.5 one unit deep: the ovals lie lengthwise, one fits 2 wide, two fit 3 wide.
+
+| 25 in 2x5 | 60 at 5 deep | 60x35.5 at 1 deep |
+|-----------|--------------|-------------------|
+| ![25 in 2x5, two columns](parts/renders/painting_handle_top_bin_width_25_2x5.png) | ![60, 2 wide](parts/renders/painting_handle_top_bin_width_60.png) | ![60x35.5 one deep, 3 wide](parts/renders/painting_handle_top_bin_width_oval_1_deep.png) |
 
 ⚠️ The depth caps the largest top: 4 units (the most an A1 mini prints) hold rounds up to 160 mm, the 170x109 oval needs 5.
 
 ### Geometry
 
-- Pockets are as deep as the 4.2 mm disc, so a stored top sits flush, 0.2 mm wider than the disc all round, with a 1 mm lead-in chamfer. Pockets and arms keep 1.2 mm apart. Ovals turn by 90° when that fits more.
+- Pockets are as deep as the 4.2 mm disc, so a stored top sits flush, 0.2 mm wider than the disc all round, with a 1 mm lead-in chamfer. Pockets and arms keep 1.2 mm apart.
 - The floor is 4.8 mm, three layers under each pocket over the gaps between the Gridfinity feet.
 - The bin is just tall enough for the arms below a stacked bin's feet: four height units for every measured base.
 - The size is pressed into the front wall and into every pocket floor.
+
+### 🔄 Oval orientation
+
+Ovals lie whichever way holds more tops. A deep bin turns them long side along Y, one column of three in 1x5. A turned 60x35.5 oval doesn't fit a 1 unit deep bin, so there they lie long side along X, two side by side in 3x1.
+
+| 60x35.5 at 5 deep, turned | 60x35.5 at 1 deep, lengthwise |
+|---------------------------|-------------------------------|
+| ![Ovals turned, one column](parts/renders/painting_handle_top_bin_magnets_front_back.png) | ![Ovals lengthwise, one row](parts/renders/painting_handle_top_bin_width_oval_1_deep.png) |
 
 ### Usage
 
@@ -56,7 +77,7 @@ painting_handle_top_bin(_disc[0], _disc[1], label = "25");
 
 | Part | Preview |
 |------|---------|
-| Painting Handle Top Bin (25 mm, 5x5, magnets on every wall) | ![Painting Handle Top Bin](parts/renders/painting_handle_top_bin.png) |
+| Painting Handle Top Bin (25 mm, auto width 1x5, magnets front and back) | ![Painting Handle Top Bin](parts/renders/painting_handle_top_bin.png) |
 | 25 mm, 1x1, no top magnets | ![One top, no top magnets](parts/renders/painting_handle_top_bin_magnets_none.png) |
 | 25 mm, 2x1, magnets left and right | ![One row, magnets left and right](parts/renders/painting_handle_top_bin_magnets_sides.png) |
 | 60x35.5 oval, 1x5, magnets front and back | ![One column, magnets front and back](parts/renders/painting_handle_top_bin_magnets_front_back.png) |
@@ -64,10 +85,13 @@ painting_handle_top_bin(_disc[0], _disc[1], label = "25");
 To generate or refresh previews:
 
 ```sh
-scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.scad --camera 0,0,0,50,0,25,450
+scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.scad --camera 0,0,0,50,0,25,480
 scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.scad -D units_x=1 -D units_y=1 --camera 0,0,0,50,0,25,150 --output models/painting_handle_top_bin/parts/renders/painting_handle_top_bin_magnets_none.png
 scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.scad -D units_x=2 -D units_y=1 --camera 0,0,0,50,0,25,260 --output models/painting_handle_top_bin/parts/renders/painting_handle_top_bin_magnets_sides.png
-scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.scad -D 'base="60x35.5"' --camera 0,0,0,50,0,25,480 --output models/painting_handle_top_bin/parts/renders/painting_handle_top_bin_magnets_front_back.png
+scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.scad -D 'base="60x35.5"' -D units_x=1 --camera 0,0,0,50,0,25,480 --output models/painting_handle_top_bin/parts/renders/painting_handle_top_bin_magnets_front_back.png
+scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.scad -D units_x=2 --camera 0,0,0,50,0,25,480 --output models/painting_handle_top_bin/parts/renders/painting_handle_top_bin_width_25_2x5.png
+scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.scad -D 'base="60"' --camera 0,0,0,50,0,25,480 --output models/painting_handle_top_bin/parts/renders/painting_handle_top_bin_width_60.png
+scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.scad -D 'base="60x35.5"' -D units_y=1 --camera 0,0,0,50,0,25,260 --output models/painting_handle_top_bin/parts/renders/painting_handle_top_bin_width_oval_1_deep.png
 ```
 
 ## 📚 References

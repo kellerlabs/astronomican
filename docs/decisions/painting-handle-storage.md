@@ -14,7 +14,7 @@
 
 - **Two models on HomeRacker's [Gridfinity bin](https://github.com/kellerlabs/homeracker/blob/main/models/gridfinity/README.md)**, stacked on one grid depth (5 units by default, 4 on an A1 mini):
   - **Stand**: a square bin, 5x5 by default, with a 15.6 mm solid floor and 15 mm deep support holes, 15.3 mm wide so supports glide, 6 mm apart (2 mm funnel and 1 mm flat each), so neighbouring arms keep 2.1 mm between them. Walls and stacking lip tall enough for supports lying flat, magnets in the feet, perimeter top magnets with the holes kept clear of them.
-  - **Top bin**: one base size per bin, tops lying flat, arm up, in pockets as deep as the disc with a 1 mm lead-in chamfer and the size pressed in; the width that stores the most tops per unit unless set, a set size too small growing with a warning; magnets in the feet, top magnets following the layout: none for a single top, left and right for one row, front and back for one column, every wall for several of both.
+  - **Top bin**: one base size per bin, tops lying flat, arm up, in pockets as deep as the disc with a 1 mm lead-in chamfer and the size pressed in; unless set, the narrowest width that holds a column of tops, one unit wider when that leaves less width unused beside the columns, a set size too small growing with a warning; magnets in the feet, top magnets following the layout: none for a single top, left and right for one row, front and back for one column, every wall for several of both, or, for a single row or column, a higher option or the corners whose magnets clear every disc and arm; rows and columns whose arms would hit a magnet are left out.
 - **Fixed disc thickness**: every handle top disc is 4.2 mm, so tops of one size are alike; magnets above 2 mm fail an assertion.
 - **Ribs**: handle tops keep a cross of 3 mm ribs from arm to rim, ready for storing tops on edge later.
 - **Rejected**:
@@ -27,7 +27,7 @@
 - Users stack only the bins for the sizes they own; a stacking planner across bins is a follow-up.
 - Neighbouring 60 mm handles collide in the stand; users leave holes free.
 - A single row or column keeps the walls along it free of magnets, so tops slide in; with several of both, tops come in from the middle.
-- The front and back and side magnet options come from HomeRacker's bin, which needs them first.
+- The front and back, side and corner magnet options come from HomeRacker's bin, which needs them first.
 - Handle tops printed before the ribs and the fixed thickness still work in both models.
 
 ## 📚 References
