@@ -87,6 +87,8 @@ assert(KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH == KL_PAINTING_HANDLE_TOP_DISC_TH
 // Every measured base gets a pocket cutter with outward faces, both ways round
 for (_name = _measured_bases, _rotated = [false, true]) let(_disc = painting_handle_top_disc(base_by_name(_name)), _axes = _rotated ? [_disc[0].y, _disc[0].x] : _disc[0])
   assert(vnf_volume(_painting_handle_top_bin_pocket_vnf(_axes, _disc[1])) > 0, str(_name, " pocket faces inward"));
+// Fine $fs and $fa tessellation keeps the pocket profiles paired
+let($fn = 0, $fs = 0.5, $fa = 1) assert(vnf_volume(_painting_handle_top_bin_pocket_vnf(_25[0], _25[1])) > 0);
 
 // Auto width holds one column, one unit wider when that leaves less unused width; a size too small for one top grows, the depth first
 assert(painting_handle_top_bin_width(_25[0], 5) == 1);

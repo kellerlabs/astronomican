@@ -235,6 +235,8 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
 function _painting_handle_top_bin_pocket_vnf(pocket_axes, exponent) =
   let(
     _depth = KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_EPSILON,
+    // both profiles take the mouth's segment count, so they pair up point by point
+    $fn = segs(max(pocket_axes) + KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER),
     _outline = superellipse(pocket_axes, exponent),
     _mouth = superellipse(pocket_axes + [KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER, KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER], exponent)
   )
