@@ -24,17 +24,23 @@
 
 include <BOSL2/std.scad>
 include <homeracker/models/core/lib/connector.scad>
+include <homeracker/models/essentials/lib/kl_cuboid.scad>
 include <../../base_insert/lib/base_insert.scad>
 
 KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR = KL_PRAETORIAN_GOLD;
 KL_PAINTING_HANDLE_TOP_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
-KL_PAINTING_HANDLE_TOP_POCKET_SAG = KL_PRINTING_LAYER_HEIGHT;  // the bridged pocket ceiling sags about a layer, so magnets still sit flush
+KL_PAINTING_HANDLE_TOP_POCKET_SAG = KL_PRINTING_LAYER_HEIGHT;                                                              // the bridged pocket ceiling sags about a layer, so magnets still sit flush
+KL_PAINTING_HANDLE_TOP_DISC_THICKNESS = KL_BASE_INSERT_MAGNET_HEIGHT + KL_PAINTING_HANDLE_TOP_POCKET_SAG + BASE_STRENGTH;  // fixed, so tops of one size are all alike
+KL_PAINTING_HANDLE_TOP_RIB_WIDTH = 3;                                                                                      // cross of ribs from the arm to the rim
+KL_PAINTING_HANDLE_TOP_RIB_HEIGHT = 2;
+KL_PAINTING_HANDLE_TOP_RIB_ROUNDING = 1.5;  // rib ends at the rim; ribs shorter than this are left out
+KL_PAINTING_HANDLE_TOP_RIB_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
 KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH = connector_outer_side_length;
-KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS = norm([KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 - BASE_CHAMFER]);
+KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS = norm([KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 - KL_BASE_CHAMFER]);
 KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS = 128;
 // Evenly spaced angles plus the arm's eight chamfer corners, so the transition reaches the exact corners
 KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES = let(
-  _corner = atan2(KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 - BASE_CHAMFER, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2),
+  _corner = atan2(KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 - KL_BASE_CHAMFER, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2),
   _corners = [for (quadrant = [0:3]) each [90 * quadrant + _corner, 90 * quadrant + 90 - _corner]]
 ) sort(concat([for (i = [0:KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS - 1]) 360 * i / KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS], _corners));
 
@@ -52,7 +58,7 @@ KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES = let(
  */
 function painting_handle_top_socket_radius(angle) =
   let(_half = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, _cos = abs(cos(angle)), _sin = abs(sin(angle)))
-  min(_cos > 0 ? _half / _cos : _half / _sin, _sin > 0 ? _half / _sin : _half / _cos, (2 * _half - BASE_CHAMFER) / (_cos + _sin));
+  min(_cos > 0 ? _half / _cos : _half / _sin, _sin > 0 ? _half / _sin : _half / _cos, (2 * _half - KL_BASE_CHAMFER) / (_cos + _sin));
 
 /**
  * 📏 painting_handle_top_transition_height function
@@ -71,10 +77,58 @@ function painting_handle_top_transition_height(semi_axes, exponent = 2) =
   max(0, max([for (angle = KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES) painting_handle_top_socket_radius(angle) - superellipse_radius(semi_axes, exponent, angle)]));
 
 /**
+ * 🥏 painting_handle_top_disc function
+ *
+ * Returns [semi_axes, exponent] of the handle top disc for a bases.json entry: its outline seen from above.
+ *
+ * Parameters:
+ *   base (object): a measured bases.json entry, round or oval.
+ *
+ * Usage:
+ *   painting_handle_top_disc(round_base(25))  // [[11.08, 11.08], 2]
+ */
+function painting_handle_top_disc(base) =
+  base.shape == "oval"
+  ? [([base.inner_opening_length, base.inner_opening_width] - [KL_TOLERANCE, KL_TOLERANCE]) / 2, is_undef(base.inner_shape_exponent) ? KL_BASE_INSERT_OVAL_SHAPE_EXPONENT : base.inner_shape_exponent]
+  : let(_radius = (base.inner_opening_diameter - KL_TOLERANCE) / 2)[[_radius, _radius], 2];
+
+/**
+ * 📐 painting_handle_top_height function
+ *
+ * Returns the overall height of a handle top, disc to the arm's open end.
+ *
+ * Parameters:
+ *   semi_axes ([number, number]): semi-length and semi-width of the disc.
+ *   exponent (number, default=2): superellipse exponent of the disc outline.
+ *
+ * Usage:
+ *   painting_handle_top_height([11.08, 11.08])  // 21.01
+ */
+function painting_handle_top_height(semi_axes, exponent = 2) =
+  KL_PAINTING_HANDLE_TOP_DISC_THICKNESS + painting_handle_top_transition_height(semi_axes, exponent) + BASE_UNIT;
+
+/**
+ * 🧩 _painting_handle_vnf_copies function
+ *
+ * Internal, for the stand and the top bin. Returns one VNF holding a copy of vnf at every offset, without merging vertices.
+ * Far cheaper than vnf_join() of moved copies for hundreds of identical cutters.
+ *
+ * Usage:
+ *   vnf_polyhedron(_painting_handle_vnf_copies(cube_vnf, [[0, 0, 0], [20, 0, 0]]));
+ */
+function _painting_handle_vnf_copies(vnf, offsets) =
+  let(_count = len(vnf[0]))
+  [
+    [for (offset = offsets, vertex = vnf[0]) vertex + offset],
+    [for (i = idx(offsets), face = vnf[1])[for (index = face) index + i * _count]],
+  ];
+
+/**
  * 🎨 painting_handle_top module
  *
  * Public, the module consumers call. BOSL2 attachable.
  * A disc as wide as the insert's tray side, with magnet pockets open on top, and a HomeRacker connector arm below it.
+ * A cross of ribs runs from the arm to the rim, left out where the arm nearly reaches the rim.
  * A standard HomeRacker support plugs into the arm as the handle, locked by a lockpin through either axis.
  * Magnet positions come from magnet_layout(), so they meet the insert's magnets; glue them flush, North pole up.
  * Under arm corners that reach past the disc, a transition morphs the disc into the arm's square with no overhang past 45°, so the handle top prints top face down without supports.
@@ -85,7 +139,7 @@ function painting_handle_top_transition_height(semi_axes, exponent = 2) =
  *   inner_opening_diameter (number, default=undef): measured inner diameter at the open rim; sets the disc size, undef uses inner_diameter.
  *   magnet_count (int, default=1): number of magnets, capped at what fits; must match the insert.
  *   magnet_diameter (number, default=6): magnet diameter.
- *   magnet_height (number, default=2): magnet height; the pocket adds one layer for its sagging ceiling.
+ *   magnet_height (number, default=2): magnet height up to 2mm, which the fixed disc thickness holds; the pocket adds one layer for its sagging ceiling.
  *   magnet_ring_radius (number, default=undef): explicit ring radius for magnet_count > 1; must match the insert.
  *   magnet_ring_fraction (number, default=2/3): ring radius as a fraction of the inner radius; must match the insert.
  *   debug_colors (bool, default=false): color the disc KL_INFANTRY_GREEN, the transition KL_SPACE_NAVY_BLUE, and pockets, socket and lockpin holes KL_MARTIAN_RED.
@@ -165,16 +219,17 @@ module oval_painting_handle_top(inner_length, inner_width, inner_opening_length 
 // Shared body: a superellipse disc with pockets at the given positions, a transition where needed, and the socket arm
 module _painting_handle_top(semi_axes, exponent, positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) {
   _pocket_depth = magnet_height + KL_PAINTING_HANDLE_TOP_POCKET_SAG;
-  _thickness = _pocket_depth + BASE_STRENGTH;
+  _thickness = KL_PAINTING_HANDLE_TOP_DISC_THICKNESS;
+  assert(_pocket_depth <= _thickness - BASE_STRENGTH, str("A ", magnet_height, "mm magnet doesn't fit the ", _thickness, "mm disc, use magnets up to ", KL_BASE_INSERT_MAGNET_HEIGHT, "mm high"));
   _transition_angles = KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES;
   _disc_radii = [for (angle = _transition_angles) superellipse_radius(semi_axes, exponent, angle)];
   _transition_height = painting_handle_top_transition_height(semi_axes, exponent);
-  _height = _thickness + _transition_height + BASE_UNIT;
+  _height = painting_handle_top_height(semi_axes, exponent);
   _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE;
   _chamfer = disable_chamfer ? 0 : KL_PAINTING_HANDLE_TOP_CHAMFER;
   _top_chamfer = _transition_height > 0 ? 0 : _chamfer;
   _cut_color = debug_colors ? KL_MARTIAN_RED : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR;
-  _socket_profile = rect(KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, chamfer = BASE_CHAMFER);
+  _socket_profile = rect(KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, chamfer = KL_BASE_CHAMFER);
   _transition_disc = [for (i = idx(_transition_angles)) _disc_radii[i] * [cos(_transition_angles[i]), sin(_transition_angles[i])]];
   _transition_socket = [for (angle = _transition_angles) painting_handle_top_socket_radius(angle) * [cos(angle), sin(angle)]];
   _levels = [
@@ -190,6 +245,14 @@ module _painting_handle_top(semi_axes, exponent, positions, magnet_diameter, mag
         down(_height / 2)
           recolor(debug_colors ? KL_INFANTRY_GREEN : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR)
             skin([for (level = _levels) superellipse(level[1], exponent)], z = [for (level = _levels) level[0]], slices = 0) {
+              for (angle = [0:90:270])
+                let(_rib_length = superellipse_radius(semi_axes, exponent, angle) - _top_chamfer - KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2)
+                  if (_rib_length >= KL_PAINTING_HANDLE_TOP_RIB_ROUNDING)
+                    position(TOP) zrot(angle) right(KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 + _rib_length / 2)
+                      recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR)
+                        kl_cuboid([_rib_length + KL_EPSILON, KL_PAINTING_HANDLE_TOP_RIB_WIDTH, KL_PAINTING_HANDLE_TOP_RIB_HEIGHT],
+                          rounding = KL_PAINTING_HANDLE_TOP_RIB_ROUNDING, rounding_edges = [RIGHT + FRONT, RIGHT + BACK],
+                          chamfer = KL_PAINTING_HANDLE_TOP_RIB_CHAMFER, chamfer_edges = [TOP + RIGHT, TOP + FRONT, TOP + BACK], anchor = BOTTOM);
               align(BOTTOM, inside = true, shiftout = KL_EPSILON)
                 move_copies(positions)
                   recolor(_cut_color) cyl(d = _hole_diameter, h = _pocket_depth + KL_EPSILON, chamfer1 = -_chamfer);
@@ -205,9 +268,9 @@ module _painting_handle_top(semi_axes, exponent, positions, magnet_diameter, mag
 
   // HomeRacker connector arm: a support plugs in from the open end, a lockpin crosses it in either axis
   module _socket_arm() {
-    cuboid([KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, BASE_UNIT], chamfer = BASE_CHAMFER, except = BOTTOM) {
+    cuboid([KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, BASE_UNIT], chamfer = KL_BASE_CHAMFER, except = BOTTOM) {
       align(TOP, inside = true, shiftout = KL_EPSILON)
-        recolor(_cut_color) cuboid([arm_side_length_inner, arm_side_length_inner, BASE_UNIT], chamfer = BASE_CHAMFER, edges = BOTTOM);
+        recolor(_cut_color) cuboid([arm_side_length_inner, arm_side_length_inner, BASE_UNIT], chamfer = KL_BASE_CHAMFER, edges = BOTTOM);
       tag("remove") recolor(_cut_color) {
         lockpin_hole(depth = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH + KL_EPSILON, orient = FRONT);
         lockpin_hole(depth = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH + KL_EPSILON, orient = RIGHT);

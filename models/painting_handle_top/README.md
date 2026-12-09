@@ -18,7 +18,7 @@ A magnetic handle top for round and oval bases that holds a based model by its [
 | `inner_opening_diameter` | `0` | Round bases only: measured inner diameter at the open rim; sets the disc size. `0` takes the value from `bases.json`, `inner_diameter` if unmeasured |
 | `magnet_count` | `0` | Same as the insert; capped at what fits, ovals take 2 or 4. `0` takes the base default from `bases.json` |
 | `magnet_diameter` | `6` | Magnet diameter; the pocket adds 0.5 mm |
-| `magnet_height` | `2` | Magnet height; the pocket adds one 0.2 mm layer for its sagging ceiling |
+| `magnet_height` | `2` | Magnet height, up to 2 mm; the pocket adds one 0.2 mm layer for its sagging ceiling |
 | `magnet_ring_fraction` | `0` | Same as the insert; `0` takes the shared 2/3 |
 | `debug_colors` | `false` | Color the disc green, the transition blue, and pockets, socket and lockpin holes red |
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
@@ -35,6 +35,7 @@ A magnetic handle top for round and oval bases that holds a based model by its [
   | ![Base sitting on a gap above a proud magnet](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/magnet_holes_sagging_no_additional_layer_height.jpg) | ![Base sitting flush on the top](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_25_flush_with_extra_layer.jpg) |
   | The sagging ceiling pushes the magnet proud and the base sits on a gap | The magnet sits flush and the base rests on the top |
 - The socket is a HomeRacker connector arm (19.2 mm square, 15 mm deep) with lockpin holes in both axes.
+- Every disc is 4.2 mm thick, whatever the base, so tops of one size are alike in the [handle top bins](../painting_handle_top_bin/README.md); magnets above 2 mm don't fit. A cross of 3 mm wide, 2 mm high ribs runs from the arm to the rim, with rounded ends and a 0.4 mm top chamfer; 25 mm tops have too little room and go without.
 - The arm sits inside the disc's footprint wherever it fits, so spray reaches the whole base. Where the arm's corners reach past the disc (25 mm bases), a short round-to-square transition carries the corners at no more than 45°.
 
 ### Usage
@@ -77,6 +78,8 @@ scadm export-png models/painting_handle_top/parts/painting_handle_top.scad -D 'b
 ```
 
 ## 📚 References
+
+- [Painting handle stand](../painting_handle_stand/README.md) and [top bin](../painting_handle_top_bin/README.md): drying and storage
 
 - [Base insert](../base_insert/README.md): the magnets this handle top meets
 - [magnet-interface-for-painting-handles](../../docs/decisions/magnet-interface-for-painting-handles.md)

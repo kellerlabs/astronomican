@@ -1,0 +1,39 @@
+# 📋 Painting handle storage
+
+## 📌 Status
+
+**Accepted**: 2026-12-09
+
+## 🤔 Context
+
+- Painted models dry on their handles and need to stand upright; handle tops of every base size need storage.
+- The official base size guide tops out at 160 mm rounds and the 170x109 oval (checked 2026-12-09, see [data/README.md](../../data/README.md)); a 1u Gridfinity cell is 42 mm.
+- A handle top's arm reaches about 15 to 17 mm out of its disc, and 25 and 32 mm tops are smaller than the arm is long.
+
+## 🔧 Decision
+
+- **Two models on HomeRacker's [Gridfinity bin](https://github.com/kellerlabs/homeracker/blob/main/models/gridfinity/README.md)**, stacked on one grid depth (5 units by default, 4 on an A1 mini):
+  - **Stand**: a square bin, 5x5 by default, with a 15.6 mm solid floor and 15 mm deep support holes, 15.3 mm wide so supports glide, 6 mm apart (2 mm funnel and 1 mm flat each), so neighbouring arms keep 2.1 mm between them. Walls and stacking lip tall enough for supports lying flat, magnets in the feet, perimeter top magnets with the holes kept clear of them.
+  - **Top bin**: one base size per bin, tops lying flat, arm up, in pockets as deep as the disc with a 1 mm lead-in chamfer and the size pressed in; the width that stores the most tops per unit unless set, a set size too small growing with a warning; magnets in the feet, top magnets following the layout: none for a single top, left and right for one row, front and back for one column, every wall for several of both.
+- **Fixed disc thickness**: every handle top disc is 4.2 mm, so tops of one size are alike; magnets above 2 mm fail an assertion.
+- **Ribs**: handle tops keep a cross of 3 mm ribs from arm to rim, ready for storing tops on edge later.
+- **Rejected**:
+  - A flat tray with storage slits across all cells: a stored top's arm hits the plate below 35 mm tops and collides with a drying handle in the same cell.
+  - Arm bays and guide rails around the slits: more geometry for each size, and the collisions remain.
+  - Mixed-size bins: buying one more top of a size leaves no free pocket.
+
+## 📊 Consequences
+
+- Users stack only the bins for the sizes they own; a stacking planner across bins is a follow-up.
+- Neighbouring 60 mm handles collide in the stand; users leave holes free.
+- A single row or column keeps the walls along it free of magnets, so tops slide in; with several of both, tops come in from the middle.
+- The front and back and side magnet options come from HomeRacker's bin, which needs them first.
+- Handle tops printed before the ribs and the fixed thickness still work in both models.
+
+## 📚 References
+
+- [Warhammer Event Companion, Base Size Guide (June 2026)](https://assets.warhammer-community.com/eng_wh40k_event_companion-pl87i44rzn-a7ieny8i9x.pdf): largest bases, checked 2026-12-09
+- [data/README.md](../../data/README.md): base data sources and coverage check
+- [HomeRacker Gridfinity bin](https://github.com/kellerlabs/homeracker/blob/main/models/gridfinity/README.md): bin, stacking lip, top magnets
+- [Painting handle stand](../../models/painting_handle_stand/README.md) and [painting handle top bin](../../models/painting_handle_top_bin/README.md)
+- [magnet-interface-for-painting-handles](magnet-interface-for-painting-handles.md): the handle tops these models hold

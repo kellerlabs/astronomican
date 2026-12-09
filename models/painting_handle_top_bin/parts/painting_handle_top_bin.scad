@@ -1,0 +1,27 @@
+// Astronomican - Painting Handle Top Bin
+//
+// Gridfinity bin that stores painting handle tops of one base size lying flat in pockets.
+
+include <../lib/painting_handle_top_bin.scad>
+
+/* [Bin] */
+// Base size of the stored handle tops; lists the fully measured bases
+base = "25";  // ["25", "32", "60", "60x35.5"]
+// Grid units along X; 0 picks the width that stores the most tops per unit
+units_x = 0;  // [0:1:8]
+// Grid units along Y, the same for every bin in a stack; 4 fits an A1 mini, rounds up to 160mm need 4, the 170x109 oval needs 5
+units_y = 5;  // [1:1:8]
+
+/* [Debug Parameters] */
+// Color the bin parts and the pockets
+debug_colors = false;  // [false,true]
+// Show the BOSL2 anchors
+debug_anchors = false;  // [false,true]
+
+/* [Hidden] */
+$fn = 100;
+_disc = painting_handle_top_disc(base_by_name(base));
+
+painting_handle_top_bin(_disc[0], _disc[1], label = base, units_x = units_x, units_y = units_y, debug_colors = debug_colors) {
+  if (debug_anchors) show_anchors();
+}
