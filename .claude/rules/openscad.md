@@ -48,7 +48,7 @@ Follows HomeRacker's [OpenSCAD rules](https://github.com/kellerlabs/homeracker/b
 - `$fn = 100` in parts files, lower in tests.
 - Group parameters with `/* [Section] */`, internals under `/* [Hidden] */`.
 - Assert on critical parameters (sizes that don't fit, too-shallow pockets) with a message the user can act on.
-- **Test the rule, not examples.** When a rule picks the outcome across parameter ranges, assert the rule itself for every combination when that runs in seconds; otherwise for every extreme against every other, one normal case, and the values on either side of each threshold in the rule.
+- **Test the rule itself.** When a rule picks the outcome across parameter ranges, assert it for every combination when that runs in seconds; otherwise for every extreme against every other, one normal case, and the values on either side of each threshold in the rule.
 
 ## File Organization
 

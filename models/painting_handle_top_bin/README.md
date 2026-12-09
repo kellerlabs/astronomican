@@ -82,6 +82,10 @@ painting_handle_top_bin(_disc[0], _disc[1], label = "25");
 | 25 mm, 2x1, magnets left and right | ![One row, magnets left and right](parts/renders/painting_handle_top_bin_magnets_sides.png) |
 | 60x35.5 oval, 1x5, magnets front and back | ![One column, magnets front and back](parts/renders/painting_handle_top_bin_magnets_front_back.png) |
 
+| **60x35.5 in 2x1, corner magnets** | **Next to a 60x35.5 top** | **Top stored, arm up** |
+|---|---|---|
+| ![60x35.5 bin in 2x1 with corner magnets](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top_bin/painting_handle_top_bin_60x35_2x1_empty_top_view.jpg) | ![60x35.5 bin next to a 60x35.5 handle top](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top_bin/painting_handle_top_bin_60x35_2x1_next_to_oval_top.jpg) | ![60x35.5 handle top stored in its bin, arm up](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top_bin/painting_handle_top_bin_60x35_2x1_oval_top_stored.jpg) |
+
 To generate or refresh previews:
 
 ```sh
