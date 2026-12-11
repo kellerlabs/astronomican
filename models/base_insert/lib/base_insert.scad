@@ -383,7 +383,7 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
  *   inner_nub_height (number, default=undef): height of that nub; the insert gets a recess over it.
  *   magnet_positions (list, default=undef): [x, y] magnet centres from bases.json, overriding the layout; magnet_count must match, and mating parts need the same list.
  *   inner_grid (struct, default=undef): ribs across the hollow as bases.json lists them: opening_length, opening_width (between the ribs), rib_width, rib_height.
- *   inner_marks (struct, default=undef): moulded marks as bases.json lists them: diameter and positions; each gets a shallow recess.
+ *   inner_marks (list, default=undef): groups of moulded marks as bases.json lists them, each a diameter and positions; each mark gets a shallow recess.
  *   fit_clearance (number, default=KL_TOLERANCE): gap left between insert and hollow wall.
  *   shrink_compensation (number, default=0.25): added to length and width to offset filament shrink.
  *   label (string, default=undef): text pressed two layers into the tray side, beside the long-axis spoke.
@@ -503,12 +503,12 @@ module _base_insert_grid_grooves(grid, span, max_depth, positions, hole_diameter
 // Shallow recesses over moulded marks, so marks standing slightly proud don't lift the insert
 module _base_insert_mark_recesses(marks, positions, hole_diameter, chamfer, debug_colors) {
   if (!is_undef(marks)) {
-    _diameter = marks.diameter + 2 * KL_BASE_INSERT_MARK_CLEARANCE;
-    for (mark = marks.positions, position = positions)
-      assert(norm(mark - position) >= (_diameter + hole_diameter) / 2 + 2 * chamfer, str("The mark at ", mark, " overlaps the magnet at ", position));
+    for (group = marks, mark = group.positions, position = positions)
+      assert(norm(mark - position) < KL_EPSILON || norm(mark - position) >= (group.diameter + 2 * KL_BASE_INSERT_MARK_CLEARANCE + hole_diameter) / 2 + 2 * chamfer, str("The mark at ", mark, " overlaps the magnet at ", position));
     align(TOP, inside = true, shiftout = KL_EPSILON)
       recolor(debug_colors ? KL_MARTIAN_RED : KL_BASE_INSERT_PRIMARY_COLOR)
-        move_copies(marks.positions) cyl(d = _diameter, h = KL_BASE_INSERT_MARK_RECESS_DEPTH + KL_EPSILON, chamfer2 = -chamfer);
+        for (group = marks)
+          move_copies(group.positions) cyl(d = group.diameter + 2 * KL_BASE_INSERT_MARK_CLEARANCE, h = KL_BASE_INSERT_MARK_RECESS_DEPTH + KL_EPSILON, chamfer2 = -chamfer);
   }
 }
 

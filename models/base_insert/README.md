@@ -75,7 +75,7 @@ An unmeasured base stops with an error naming the missing value.
 - Magnet pockets open toward the model and reach down to the floor, so magnets sit as close to the tray as `floor_thickness` allows.
 - A nub in the hollow's centre, listed in `bases.json`, gets a recess 0.2 mm larger all round, so the insert sits flush.
 - Ribs across the hollow (`inner_grid`: the opening between them, rib width and height) get grooves 0.2 mm larger all round, running wall to wall. Magnets under a rib stop the render with an error.
-- Moulded marks (`inner_marks`) get two-layer recesses 0.2 mm larger all round, so marks standing slightly proud don't lift the insert.
+- Moulded marks (`inner_marks`, groups of one diameter each) get two-layer recesses 0.2 mm larger all round, so marks standing slightly proud don't lift the insert. A mark may share its centre with a magnet; the 105x70 lists its 6 mm marks so they stay recessed under magnets smaller than the marks.
 - A base with `magnet_positions` puts its magnets there in place of the ellipse. The 105x70 lists its four 6 mm moulded marks beside the grid, clear of the ribs; its two 8.5 mm marks get recesses.
 - The tray side carries 1 mm wide, two-layer grooves: a circle around each magnet with a 1 mm gap, and spokes from the centre, so you find the magnets on a finished base. The floor under each magnet stays intact.
 - ⚠️ Magnet positions are the interface for painting handles and other mating parts: `magnet_layout()` derives them from `inner_diameter` and the magnets only, so print tuning never moves them. See [magnet-interface-for-painting-handles](../../docs/decisions/magnet-interface-for-painting-handles.md).
