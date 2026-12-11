@@ -46,6 +46,12 @@ assert(approx(magnet_positions(4, [18, 9]), [[18, 0], [0, 9], [-18, 0], [0, -9]]
 assert(approx(magnet_positions(3, 6), [[6, 0], [-3, 6 * sin(120)], [-3, -6 * sin(120)]]));
 assert(magnet_positions(1, 0) == [[0, 0]]);
 
+// Listed positions override the oval layout; every listed set matches its base's default count
+assert(approx(oval_base_magnet_positions(54.62, 30.16, 2), [[54.62 / 3, 0], [-54.62 / 3, 0]]));
+assert(oval_base_magnet_positions(99.61, 64.74, 2, listed_positions = [[20, 5], [-20, -5]]) == [[20, 5], [-20, -5]]);
+assert(len([for (base = KL_BASES.bases) if (base.shape == "oval" && !is_undef(base.magnet_positions) && len(base.magnet_positions) != base.default_magnet_count) base]) == 0);
+assert(oval_base(105, 70).magnet_positions[0] == [28.9, 14.7] && oval_base(105, 70).inner_grid.rib_width == 1.3);
+
 // Superellipse: exponent 2 is the ellipse, every point lies on the curve, higher exponents fill the shoulders
 assert(max([for (point = superellipse([20, 10], 2, $fn = 32)) abs(pow(point.x / 20, 2) + pow(point.y / 10, 2) - 1)]) < 1e-9);
 assert(max([for (point = superellipse([20, 10], 2.5, $fn = 32)) abs(pow(abs(point.x / 20), 2.5) + pow(abs(point.y / 10), 2.5) - 1)]) < 1e-9);
@@ -99,6 +105,17 @@ let(_oval = oval_base(60, 35.5)) {
 
 // A nub recess in a round insert, its magnets on a ring around it
 back(70) right(80) base_insert(inner_diameter = 27.26, inner_height = 2.8, inner_opening_diameter = 28.88, magnet_count = 3, inner_nub_diameter = 4, inner_nub_height = 0.6);
+
+// 105x70: grid grooves, mark recesses and magnets on its listed marks; every oval with a grid or marks renders with them; 4mm magnets leave the 6mm marks recessed
+for (i = [0:2]) let(_oval = oval_base(105, 70))
+  back(450) right(i * 110) oval_base_insert(
+    inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height,
+    inner_opening_length = _oval.inner_opening_length, inner_opening_width = _oval.inner_opening_width, shape_exponent = _oval.inner_shape_exponent,
+    magnet_count = _oval.default_magnet_count, floor_thickness = _oval.default_floor_thickness,
+    inner_nub_diameter = _oval.inner_nub_diameter, inner_nub_height = _oval.inner_nub_height,
+    magnet_positions = _oval.magnet_positions, inner_grid = _oval.inner_grid, inner_marks = _oval.inner_marks,
+    magnet_diameter = i == 2 ? 4 : KL_BASE_INSERT_MAGNET_DIAMETER, debug_colors = i == 0, disable_chamfer = i == 1
+  );
 
 // Fuller oval outline with a tray-side label
 back(380) oval_base_insert(inner_length = 54.62, inner_width = 30.16, inner_height = 2.83, shape_exponent = 2.5, label = "2.5");

@@ -13,7 +13,7 @@ A magnetic handle top for round and oval bases that holds a based model by its [
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `base` | `"25"` | A fully measured base: diameter for round bases, length x width for ovals (`"60x35.5"`); looks up the measured values and the oval outline in `bases.json` |
+| `base` | `"25"` | A fully measured base: diameter for round bases, length x width for ovals (`"60x35.5"`, `"105x70"`); looks up the measured values and the oval outline in `bases.json` |
 | `inner_diameter` | `0` | Round bases only: measured inner diameter at the deep end; places the magnets. `0` takes the value from `bases.json` |
 | `inner_opening_diameter` | `0` | Round bases only: measured inner diameter at the open rim; sets the disc size. `0` takes the value from `bases.json`, `inner_diameter` if unmeasured |
 | `magnet_count` | `0` | Same as the insert; capped at what fits, ovals take 2 or 4. `0` takes the base default from `bases.json` |
@@ -24,7 +24,7 @@ A magnetic handle top for round and oval bases that holds a based model by its [
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
 | `disable_chamfer` | `false` | Drop the disc and pocket chamfers |
 
-⚠️ Base size and every magnet setting (`magnet_count`, `magnet_diameter`, `magnet_ring_fraction`) must match the insert exactly, or the magnets miss each other. Both parts place magnets with the insert's `magnet_layout()` or `oval_magnet_layout()`.
+⚠️ Base size and every magnet setting (`magnet_count`, `magnet_diameter`, `magnet_ring_fraction`) must match the insert exactly, or the magnets miss each other. Both parts place magnets with the insert's `magnet_layout()` or `oval_base_magnet_positions()`, which takes a base's listed `magnet_positions` where `bases.json` has them.
 
 ### Geometry
 
