@@ -20,7 +20,7 @@ assert(painting_handle_stand_layout(2, 5)[0] == [2, 9]);
 assert(approx(painting_handle_stand_layout(2, 2)[1], [21.3, 21.3]));
 assert(approx(painting_handle_stand_layout(3, 3)[1], [20.5, 20.5]));
 
-// Across the Customizer range, gaps stay within 0.8 to 2mm and the funnels within the room between the top magnets
+// Across the Customizer range: gaps within 0.8 to 2mm, the most holes that fit, spread to fill the room between the top magnets
 for (units = [2:9]) {
   _layout = painting_handle_stand_layout(units, units);
   _gap = _layout[1].x - KL_PAINTING_HANDLE_STAND_FUNNEL_SIZE;
@@ -28,7 +28,8 @@ for (units = [2:9]) {
   _room = bin_outline(units, units).x - 2 * (KL_GRIDFINITY_BIN_WALL_THICKNESS + KL_PAINTING_HANDLE_STAND_ISLAND_RESERVE);
   assert(_gap >= KL_PAINTING_HANDLE_STAND_FUNNEL_GAP_MIN - KL_EPSILON && _gap <= KL_PAINTING_HANDLE_STAND_FUNNEL_GAP_MAX + KL_EPSILON, str(units, "x", units, " gap ", _gap));
   assert(_span <= _room + KL_EPSILON, str(units, "x", units, " funnels span ", _span, " in ", _room));
-  assert(_span + _layout[1].x > _room || _gap >= KL_PAINTING_HANDLE_STAND_FUNNEL_GAP_MAX - KL_EPSILON, str(units, "x", units, " leaves room for another hole"));
+  assert((_layout[0].x + 1) * KL_PAINTING_HANDLE_STAND_FUNNEL_SIZE + _layout[0].x * KL_PAINTING_HANDLE_STAND_FUNNEL_GAP_MIN > _room, str(units, "x", units, " leaves room for another hole"));
+  assert(approx(_span, _room) || _gap >= KL_PAINTING_HANDLE_STAND_FUNNEL_GAP_MAX - KL_EPSILON, str(units, "x", units, " leaves its gaps short of the room"));
 }
 
 // Smallest 2x2, the default 5x5 with debug colors, a 3x2 without chamfers or magnets
