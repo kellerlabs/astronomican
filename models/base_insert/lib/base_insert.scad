@@ -40,7 +40,10 @@ KL_BASE_INSERT_MARKING_WIDTH = 1;
 KL_BASE_INSERT_MARKING_GAP = 1;  // keeps the grooves off the floor that holds the magnets
 KL_BASE_INSERT_MARKING_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;
 KL_BASE_INSERT_NUB_CLEARANCE = KL_TOLERANCE;
-KL_BASE_INSERT_OVAL_SHAPE_EXPONENT = 2;  // a true ellipse; higher values fill the shoulders toward a rounded rectangle
+KL_BASE_INSERT_GRID_CLEARANCE = KL_TOLERANCE;
+KL_BASE_INSERT_MARK_CLEARANCE = KL_TOLERANCE;
+KL_BASE_INSERT_MARK_RECESS_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;  // moulded marks in the hollow, some stand slightly proud
+KL_BASE_INSERT_OVAL_SHAPE_EXPONENT = 2;                           // a true ellipse; higher values fill the shoulders toward a rounded rectangle
 KL_BASE_INSERT_LABEL_SIZE = 5;
 KL_BASE_INSERT_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;  // around and above the nub some bases carry inside their hollow
 KL_BASES = import("../../../data/bases.json");
@@ -237,6 +240,29 @@ function magnet_positions(magnet_count, semi_axes) =
   magnet_count == 1 ? [[0, 0]] : [for (i = [0:magnet_count - 1]) let(_angle = 360 * i / magnet_count)[_semi_axes.x * cos(_angle), _semi_axes.y * sin(_angle)]];
 
 /**
+ * 📍 oval_base_magnet_positions function
+ *
+ * Returns the [x, y] magnet centres of an oval: the base's own list from bases.json where it has one, else oval_magnet_layout().
+ * Oval inserts and handle tops both call it, so their magnets meet.
+ *
+ * Parameters:
+ *   inner_length (number): measured inner length at the deep end of the base hollow.
+ *   inner_width (number): measured inner width at the deep end of the base hollow.
+ *   magnet_count (int): 2 or 4; must match the length of listed positions.
+ *   magnet_diameter (number, default=6): magnet diameter.
+ *   ring_fraction (number, default=2/3): ellipse size as a fraction of the inner length and width.
+ *   listed_positions (list, default=undef): the base's magnet_positions from bases.json; undef for the layout.
+ *
+ * Usage:
+ *   oval_base_magnet_positions(54.62, 30.16, 2)  // [[18.21, 0], [-18.21, 0]]
+ */
+function oval_base_magnet_positions(inner_length, inner_width, magnet_count, magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER,
+  ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, listed_positions = undef) =
+  is_undef(listed_positions) ? let(_layout = oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diameter, ring_fraction)) magnet_positions(_layout[0], _layout[1])
+  : assert(magnet_count == len(listed_positions), str("This base takes its ", len(listed_positions), " listed magnet positions, set magnet_count to ", len(listed_positions)))
+  listed_positions;
+
+/**
  * 📐 base_insert module
  *
  * Public, the module consumers call. BOSL2 attachable.
@@ -328,7 +354,8 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
  *
  * Public, the module consumers call. BOSL2 attachable.
  * A superellipse frustum that fills the tapered hollow underside of an oval base; otherwise the same as base_insert().
- * Magnet positions come from oval_magnet_layout(): 2 on the long axis or 4 in a cross.
+ * Magnet positions come from oval_base_magnet_positions(): 2 on the long axis or 4 in a cross, unless the base lists its own.
+ * A grid of ribs across the hollow gets grooves in the model side, moulded marks get shallow recesses.
  *
  * Parameters:
  *   inner_length (number): measured inner length at the deep end of the base hollow.
@@ -344,6 +371,9 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
  *   floor_thickness (number, default=0.4): material between magnet and tray.
  *   inner_nub_diameter (number, default=undef): diameter of a nub in the hollow's centre; undef for none.
  *   inner_nub_height (number, default=undef): height of that nub; the insert gets a recess over it.
+ *   magnet_positions (list, default=undef): [x, y] magnet centres from bases.json, overriding the layout; magnet_count must match, and mating parts need the same list.
+ *   inner_grid (struct, default=undef): ribs across the hollow as bases.json lists them: opening_length, opening_width (between the ribs), rib_width, rib_height.
+ *   inner_marks (struct, default=undef): moulded marks as bases.json lists them: diameter and positions; each gets a shallow recess.
  *   fit_clearance (number, default=KL_TOLERANCE): gap left between insert and hollow wall.
  *   shrink_compensation (number, default=0.25): added to length and width to offset filament shrink.
  *   label (string, default=undef): text pressed two layers into the tray side, beside the long-axis spoke.
@@ -363,6 +393,7 @@ module oval_base_insert(inner_length, inner_width, inner_height, inner_opening_l
   shape_exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT, magnet_count = 2,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
   floor_thickness = KL_BASE_INSERT_FLOOR_THICKNESS, inner_nub_diameter = undef, inner_nub_height = undef,
+  magnet_positions = undef, inner_grid = undef, inner_marks = undef,
   fit_clearance = KL_TOLERANCE, shrink_compensation = KL_BASE_INSERT_SHRINK_COMPENSATION, label = undef,
   debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
 
@@ -378,8 +409,7 @@ module oval_base_insert(inner_length, inner_width, inner_height, inner_opening_l
   _hole_depth = _height - floor_thickness;
   _chamfer = disable_chamfer ? 0 : KL_BASE_INSERT_CHAMFER;
   _bottom_chamfer = _protrusion > 0 ? min(_chamfer, _protrusion) : _chamfer;
-  _layout = oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diameter, magnet_ring_fraction);
-  _positions = magnet_positions(_layout[0], _layout[1]);
+  _positions = oval_base_magnet_positions(inner_length, inner_width, magnet_count, magnet_diameter, magnet_ring_fraction, magnet_positions);
   _chamfer_axes = [_chamfer, _chamfer];
   _label_offset = KL_BASE_INSERT_LABEL_SIZE;  // clears the spoke on the long axis
   _bottom_chamfer_axes = [_bottom_chamfer, _bottom_chamfer];
@@ -407,6 +437,8 @@ module oval_base_insert(inner_length, inner_width, inner_height, inner_opening_l
           _base_insert_markings(_positions, _hole_diameter, debug_colors);
           _base_insert_pockets(_positions, _hole_diameter, _hole_depth, _chamfer, debug_colors);
           _base_insert_nub_recess(inner_nub_diameter, inner_nub_height, _hole_depth, _positions, _hole_diameter, _chamfer, debug_colors);
+          _base_insert_grid_grooves(inner_grid, 2 * _bottom_semi_axes.x, _hole_depth, _positions, _hole_diameter, _chamfer, debug_colors);
+          _base_insert_mark_recesses(inner_marks, _positions, _hole_diameter, _chamfer, debug_colors);
           if (!is_undef(label))
             align(BOTTOM, inside = true, shiftout = KL_EPSILON)
               recolor(debug_colors ? KL_MARTIAN_RED : KL_BASE_INSERT_PRIMARY_COLOR)
@@ -438,6 +470,36 @@ module _base_insert_markings(positions, hole_diameter, debug_colors) {
             move_copies([position / norm(position) * _length / 2])
               zrot(atan2(position.y, position.x)) cuboid([_length, KL_BASE_INSERT_MARKING_WIDTH, _depth]);
     }
+}
+
+// Grooves over ribs that cross the hollow wall to wall, so the insert sits flush against the base
+module _base_insert_grid_grooves(grid, span, max_depth, positions, hole_diameter, chamfer, debug_colors) {
+  if (!is_undef(grid)) {
+    _width = grid.rib_width + 2 * KL_BASE_INSERT_GRID_CLEARANCE;
+    _depth = grid.rib_height + KL_BASE_INSERT_GRID_CLEARANCE;
+    _rib_offsets = [grid.opening_length + grid.rib_width, grid.opening_width + grid.rib_width] / 2;
+    _clear = hole_diameter / 2 + chamfer + _width / 2;
+    assert(_depth < max_depth, str("A ", grid.rib_height, "mm grid leaves no floor under its grooves"));
+    for (position = positions)
+      assert(abs(abs(position.x) - _rib_offsets.x) >= _clear && abs(abs(position.y) - _rib_offsets.y) >= _clear, str("The magnet at ", position, " sits under a grid rib"));
+    align(TOP, inside = true, shiftout = KL_EPSILON)
+      recolor(debug_colors ? KL_MARTIAN_RED : KL_BASE_INSERT_PRIMARY_COLOR) {
+        ycopies(spacing = 2 * _rib_offsets.y, n = 2) cuboid([span + 2, _width, _depth + KL_EPSILON], chamfer = -chamfer, edges = TOP);
+        xcopies(spacing = 2 * _rib_offsets.x, n = 2) cuboid([_width, span + 2, _depth + KL_EPSILON], chamfer = -chamfer, edges = TOP);
+      }
+  }
+}
+
+// Shallow recesses over moulded marks, so marks standing slightly proud don't lift the insert
+module _base_insert_mark_recesses(marks, positions, hole_diameter, chamfer, debug_colors) {
+  if (!is_undef(marks)) {
+    _diameter = marks.diameter + 2 * KL_BASE_INSERT_MARK_CLEARANCE;
+    for (mark = marks.positions, position = positions)
+      assert(norm(mark - position) >= (_diameter + hole_diameter) / 2 + chamfer, str("The mark at ", mark, " overlaps the magnet at ", position));
+    align(TOP, inside = true, shiftout = KL_EPSILON)
+      recolor(debug_colors ? KL_MARTIAN_RED : KL_BASE_INSERT_PRIMARY_COLOR)
+        move_copies(marks.positions) cyl(d = _diameter, h = KL_BASE_INSERT_MARK_RECESS_DEPTH + KL_EPSILON, chamfer2 = -chamfer);
+  }
 }
 
 // Recess over a nub in the hollow's centre, so the insert sits flush against the base

@@ -36,5 +36,6 @@ ycopies(spacing = _base.inner_opening_width + 5, n = len(_shape_exponents))
       inner_opening_length = _base.inner_opening_length, inner_opening_width = _base.inner_opening_width, shape_exponent = exponent,
       magnet_count = _base.default_magnet_count, floor_thickness = _base.default_floor_thickness,
       inner_nub_diameter = _base.inner_nub_diameter, inner_nub_height = _base.inner_nub_height,
+      magnet_positions = _base.magnet_positions, inner_grid = _base.inner_grid, inner_marks = _base.inner_marks,
       shrink_compensation = shrink_compensation, label = str(exponent), debug_colors = debug_colors, disable_chamfer = disable_chamfer
     );
