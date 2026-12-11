@@ -259,7 +259,17 @@ function magnet_positions(magnet_count, semi_axes) =
 function oval_base_magnet_positions(inner_length, inner_width, magnet_count, magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER,
   ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, listed_positions = undef) =
   is_undef(listed_positions) ? let(_layout = oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diameter, ring_fraction)) magnet_positions(_layout[0], _layout[1])
-  : assert(magnet_count == len(listed_positions), str("This base takes its ", len(listed_positions), " listed magnet positions, set magnet_count to ", len(listed_positions)))
+  : let(
+    _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE,
+    _pocket_spacing = _hole_diameter + 2 * KL_BASE_INSERT_CHAMFER + KL_BASE_INSERT_MIN_WALL,
+    _edge_margin = _hole_diameter / 2 + 2 * KL_BASE_INSERT_CHAMFER + KL_BASE_INSERT_MIN_WALL,
+    _semi_axes = [inner_length - KL_TOLERANCE, inner_width - KL_TOLERANCE] / 2 - [_edge_margin, _edge_margin]
+  )
+  assert(magnet_count == len(listed_positions), str("This base takes its ", len(listed_positions), " listed magnet positions, set magnet_count to ", len(listed_positions)))
+  assert(min([for (i = [0:len(listed_positions) - 1], j = [i + 1:len(listed_positions) - 1]) norm(listed_positions[i] - listed_positions[j])]) >= _pocket_spacing,
+    str("Listed magnet pockets of ", magnet_diameter, "mm magnets overlap"))
+  assert(_semi_axes.x > 0 && _semi_axes.y > 0 && max([for (position = listed_positions) pow(position.x / _semi_axes.x, 2) + pow(position.y / _semi_axes.y, 2)]) <= 1,
+    str("Listed magnet pockets of ", magnet_diameter, "mm magnets reach the base wall"))
   listed_positions;
 
 /**
@@ -478,7 +488,7 @@ module _base_insert_grid_grooves(grid, span, max_depth, positions, hole_diameter
     _width = grid.rib_width + 2 * KL_BASE_INSERT_GRID_CLEARANCE;
     _depth = grid.rib_height + KL_BASE_INSERT_GRID_CLEARANCE;
     _rib_offsets = [grid.opening_length + grid.rib_width, grid.opening_width + grid.rib_width] / 2;
-    _clear = hole_diameter / 2 + chamfer + _width / 2;
+    _clear = hole_diameter / 2 + 2 * chamfer + _width / 2;
     assert(_depth < max_depth, str("A ", grid.rib_height, "mm grid leaves no floor under its grooves"));
     for (position = positions)
       assert(abs(abs(position.x) - _rib_offsets.x) >= _clear && abs(abs(position.y) - _rib_offsets.y) >= _clear, str("The magnet at ", position, " sits under a grid rib"));
@@ -495,7 +505,7 @@ module _base_insert_mark_recesses(marks, positions, hole_diameter, chamfer, debu
   if (!is_undef(marks)) {
     _diameter = marks.diameter + 2 * KL_BASE_INSERT_MARK_CLEARANCE;
     for (mark = marks.positions, position = positions)
-      assert(norm(mark - position) >= (_diameter + hole_diameter) / 2 + chamfer, str("The mark at ", mark, " overlaps the magnet at ", position));
+      assert(norm(mark - position) >= (_diameter + hole_diameter) / 2 + 2 * chamfer, str("The mark at ", mark, " overlaps the magnet at ", position));
     align(TOP, inside = true, shiftout = KL_EPSILON)
       recolor(debug_colors ? KL_MARTIAN_RED : KL_BASE_INSERT_PRIMARY_COLOR)
         move_copies(marks.positions) cyl(d = _diameter, h = KL_BASE_INSERT_MARK_RECESS_DEPTH + KL_EPSILON, chamfer2 = -chamfer);
