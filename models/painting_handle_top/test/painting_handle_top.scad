@@ -54,5 +54,13 @@ let(_oval = oval_base(60, 35.5)) {
   back(240) right(70) oval_painting_handle_top(inner_length = _oval.inner_length, inner_width = _oval.inner_width, magnet_count = 4, disable_chamfer = true);
 }
 
+// 105x70 takes its listed magnet positions, the same the insert uses
+let(_oval = oval_base(105, 70))
+  back(420) oval_painting_handle_top(
+    inner_length = _oval.inner_length, inner_width = _oval.inner_width,
+    inner_opening_length = _oval.inner_opening_length, inner_opening_width = _oval.inner_opening_width,
+    shape_exponent = _oval.inner_shape_exponent, magnet_count = _oval.default_magnet_count, magnet_positions = _oval.magnet_positions
+  );
+
 // A narrow oval needs a transition under the arm's corners
 back(320) oval_painting_handle_top(inner_length = 30, inner_width = 20, shape_exponent = 2.2, debug_colors = true);
