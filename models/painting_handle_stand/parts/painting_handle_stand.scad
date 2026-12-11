@@ -11,6 +11,8 @@ units_x = 5;  // [2:1:9]
 units_y = 5;  // [2:1:9]
 // Height units, 7mm each; 6 leaves room for supports lying flat
 units_z = 6;  // [6:1:10]
+// 6x2mm magnet pockets in each cell's bottom corners
+magnet_holes = true;
 
 /* [Debug Parameters] */
 // Color the bin parts and the holes
@@ -23,6 +25,6 @@ disable_chamfer = false;  // [false,true]
 /* [Hidden] */
 $fn = 100;
 
-painting_handle_stand(units_x, units_y, units_z, debug_colors = debug_colors, disable_chamfer = disable_chamfer) {
+painting_handle_stand(units_x, units_y, units_z, magnet_holes = magnet_holes, debug_colors = debug_colors, disable_chamfer = disable_chamfer) {
   if (debug_anchors) show_anchors();
 }
