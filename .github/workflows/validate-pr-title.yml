@@ -1,0 +1,30 @@
+---
+name: Validate PR Title
+
+# Separate from ci.yml: it also runs on title edits
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  validate-title:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Validate PR title
+        uses: camunda/infra-global-github-actions/teams/infra/pull-request/validate-title@9547751e1748d096c559639f012fd6c20315e8ab # pull-request-1.1.5
+        with:
+          # Keep in sync with .github/config/release-please-config.json changelog-sections
+          types: |
+            feat
+            feat!
+            fix
+            fix!
+            deps
+            docs
+            ci
+            test
+            chore
+            refactor
