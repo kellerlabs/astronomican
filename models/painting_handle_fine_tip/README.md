@@ -25,7 +25,7 @@ A magnetic fine tip that holds one magnetized part, such as a weapon or an arm, 
 
 - The tip is a single 0.4 mm line around a pocket 0.2 mm wider than the magnet: 4 mm across for 3 mm magnets, 3 mm for 2 mm ones. The pocket takes half the magnet's height, rounded up to whole layers, so the magnet stands about half proud.
 - Below the tip a 45° taper widens to the neck, three lines around the magnet: 5.6 mm for 3 mm magnets, 4.6 mm for 2 mm ones. The neck then runs straight for `neck_length`.
-- A cone widens from the neck into the HomeRacker connector arm (19.2 mm square, 15 mm deep) with lockpin holes in both axes, its corners at 45°. It is hollow with 2 mm walls, so nothing bridges when printed socket down, and leaves three layers under the pocket.
+- A cone widens from the neck into the HomeRacker connector arm (19.2 mm square, 15 mm deep) with lockpin holes in both axes. It is as tall as the 2x1 magnet's cone with 45° corners, so tips of every magnet size are the same height; wider necks meet the socket steeper. It is hollow with 2 mm walls, so nothing bridges when printed socket down, and leaves three layers under the pocket.
 - Ledges in the socket's four corners stop a support at 15 mm, so its lockpin holes line up. Each overlaps the support's flat end by about 1.5 mm.
 
 ### Usage

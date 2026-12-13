@@ -79,26 +79,45 @@ function painting_handle_fine_tip_radius(magnet_diameter) = (magnet_diameter + K
 function painting_handle_fine_tip_pocket_depth(magnet_height) = ceil(magnet_height / 2 / KL_PRINTING_LAYER_HEIGHT - 1e-9) * KL_PRINTING_LAYER_HEIGHT;
 
 /**
+ * 📐 painting_handle_fine_tip_cone_height function
+ *
+ * Returns the height of the cone from neck to socket: the smallest listed magnet's 45° cone, so every listed size shares one height and wider necks meet the socket steeper.
+ * A magnet smaller than every listed one keeps its own 45° cone.
+ *
+ * Parameters:
+ *   magnet_diameter (number): magnet diameter.
+ *
+ * Usage:
+ *   painting_handle_fine_tip_cone_height(3)  // 10.59
+ */
+function painting_handle_fine_tip_cone_height(magnet_diameter) =
+  let(
+    _baseline = min([for (entry = KL_PAINTING_HANDLE_FINE_TIP_MAGNETS) entry[1][0]]),
+    _radius = painting_handle_fine_tip_radius(min(magnet_diameter, _baseline))
+  )
+  painting_handle_top_transition_height([_radius, _radius]);
+
+/**
  * 📐 painting_handle_fine_tip_height function
  *
- * Returns the height of a fine tip from the socket's open end to the tip, without the proud magnet.
+ * Returns the height of a fine tip from the socket's open end to the tip, without the proud magnet; the same for every listed magnet size.
  *
  * Parameters:
  *   magnet_diameter (number): magnet diameter.
  *   neck_length (number, default=8): straight neck length.
  *
  * Usage:
- *   painting_handle_fine_tip_height(3)  // 33.89
+ *   painting_handle_fine_tip_height(3)  // 34.39
  */
 function painting_handle_fine_tip_height(magnet_diameter, neck_length = KL_PAINTING_HANDLE_FINE_TIP_NECK_LENGTH) =
-  let(_radius = painting_handle_fine_tip_radius(magnet_diameter))
-  KL_PAINTING_HANDLE_FINE_TIP_NECK_RIM - KL_PAINTING_HANDLE_FINE_TIP_TIP_RIM + neck_length + painting_handle_top_transition_height([_radius, _radius]) + BASE_UNIT;
+  KL_PAINTING_HANDLE_FINE_TIP_NECK_RIM - KL_PAINTING_HANDLE_FINE_TIP_TIP_RIM + neck_length + painting_handle_fine_tip_cone_height(magnet_diameter) + BASE_UNIT;
 
 /**
  * 🖌️ painting_handle_fine_tip module
  *
  * Public, the module consumers call. BOSL2 attachable.
- * A HomeRacker connector socket that narrows at 45° into a round neck, which tapers at 45° to a single-line tip around a magnet pocket.
+ * A HomeRacker connector socket that narrows into a round neck, which tapers at 45° to a single-line tip around a magnet pocket.
+ * The cone is as tall as the smallest listed magnet's 45° cone, so tips of every listed size are the same height.
  * Holds one magnetized part, such as a weapon or arm, for priming; the magnet stands half proud, and magnets stacked on it reach into recessed sockets.
  * The cone is hollow with 2mm walls, so nothing bridges when printed socket down; corner ledges stop a support at the socket depth.
  *
@@ -127,7 +146,7 @@ module painting_handle_fine_tip(magnet_diameter = 3, magnet_height = 2, neck_len
   _neck_radius = painting_handle_fine_tip_radius(magnet_diameter);
   _taper = KL_PAINTING_HANDLE_FINE_TIP_NECK_RIM - KL_PAINTING_HANDLE_FINE_TIP_TIP_RIM;
   _cone_start = _taper + neck_length;
-  _junction = _cone_start + painting_handle_top_transition_height([_neck_radius, _neck_radius]);
+  _junction = _cone_start + painting_handle_fine_tip_cone_height(magnet_diameter);
   _height = painting_handle_fine_tip_height(magnet_diameter, neck_length);
   _pocket = painting_handle_fine_tip_pocket_depth(magnet_height);
   _angles = KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES;

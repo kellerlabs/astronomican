@@ -19,11 +19,12 @@ assert(approx(painting_handle_fine_tip_radius(2), 2.3));
 assert(approx(painting_handle_fine_tip_pocket_depth(2), 1));
 assert(approx(painting_handle_fine_tip_pocket_depth(1), 0.6));
 
-// Height: 45° tip taper, neck, cone up to the arm's corners at 45°, and the socket
-for (diameter = [2, 3], neck = [0, 8, 20])
-  let(_radius = painting_handle_fine_tip_radius(diameter))
-    assert(approx(painting_handle_fine_tip_height(diameter, neck), 0.8 + neck + KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS - _radius + BASE_UNIT));
-assert(approx(painting_handle_fine_tip_height(3), 33.89, eps = 0.01));
+// Height: 45° tip taper, neck, the 2mm magnet's 45° cone up to the arm's corners, and the socket; the same for every listed magnet
+for (entry = KL_PAINTING_HANDLE_FINE_TIP_MAGNETS, neck = [0, 8, 20])
+  assert(approx(painting_handle_fine_tip_height(entry[1][0], neck), 0.8 + neck + KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS - painting_handle_fine_tip_radius(2) + BASE_UNIT));
+assert(approx(painting_handle_fine_tip_height(3), 34.39, eps = 0.01));
+// A magnet smaller than every listed one keeps its own 45° cone
+assert(approx(painting_handle_fine_tip_cone_height(1), KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS - painting_handle_fine_tip_radius(1)));
 
 // Corner ledges reach past a support's rounded, chamfered corner onto its flat end
 let(
@@ -36,3 +37,6 @@ let(
 for (i = idx(KL_PAINTING_HANDLE_FINE_TIP_MAGNETS), j = [0:2])
   let(_magnet = KL_PAINTING_HANDLE_FINE_TIP_MAGNETS[i][1])
     move([i * 30, j * 30]) painting_handle_fine_tip(magnet_diameter = _magnet[0], magnet_height = _magnet[1], neck_length = [0, 8, 20][j], debug_colors = i == 2 && j == 1);
+// Unlisted magnets: a smaller one with its own 45° cone, a 6x3 with a steep cone
+move([90, 0]) painting_handle_fine_tip(magnet_diameter = 1, magnet_height = 1);
+move([90, 30]) painting_handle_fine_tip(magnet_diameter = 6, magnet_height = 3);
