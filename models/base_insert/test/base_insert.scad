@@ -14,6 +14,8 @@ assert(is_undef(round_base(28.5).inner_opening_diameter));
 
 // Base defaults: one magnet on a thin floor for small bases, three on a thicker floor above
 assert(round_base(32).default_magnet_count == 1 && round_base(32).default_floor_thickness == 0.4);
+assert(round_base(40).default_magnet_count == 1 && round_base(40).default_floor_thickness == 0.6);
+assert(round_base(50).default_magnet_count == 2 && round_base(50).default_floor_thickness == 0.6);
 assert(round_base(60).default_magnet_count == 3 && round_base(60).default_floor_thickness == 0.6);
 
 // Magnet limits: none, centred only, ring
