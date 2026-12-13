@@ -1,0 +1,31 @@
+# Changelog
+
+## 1.0.0 (2026-12-13)
+
+
+### ✨ Features
+
+* add 40 and 50 mm round bases, back wall labels and a side magnet fallback on top bins ([#20](https://github.com/kellerlabs/astronomican/issues/20)) ([afac40b](https://github.com/kellerlabs/astronomican/commit/afac40b9c01e1d5eb0a2a6e35a0afa9718b0fd8e))
+* add painting handle fine tips, fine tip bin and flattened parts ([#16](https://github.com/kellerlabs/astronomican/issues/16)) ([65b9e81](https://github.com/kellerlabs/astronomican/commit/65b9e8177426d5b158c1c37a55adf15af94d3d72))
+* base insert model, base size data and repo scaffold ([#1](https://github.com/kellerlabs/astronomican/issues/1)) ([9977808](https://github.com/kellerlabs/astronomican/commit/99778086985fbf0500313426fc44de1a1aa37f8b))
+* **base_insert:** add the 105x70 oval base with grid ribs and listed magnets ([#9](https://github.com/kellerlabs/astronomican/issues/9)) ([56faf8a](https://github.com/kellerlabs/astronomican/commit/56faf8ad1f2c5c65c59122c3491b6fe65ad4b1fe))
+* **base_insert:** oval inserts with superellipse outlines and a fit gauge ([#4](https://github.com/kellerlabs/astronomican/issues/4)) ([1d68b40](https://github.com/kellerlabs/astronomican/commit/1d68b4078da8dc7ad3139bbe085e5daa5e0893ed))
+* **base_insert:** tapered fit, shrink compensation and shared magnet layout ([#2](https://github.com/kellerlabs/astronomican/issues/2)) ([609e917](https://github.com/kellerlabs/astronomican/commit/609e917e6695b8a96a3ed28e54cba0dd8976f8b7))
+* painting handle stand and handle top bins ([#7](https://github.com/kellerlabs/astronomican/issues/7)) ([31b0cc5](https://github.com/kellerlabs/astronomican/commit/31b0cc55327cf0591b93b655c494397a9e636f34))
+* **painting_handle_stand:** spread support holes and add magnet opt-out ([#8](https://github.com/kellerlabs/astronomican/issues/8)) ([38dbe26](https://github.com/kellerlabs/astronomican/commit/38dbe269c6259572ccda69cd77b683288f3e12e2))
+* **painting_handle_top:** magnetic painting handle top on a HomeRacker support ([#3](https://github.com/kellerlabs/astronomican/issues/3)) ([5c9e87a](https://github.com/kellerlabs/astronomican/commit/5c9e87a816de4136349cfac2cd145d75581966fc))
+* **painting_handle_top:** oval handle tops and measured-only base dropdowns ([#5](https://github.com/kellerlabs/astronomican/issues/5)) ([39c3cd3](https://github.com/kellerlabs/astronomican/commit/39c3cd30d0ed42746999119f915b1a894c10c30d))
+
+
+### 📦 Dependencies
+
+* update dependency belfryscad/bosl2 to v2.0.791 ([#10](https://github.com/kellerlabs/astronomican/issues/10)) ([b6ab5ee](https://github.com/kellerlabs/astronomican/commit/b6ab5ee12b170cf0cf28996a9306df4b5363e730))
+* update dependency kellerlabs/homeracker to homeracker-v3.25.1 ([#11](https://github.com/kellerlabs/astronomican/issues/11)) ([5bc39da](https://github.com/kellerlabs/astronomican/commit/5bc39da04a32267ff6beb3c148fb768e9eeca201))
+* update dependency pre-commit to v4.7.0 ([#12](https://github.com/kellerlabs/astronomican/issues/12)) ([ad92f9b](https://github.com/kellerlabs/astronomican/commit/ad92f9b49f6d738625d32269e798eb058b9fa157))
+* update pre-commit hooks ([#14](https://github.com/kellerlabs/astronomican/issues/14)) ([88bcb2f](https://github.com/kellerlabs/astronomican/commit/88bcb2f66d6c797ea498b133be831c61c4b0e15f))
+
+
+### 🔄 CI/CD
+
+* add PR checks, release-please and Renovate automerge allow-list ([#17](https://github.com/kellerlabs/astronomican/issues/17)) ([4719835](https://github.com/kellerlabs/astronomican/commit/47198350c0df390466106d8ed8dbb172aa1774b1))
+* align Renovate, lint hooks and line endings with HomeRacker ([#19](https://github.com/kellerlabs/astronomican/issues/19)) ([92a30a6](https://github.com/kellerlabs/astronomican/commit/92a30a6bf2b4a24bcb5e96d8544396c5a094bf77))
