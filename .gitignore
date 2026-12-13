@@ -4,6 +4,9 @@
 bin/
 .venv/
 
+# Checksums of the last scadm flatten run
+models/.flatten-checksums
+
 # Images: hosted in kellerlabs/assets
 *.png
 *.jpg

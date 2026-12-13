@@ -14,7 +14,7 @@ A Gridfinity bin with a solid floor full of support holes, so [painting handles]
 |-----------|---------|-------------|
 | `units_x` | `5` | Grid units along X, 42 mm each, at least 2 |
 | `units_y` | `5` | Grid units along Y, at least 2 |
-| `units_z` | `6` | Height units, 7 mm each; 6 leaves room for supports lying flat |
+| `units_z` | `0` | Height units, 7 mm each; `0` picks 6, the lowest with room for supports lying flat. Set it to line up with taller bins on the same grid level; a lower stand builds with a warning, below 3 units it rises to 3 to hold the floor |
 | `magnet_holes` | `true` | 6x2 mm magnet pockets in each cell's bottom corners |
 | `debug_colors` | `false` | Color the bin parts and the holes |
 | `debug_anchors` | `false` | Show the BOSL2 anchors |

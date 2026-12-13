@@ -193,12 +193,13 @@ function superellipse_radius(semi_axes, exponent, angle) =
  *
  * Returns [magnet_count, [semi_length, semi_width]] for an oval hollow: the shared magnet interface of oval inserts and every mating part.
  * Magnets sit on an ellipse at ring_fraction of the inner length and width, each axis capped where the wall gets thinner than the minimum.
- * Two magnets sit on the long axis, four form a cross. Depends only on the measured inner size and the magnets, never on print tuning.
+ * Two magnets sit on the long axis, four form a cross: any other count, or four that don't fit, falls to the nearest that fits with a warning.
+ * Depends only on the measured inner size and the magnets, never on print tuning.
  *
  * Parameters:
  *   inner_length (number): measured inner length at the deep end of the base hollow.
  *   inner_width (number): measured inner width at the deep end of the base hollow.
- *   magnet_count (int): 2 or 4.
+ *   magnet_count (int): requested number of magnets; 4 and above give 4, fewer give 2.
  *   magnet_diameter (number, default=6): magnet diameter.
  *   ring_fraction (number, default=2/3): ellipse size as a fraction of the inner length and width.
  *
@@ -212,15 +213,15 @@ function oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diam
     _pocket_spacing = _hole_diameter + 2 * KL_BASE_INSERT_CHAMFER + KL_BASE_INSERT_MIN_WALL,
     _edge_margin = _hole_diameter / 2 + 2 * KL_BASE_INSERT_CHAMFER + KL_BASE_INSERT_MIN_WALL,
     _semi_length = min(ring_fraction * inner_length / 2, (inner_length - KL_TOLERANCE) / 2 - _edge_margin),
-    _semi_width = min(ring_fraction * inner_width / 2, (inner_width - KL_TOLERANCE) / 2 - _edge_margin)
+    _semi_width = min(ring_fraction * inner_width / 2, (inner_width - KL_TOLERANCE) / 2 - _edge_margin),
+    _four_fit = 2 * _semi_width >= _pocket_spacing && norm([_semi_length, _semi_width]) >= _pocket_spacing,
+    _count = magnet_count >= 4 && _four_fit ? 4 : 2
   )
   assert(is_num(inner_length) && is_num(inner_width), "inner_length and inner_width must be measured numbers, add them to data/bases.json")
-  assert(magnet_count == 2 || magnet_count == 4, "Oval inserts take 2 magnets on the long axis or 4 in a cross")
   assert((inner_width - KL_TOLERANCE) / 2 >= _edge_margin, str("Magnet pockets don't fit across a ", inner_width, "mm wide hollow"))
   assert(2 * _semi_length >= _pocket_spacing, str("Two magnets don't fit in a ", inner_length, "mm long hollow"))
-  assert(magnet_count == 2 || (2 * _semi_width >= _pocket_spacing && norm([_semi_length, _semi_width]) >= _pocket_spacing),
-    str("Four magnets don't fit in a ", inner_length, "x", inner_width, "mm hollow, use 2"))
-  [magnet_count, [_semi_length, _semi_width]];
+  let(_warning = _count == magnet_count ? undef : echo(str("WARNING: a ", inner_length, "x", inner_width, "mm oval takes 2 magnets on the long axis or 4 in a cross, rendering ", _count, " instead of ", magnet_count)))
+  [_count, [_semi_length, _semi_width]];
 
 /**
  * 📍 magnet_positions function
@@ -248,7 +249,7 @@ function magnet_positions(magnet_count, semi_axes) =
  * Parameters:
  *   inner_length (number): measured inner length at the deep end of the base hollow.
  *   inner_width (number): measured inner width at the deep end of the base hollow.
- *   magnet_count (int): 2 or 4; must match the length of listed positions.
+ *   magnet_count (int): requested number of magnets; a base with listed positions takes all of them, with a warning on any other count.
  *   magnet_diameter (number, default=6): magnet diameter.
  *   ring_fraction (number, default=2/3): ellipse size as a fraction of the inner length and width.
  *   listed_positions (list, default=undef): the base's magnet_positions from bases.json; undef for the layout.
@@ -265,7 +266,7 @@ function oval_base_magnet_positions(inner_length, inner_width, magnet_count, mag
     _edge_margin = _hole_diameter / 2 + 2 * KL_BASE_INSERT_CHAMFER + KL_BASE_INSERT_MIN_WALL,
     _semi_axes = [inner_length - KL_TOLERANCE, inner_width - KL_TOLERANCE] / 2 - [_edge_margin, _edge_margin]
   )
-  assert(magnet_count == len(listed_positions), str("This base takes its ", len(listed_positions), " listed magnet positions, set magnet_count to ", len(listed_positions)))
+  let(_warning = magnet_count == len(listed_positions) ? undef : echo(str("WARNING: this base takes its ", len(listed_positions), " listed magnet positions, rendering ", len(listed_positions), " instead of ", magnet_count)))
   assert(min([for (i = [0:len(listed_positions) - 1], j = [i + 1:len(listed_positions) - 1]) norm(listed_positions[i] - listed_positions[j])]) >= _pocket_spacing,
     str("Listed magnet pockets of ", magnet_diameter, "mm magnets overlap"))
   assert(_semi_axes.x > 0 && _semi_axes.y > 0 && max([for (position = listed_positions) pow(position.x / _semi_axes.x, 2) + pow(position.y / _semi_axes.y, 2)]) <= 1,
@@ -374,14 +375,14 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
  *   inner_opening_length (number, default=undef): measured inner length at the open rim; undef gives straight walls.
  *   inner_opening_width (number, default=undef): measured inner width at the open rim; undef gives straight walls.
  *   shape_exponent (number, default=2): superellipse exponent of the outline; 2 is a true ellipse, more fills the shoulders.
- *   magnet_count (int, default=2): 2 or 4.
+ *   magnet_count (int, default=2): 2 or 4; others fall to the nearest that fits with a warning.
  *   magnet_diameter (number, default=6): magnet diameter.
  *   magnet_height (number, default=2): magnet height.
  *   magnet_ring_fraction (number, default=2/3): magnet ellipse as a fraction of the inner length and width.
  *   floor_thickness (number, default=0.4): material between magnet and tray.
  *   inner_nub_diameter (number, default=undef): diameter of a nub in the hollow's centre; undef for none.
  *   inner_nub_height (number, default=undef): height of that nub; the insert gets a recess over it.
- *   magnet_positions (list, default=undef): [x, y] magnet centres from bases.json, overriding the layout; magnet_count must match, and mating parts need the same list.
+ *   magnet_positions (list, default=undef): [x, y] magnet centres from bases.json, overriding the layout and magnet_count; mating parts need the same list.
  *   inner_grid (struct, default=undef): ribs across the hollow as bases.json lists them: opening_length, opening_width (between the ribs), rib_width, rib_height.
  *   inner_marks (list, default=undef): groups of moulded marks as bases.json lists them, each a diameter and positions; each mark gets a shallow recess.
  *   fit_clearance (number, default=KL_TOLERANCE): gap left between insert and hollow wall.

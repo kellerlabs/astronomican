@@ -16,7 +16,7 @@
 - **Ring position**: a shared lib function places the magnet ring at ⅔ of the measured `inner_diameter` radius, capped where the wall gets too thin. The cap always counts the chamfers.
   - Only base data and magnet size and count go in. `shrink_compensation`, `fit_clearance` and `disable_chamfer` never move a magnet.
   - An explicit `magnet_ring_radius` overrides it and has to be set on every mating part.
-- **Polarity**: North pole up on every part.
+- **Polarity**: North pole up on every part. Magnetized model parts follow [painting-handle-fine-tip](painting-handle-fine-tip.md): South toward the main body.
 - **Insert shape**: a frustum from `inner_opening_diameter` on the tray side to `inner_diameter` toward the model, each measured per base in `bases.json`. Bases without an opening value get a straight cylinder.
 - **Material tuning**: `shrink_compensation` (-0.3 to +0.3 mm, default +0.25 for TPU for AMS) restores the 0.2 mm `KL_TOLERANCE` gap after shrink.
 - **Painting handle**: a handle top per base size, as wide as the insert, with magnet pockets open on top and a HomeRacker connector underneath. A standard 5 to 6 unit HomeRacker support plugs in as the handle, secured with a lockpin.

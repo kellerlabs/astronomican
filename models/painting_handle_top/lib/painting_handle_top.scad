@@ -187,7 +187,7 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
  *   inner_opening_length (number, default=undef): measured inner length at the open rim; sets the disc size, undef uses inner_length.
  *   inner_opening_width (number, default=undef): measured inner width at the open rim; sets the disc size, undef uses inner_width.
  *   shape_exponent (number, default=2): superellipse exponent of the base outline, same as the insert.
- *   magnet_count (int, default=2): 2 or 4; must match the insert.
+ *   magnet_count (int, default=2): 2 or 4, as on the insert; others fall to the nearest that fits with a warning.
  *   magnet_diameter (number, default=6): magnet diameter.
  *   magnet_height (number, default=2): magnet height; the pocket adds one layer for its sagging ceiling.
  *   magnet_ring_fraction (number, default=2/3): magnet ellipse as a fraction of the inner length and width; must match the insert.
@@ -260,22 +260,22 @@ module _painting_handle_top(semi_axes, exponent, positions, magnet_diameter, mag
               if (_transition_height > 0)
                 attach(TOP, BOTTOM, overlap = KL_EPSILON)
                   recolor(debug_colors ? KL_SPACE_NAVY_BLUE : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) skin([_transition_disc, _transition_socket], z = [0, _transition_height + KL_EPSILON], slices = 0)
-                    attach(TOP, BOTTOM, overlap = KL_EPSILON) recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) _socket_arm();
+                    attach(TOP, BOTTOM, overlap = KL_EPSILON) recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) _painting_handle_socket_arm(_cut_color);
               else
-                attach(TOP, BOTTOM, overlap = KL_EPSILON) recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) _socket_arm();
+                attach(TOP, BOTTOM, overlap = KL_EPSILON) recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR) _painting_handle_socket_arm(_cut_color);
             }
     children();
   }
+}
 
-  // HomeRacker connector arm: a support plugs in from the open end, a lockpin crosses it in either axis
-  module _socket_arm() {
-    cuboid([KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, BASE_UNIT], chamfer = KL_BASE_CHAMFER, except = BOTTOM) {
-      align(TOP, inside = true, shiftout = KL_EPSILON)
-        recolor(_cut_color) cuboid([arm_side_length_inner, arm_side_length_inner, BASE_UNIT], chamfer = KL_BASE_CHAMFER, edges = BOTTOM);
-      tag("remove") recolor(_cut_color) {
-        lockpin_hole(depth = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH + KL_EPSILON, orient = FRONT);
-        lockpin_hole(depth = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH + KL_EPSILON, orient = RIGHT);
-      }
+// HomeRacker connector arm, shared with the fine tip: a support plugs in from the open end, a lockpin crosses it in either axis
+module _painting_handle_socket_arm(cut_color) {
+  cuboid([KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, BASE_UNIT], chamfer = KL_BASE_CHAMFER, except = BOTTOM) {
+    align(TOP, inside = true, shiftout = KL_EPSILON)
+      recolor(cut_color) cuboid([arm_side_length_inner, arm_side_length_inner, BASE_UNIT], chamfer = KL_BASE_CHAMFER, edges = BOTTOM);
+    tag("remove") recolor(cut_color) {
+      lockpin_hole(depth = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH + KL_EPSILON, orient = FRONT);
+      lockpin_hole(depth = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH + KL_EPSILON, orient = RIGHT);
     }
   }
 }

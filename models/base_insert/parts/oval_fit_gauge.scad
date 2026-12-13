@@ -6,11 +6,11 @@
 include <../lib/base_insert.scad>
 
 /* [Base] */
-// Oval base, length x width in mm
-base = "60x35.5";  // ["60x35.5", "75x42", "90x52.5", "105x70", "120x92", "150x95", "170x109"]
+// Oval base with measured inner sizes, length x width in mm
+base = "60x35.5";  // ["60x35.5", "105x70"]
 // Lowest outline exponent to print; 2 is a true ellipse, higher values fill the shoulders
 exponent_start = 2;  // [2:0.05:4]
-// Highest outline exponent to print
+// Highest outline exponent to print; below the lowest, the two swap with a warning
 exponent_end = 2.4;  // [2:0.05:4]
 // Step between printed exponents
 exponent_step = 0.1;  // [0.05:0.05:0.5]
@@ -26,7 +26,10 @@ disable_chamfer = false;  // [false,true]
 /* [Hidden] */
 $fn = 100;
 _base = base_by_name(base);
-_shape_exponents = [for (exponent = [exponent_start:exponent_step:exponent_end + KL_EPSILON]) exponent];
+_exponent_range = [min(exponent_start, exponent_end), max(exponent_start, exponent_end)];
+_shape_exponents = [for (exponent = [_exponent_range[0]:exponent_step:_exponent_range[1] + KL_EPSILON]) exponent];
+if (exponent_end < exponent_start)
+  echo(str("WARNING: exponent_end ", exponent_end, " is below exponent_start ", exponent_start, ", printing ", _exponent_range[0], " to ", _exponent_range[1]));
 assert(_base.shape == "oval", "The fit gauge takes oval bases");
 
 ycopies(spacing = _base.inner_opening_width + 5, n = len(_shape_exponents))

@@ -16,5 +16,13 @@
       "version": "homeracker-v3.25.0",
       "source": "github"
     }
+  ],
+  "flatten": [
+    {"src": "models/base_insert/parts", "dest": "models/base_insert/flattened"},
+    {"src": "models/painting_handle_fine_tip/parts", "dest": "models/painting_handle_fine_tip/flattened"},
+    {"src": "models/painting_handle_fine_tip_bin/parts", "dest": "models/painting_handle_fine_tip_bin/flattened"},
+    {"src": "models/painting_handle_stand/parts", "dest": "models/painting_handle_stand/flattened"},
+    {"src": "models/painting_handle_top/parts", "dest": "models/painting_handle_top/flattened"},
+    {"src": "models/painting_handle_top_bin/parts", "dest": "models/painting_handle_top_bin/flattened"}
   ]
 }

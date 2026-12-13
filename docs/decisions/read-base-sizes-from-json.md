@@ -23,4 +23,4 @@
 
 - One edit to `bases.json` reaches every model.
 - Customizer dropdowns repeat the size list and must stay in sync with the JSON.
-- Older OpenSCAD releases without JSON `import()` and MakerWorld's customizer may not load the file; MakerWorld uploads may need a flattened table.
+- Older OpenSCAD releases without JSON `import()` cannot load the file; [flattened parts](flatten-parts-for-makerworld.md) carry its data inline for MakerWorld.
