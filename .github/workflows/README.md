@@ -6,7 +6,7 @@ Branch protection on `main` requires `pre-commit`, `test-models` and `validate-t
 
 | Workflow | Job | Runs |
 |---|---|---|
-| [`ci.yml`](ci.yml) | `pre-commit` | Every hook in [.pre-commit-config.yaml](../../.pre-commit-config.yaml), including scadfmt and flatten validation |
+| [`ci.yml`](ci.yml) | `pre-commit` | Every `pre-commit` stage hook in [.pre-commit-config.yaml](../../.pre-commit-config.yaml), including scadfmt and flatten validation |
 | [`ci.yml`](ci.yml) | `test-models` | `scadm render` on every `models/*/test/*.scad` |
 | [`validate-pr-title.yml`](validate-pr-title.yml) | `validate-title` | Conventional Commit check on the PR title, which becomes the squash commit |
 
