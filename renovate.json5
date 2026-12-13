@@ -63,7 +63,6 @@
         "compilerla/conventional-pre-commit",
         "pre-commit/pre-commit-hooks",
         // GitHub Actions; kellerlabs/homeracker above also covers setup-openscad
-        "actions/cache",
         "actions/checkout",
         "actions/create-github-app-token",
         "camunda/infra-global-github-actions",
