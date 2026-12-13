@@ -49,6 +49,11 @@ assert(magnet_positions(1, 0) == [[0, 0]]);
 // Listed positions override the oval layout; every listed set matches its base's default count
 assert(approx(oval_base_magnet_positions(54.62, 30.16, 2), [[54.62 / 3, 0], [-54.62 / 3, 0]]));
 assert(oval_base_magnet_positions(99.61, 64.74, 2, listed_positions = [[20, 5], [-20, -5]]) == [[20, 5], [-20, -5]]);
+// Counts other than 2 or 4, and listed positions with another count, fall back with a warning
+assert(oval_magnet_layout(54.62, 30.16, 0)[0] == 2);
+assert(oval_magnet_layout(54.62, 30.16, 3)[0] == 2);
+assert(oval_magnet_layout(54.62, 30.16, 8)[0] == 4);
+assert(len(oval_base_magnet_positions(99.61, 64.74, 8, listed_positions = [[20, 5], [-20, -5]])) == 2);
 assert(len([for (base = KL_BASES.bases) if (base.shape == "oval" && !is_undef(base.magnet_positions) && len(base.magnet_positions) != base.default_magnet_count) base]) == 0);
 assert(oval_base(105, 70).magnet_positions[0] == [28.9, 14.7] && oval_base(105, 70).inner_grid.rib_width == 1.3);
 

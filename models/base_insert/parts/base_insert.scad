@@ -18,7 +18,7 @@ shrink_compensation = 0.25;  // [-0.3:0.05:0.3]
 
 /* [Magnets] */
 // Every magnet setting must match the handle top, or the magnets miss each other
-// Number of magnets; ovals take 2 or 4; 0 takes the base default from data/bases.json
+// Number of magnets; ovals take 2 or 4, other counts fall back with a warning; 0 takes the base default from data/bases.json
 magnet_count = 0;  // [0:1:8]
 // Magnet diameter in mm
 magnet_diameter = 6;

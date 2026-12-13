@@ -114,9 +114,16 @@ assert(painting_handle_top_bin_min_size(_60[0], 1, 5) == [2, 5]);
 assert(painting_handle_top_bin_min_size(_60[0], 1, 1) == [2, 2]);
 assert(painting_handle_top_bin_min_size(_25[0], 1, 1) == [1, 1]);
 
+// Every measured base fits 4 height units; a fixed height overrides it
+for (_name = _measured_bases) assert(painting_handle_top_bin_height(painting_handle_top_disc(base_by_name(_name))[0]) == 4, str(_name, " needs another height"));
+
 // Every measured base renders with its auto width
 for (i = idx(_measured_bases)) let(_name = _measured_bases[i], _disc = painting_handle_top_disc(base_by_name(_name)))
   right(220 * i) painting_handle_top_bin(_disc[0], _disc[1], label = _name, debug_colors = i == 0);
 // A 60mm bin set to 1x1 grows to 2x2, with warnings; a 3 wide 32mm bin gets perimeter magnets
 back(240) painting_handle_top_bin(_60[0], label = "60", units_x = 1, units_y = 1);
 back(240) right(120) painting_handle_top_bin(painting_handle_top_disc(round_base(32))[0], label = "32", units_x = 3);
+// Fixed heights: 1 unit rises to 2 with a warning, 3 units warns, 8 units matches a taller neighbour
+back(240) right(200) painting_handle_top_bin(_25[0], label = "25", units_z = 1);
+back(240) right(260) painting_handle_top_bin(_25[0], label = "25", units_z = 3);
+back(240) right(320) painting_handle_top_bin(_25[0], label = "25", units_z = 8);

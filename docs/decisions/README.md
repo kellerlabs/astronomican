@@ -7,8 +7,8 @@ Lightweight records capturing the **why** behind architecture, tooling and workf
 | Decision | Date | Summary |
 |---|---|---|
 | [magnet-interface-for-painting-handles](magnet-interface-for-painting-handles.md) | 2026-12-08 | Magnet ring at ⅔ of the measured radius, independent of print tuning; handle tops with open pockets on HomeRacker supports |
-| [painting-handle-fine-tip](painting-handle-fine-tip.md) | 2026-12-13 | A round magnet tip with a three-line rim widening at 45° into the HomeRacker socket; stacked magnets reach deep sockets |
-| [painting-handle-storage](painting-handle-storage.md) | 2026-12-09 | A Gridfinity stand for drying handles and one-size bins for handle tops lying flat, stacked on one grid depth |
+| [painting-handle-fine-tip](painting-handle-fine-tip.md) | 2026-12-13 | A single-line magnet tip on a neck, widening at 45° into a hollow HomeRacker socket printed socket down; South toward the body on parts, North up on tips |
+| [painting-handle-storage](painting-handle-storage.md) | 2026-12-09 | A Gridfinity stand for drying handles, one-size bins for handle tops lying flat and a bin for fine tips on pegs, stacked on one grid depth |
 | [oval-base-inserts](oval-base-inserts.md) | 2026-12-08 | Ovals as superellipses with a per-base exponent from a fit gauge; 2 magnets on the long axis or 4 in a cross at ⅔ size, or listed per base; nub recess, grid grooves, mark recesses |
 | [match-colors-to-bambu-lab-pla](match-colors-to-bambu-lab-pla.md) | 2026-12-07 | Shared `KL_` colors use Bambu Lab PLA hex codes; charcoal renders as `#333333` |
 | [name-without-gw-trademarks](name-without-gw-trademarks.md) | 2026-12-07 | Names stay free of GW trademarks and faction names; descriptions only state fit and carry a disclaimer |

@@ -169,6 +169,18 @@ function _painting_handle_top_bin_unused_x(semi_axes, units_x, units_y, exponent
  * Usage:
  *   painting_handle_top_bin_min_size([30.665, 30.665], 1, 1)  // [2, 2]
  */
+/**
+ * 📐 painting_handle_top_bin_height function
+ *
+ * Returns the height units of a bin for handle tops with this disc: the arms stay below the wall top, where a stacked bin's feet sink in.
+ *
+ * Usage:
+ *   painting_handle_top_bin_height(painting_handle_top_disc(round_base(25))[0])  // 4
+ */
+function painting_handle_top_bin_height(semi_axes, exponent = 2) =
+  let(_room = painting_handle_top_height(semi_axes, exponent) - KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_GRIDFINITY_STACKING_CLEARANCE)
+  ceil((BB_HEIGHT + KL_PAINTING_HANDLE_TOP_BIN_FLOOR_THICKNESS + _room) / KL_GRIDFINITY_HEIGHT_UNIT);
+
 function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
   let(_fits = [for (depth = [units_y:max(units_y, 10)], width = [units_x:max(units_x, 10)])
     let(_layout = painting_handle_top_bin_layout(semi_axes, width, depth)) if (_layout[0] * _layout[1] >= 1)[width, depth]])
@@ -188,6 +200,7 @@ function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
  *   label (string): base size text, such as "25" or "60x35.5".
  *   units_x (int, default=0): grid units along X; 0 picks it with painting_handle_top_bin_width(), a width too narrow for one top widens with a warning.
  *   units_y (int, default=5): grid units along Y, the same for every bin in a stack; a depth too shallow for one top deepens with a warning.
+ *   units_z (int, default=0): height units; 0 picks painting_handle_top_bin_height(), a lower bin warns that a stacked bin rests on the arms, one too low for its floor rises to 2 with a warning.
  *   debug_colors (bool, default=false): color the bin parts as homeracker's bin() does and the pockets KL_MARTIAN_RED.
  *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
  *   spin (number, default=0): BOSL2 spin rotation.
@@ -199,7 +212,7 @@ function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
  * Usage:
  *   painting_handle_top_bin(painting_handle_top_disc(round_base(25))[0], label = "25");
  */
-module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, units_y = 5, debug_colors = false, anchor = BOTTOM, spin = 0, orient = UP) {
+module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, units_y = 5, units_z = 0, debug_colors = false, anchor = BOTTOM, spin = 0, orient = UP) {
   assert(is_string(label), "label names the base size, such as 25 or 60x35.5");
   _min_size = painting_handle_top_bin_min_size(semi_axes, max(units_x, 1), units_y);
   assert(!is_undef(_min_size), str("A ", label, " handle top doesn't fit a bin up to 10x10 units"));
@@ -212,9 +225,14 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
   _layout = painting_handle_top_bin_layout(semi_axes, _units_x, _units_y, exponent);
   _pocket_axes = (_layout[2] ? [semi_axes.y, semi_axes.x] : semi_axes) + [KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE, KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE];
   _pitch = painting_handle_top_bin_pitch(_layout[2] ? [semi_axes.y, semi_axes.x] : semi_axes);
-  // Arms stop below the wall top, where a stacked bin's feet sink in
-  _room = painting_handle_top_height(semi_axes, exponent) - KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_GRIDFINITY_STACKING_CLEARANCE;
-  _units_z = ceil((BB_HEIGHT + KL_PAINTING_HANDLE_TOP_BIN_FLOOR_THICKNESS + _room) / KL_GRIDFINITY_HEIGHT_UNIT);
+  _min_units_z = painting_handle_top_bin_height(semi_axes, exponent);
+  // The lowest bin whose walls rise above the floor
+  _lowest_units_z = floor((BB_HEIGHT + KL_PAINTING_HANDLE_TOP_BIN_FLOOR_THICKNESS) / KL_GRIDFINITY_HEIGHT_UNIT) + 1;
+  _units_z = max(units_z > 0 ? units_z : _min_units_z, _lowest_units_z);
+  if (units_z > 0 && units_z < _lowest_units_z)
+    echo(str("WARNING: a handle top bin needs ", _lowest_units_z, " height units for its floor, raised from ", units_z));
+  if (_units_z < _min_units_z)
+    echo(str("WARNING: a ", label, " handle top bin needs ", _min_units_z, " height units to stack over its tops, built with ", _units_z));
   _cut_color = debug_colors ? KL_MARTIAN_RED : KL_GRIDFINITY_BIN_PRIMARY_COLOR;
 
   echo(str("Handle top bin ", label, ": ", _units_x, "x", _units_y, "x", _units_z, " units, ", _layout[0] * _layout[1], " tops, ", _layout[3], " top magnets"));

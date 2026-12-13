@@ -32,7 +32,12 @@ for (units = [2:9]) {
   assert(approx(_span, _room) || _gap >= KL_PAINTING_HANDLE_STAND_FUNNEL_GAP_MAX - KL_EPSILON, str(units, "x", units, " leaves its gaps short of the room"));
 }
 
+// A support lying flat needs 6 height units
+assert(painting_handle_stand_height() == 6);
+
 // Smallest 2x2, the default 5x5 with debug colors, a 3x2 without chamfers or magnets
 painting_handle_stand(2, 2);
 right(160) painting_handle_stand(5, 5, debug_colors = true);
 back(250) painting_handle_stand(3, 2, units_z = 7, magnet_holes = false, disable_chamfer = true);
+// 1 unit rises to 3, the lowest stand that holds its floor, with a warning
+back(250) right(160) painting_handle_stand(2, 2, units_z = 1);

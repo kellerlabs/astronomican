@@ -51,17 +51,41 @@ KL_PAINTING_HANDLE_STAND_FLOOR_THICKNESS = KL_PAINTING_HANDLE_STAND_HOLE_FLOOR +
 function painting_handle_stand_layout(units_x, units_y) =
   let(
     _inside = bin_outline(units_x, units_y) - 2 * [KL_GRIDFINITY_BIN_WALL_THICKNESS, KL_GRIDFINITY_BIN_WALL_THICKNESS],
-    _axes = [for (room = _inside - 2 * [KL_PAINTING_HANDLE_STAND_ISLAND_RESERVE, KL_PAINTING_HANDLE_STAND_ISLAND_RESERVE]) _painting_handle_stand_axis(room)]
+    _axes = [for (room = _inside - 2 * [KL_PAINTING_HANDLE_STAND_ISLAND_RESERVE, KL_PAINTING_HANDLE_STAND_ISLAND_RESERVE]) painting_handle_stand_axis(room)]
   )
   [[_axes[0][0], _axes[1][0]], [_axes[0][1], _axes[1][1]]];
 
-// [holes, pitch] along one axis with room for the funnels
-function _painting_handle_stand_axis(room) =
+/**
+ * 📏 painting_handle_stand_axis function
+ *
+ * Returns [count, pitch] along one axis: as many items as fit with the minimum gap, the gaps then widened up to the maximum to fill the room.
+ * Shared with the fine tip bin.
+ *
+ * Parameters:
+ *   room (number): length available for the items.
+ *   size (number, default=KL_PAINTING_HANDLE_STAND_FUNNEL_SIZE): item width along the axis.
+ *   gap_min (number, default=0.8): smallest gap between neighbouring items.
+ *   gap_max (number, default=2): largest gap; spare room beyond it stays at the edges.
+ *
+ * Usage:
+ *   painting_handle_stand_axis(100)  // [5, 20.175]
+ */
+function painting_handle_stand_axis(room, size = KL_PAINTING_HANDLE_STAND_FUNNEL_SIZE, gap_min = KL_PAINTING_HANDLE_STAND_FUNNEL_GAP_MIN, gap_max = KL_PAINTING_HANDLE_STAND_FUNNEL_GAP_MAX) =
   let(
-    _holes = max(0, floor((room + KL_PAINTING_HANDLE_STAND_FUNNEL_GAP_MIN) / (KL_PAINTING_HANDLE_STAND_FUNNEL_SIZE + KL_PAINTING_HANDLE_STAND_FUNNEL_GAP_MIN))),
-    _gap = _holes > 1 ? min(KL_PAINTING_HANDLE_STAND_FUNNEL_GAP_MAX, (room - _holes * KL_PAINTING_HANDLE_STAND_FUNNEL_SIZE) / (_holes - 1)) : KL_PAINTING_HANDLE_STAND_FUNNEL_GAP_MAX
+    _count = max(0, floor((room + gap_min) / (size + gap_min))),
+    _gap = _count > 1 ? min(gap_max, (room - _count * size) / (_count - 1)) : gap_max
   )
-  [_holes, KL_PAINTING_HANDLE_STAND_FUNNEL_SIZE + _gap];
+  [_count, size + _gap];
+
+/**
+ * 📐 painting_handle_stand_height function
+ *
+ * Returns the height units of a stand whose room above the floor takes a support lying flat.
+ *
+ * Usage:
+ *   painting_handle_stand_height()  // 6
+ */
+function painting_handle_stand_height() = ceil((BB_HEIGHT + KL_PAINTING_HANDLE_STAND_FLOOR_THICKNESS + BASE_UNIT) / KL_GRIDFINITY_HEIGHT_UNIT);
 
 /**
  * 🧺 painting_handle_stand module
@@ -74,7 +98,7 @@ function _painting_handle_stand_axis(room) =
  * Parameters:
  *   units_x (int, default=5): grid units along X, at least 2 to leave room inside the top magnets.
  *   units_y (int, default=5): grid units along Y, at least 2.
- *   units_z (int, default=6): height units; the room above the floor must take a support lying flat.
+ *   units_z (int, default=0): height units; 0 picks painting_handle_stand_height(), a lower stand warns that a support lying flat doesn't fit, one too low for its floor rises to 3 with a warning.
  *   magnet_holes (bool, default=true): magnet pockets in the feet.
  *   debug_colors (bool, default=false): color the bin parts as homeracker's bin() does.
  *   disable_chamfer (bool, default=false): drop the hole chamfers.
@@ -88,15 +112,21 @@ function _painting_handle_stand_axis(room) =
  * Usage:
  *   painting_handle_stand(5, 5);
  */
-module painting_handle_stand(units_x = 5, units_y = 5, units_z = 6, magnet_holes = true, debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
+module painting_handle_stand(units_x = 5, units_y = 5, units_z = 0, magnet_holes = true, debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
   _layout = painting_handle_stand_layout(units_x, units_y);
   _holes = _layout[0];
-  _inside_height = units_z * KL_GRIDFINITY_HEIGHT_UNIT - BB_HEIGHT - KL_PAINTING_HANDLE_STAND_FLOOR_THICKNESS;
+  _min_units_z = painting_handle_stand_height();
+  // The lowest stand whose walls rise above the floor
+  _lowest_units_z = floor((BB_HEIGHT + KL_PAINTING_HANDLE_STAND_FLOOR_THICKNESS) / KL_GRIDFINITY_HEIGHT_UNIT) + 1;
+  _units_z = max(units_z > 0 ? units_z : _min_units_z, _lowest_units_z);
   assert(_holes.x >= 1 && _holes.y >= 1, "The stand needs room for at least one support hole");
-  assert(_inside_height >= BASE_UNIT, str("units_z ", units_z, " leaves ", _inside_height, "mm above the floor, a support lying flat needs ", BASE_UNIT, "mm"));
+  if (units_z > 0 && units_z < _lowest_units_z)
+    echo(str("WARNING: the stand needs ", _lowest_units_z, " height units for its floor, raised from ", units_z));
+  if (_units_z < _min_units_z)
+    echo(str("WARNING: the stand needs ", _min_units_z, " height units for a support lying flat, built with ", _units_z));
 
   diff()
-    bin(units_x, units_y, units_z, floor_thickness = KL_PAINTING_HANDLE_STAND_FLOOR_THICKNESS, magnet_holes = magnet_holes, top_magnets = "perimeter", debug_colors = debug_colors,
+    bin(units_x, units_y, _units_z, floor_thickness = KL_PAINTING_HANDLE_STAND_FLOOR_THICKNESS, magnet_holes = magnet_holes, top_magnets = "perimeter", debug_colors = debug_colors,
       anchor = anchor, spin = spin, orient = orient) {
       position("inside_bottom") up(KL_EPSILON)
         tag("remove") recolor(debug_colors ? KL_MARTIAN_RED : KL_GRIDFINITY_BIN_PRIMARY_COLOR)

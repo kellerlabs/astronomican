@@ -16,7 +16,7 @@ A magnetic handle top for round and oval bases that holds a based model by its [
 | `base` | `"25"` | A fully measured base: diameter for round bases, length x width for ovals (`"60x35.5"`, `"105x70"`); looks up the measured values and the oval outline in `bases.json` |
 | `inner_diameter` | `0` | Round bases only: measured inner diameter at the deep end; places the magnets. `0` takes the value from `bases.json` |
 | `inner_opening_diameter` | `0` | Round bases only: measured inner diameter at the open rim; sets the disc size. `0` takes the value from `bases.json`, `inner_diameter` if unmeasured |
-| `magnet_count` | `0` | Same as the insert; capped at what fits, ovals take 2 or 4. `0` takes the base default from `bases.json` |
+| `magnet_count` | `0` | Same as the insert; capped at what fits, ovals take 2 or 4 and fall back to those with a warning. `0` takes the base default from `bases.json` |
 | `magnet_diameter` | `6` | Magnet diameter; the pocket adds 0.5 mm |
 | `magnet_height` | `2` | Magnet height, up to 2 mm; the pocket adds one 0.2 mm layer for its sagging ceiling |
 | `magnet_ring_fraction` | `0` | Same as the insert; `0` takes the shared 2/3 |

@@ -9,8 +9,8 @@ include <../lib/painting_handle_stand.scad>
 units_x = 5;  // [2:1:9]
 // Grid units along Y; 5 matches the handle top bins
 units_y = 5;  // [2:1:9]
-// Height units, 7mm each; 6 leaves room for supports lying flat
-units_z = 6;  // [6:1:10]
+// Height units, 7mm each; 0 picks the lowest with room for supports lying flat, a lower stand warns
+units_z = 0;  // [0:1:20]
 // 6x2mm magnet pockets in each cell's bottom corners
 magnet_holes = true;
 

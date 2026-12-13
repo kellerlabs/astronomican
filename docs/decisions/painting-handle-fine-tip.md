@@ -7,25 +7,30 @@
 ## 🤔 Context
 
 - Magnetized parts such as weapons and arms get primed and painted off the model, so each needs a handle of its own.
-- Their magnets sit flush on a peg or deep in a socket; one kit's weapon sockets are 4.12 mm wide.
-- Hobby magnets for parts are 2 or 3 mm wide; magnet polarity varies per part.
+- Their magnets sit flush on a peg or deep in a socket, often behind armour plates; one kit's weapon sockets are 4.12 mm wide.
+- Hobby magnets for parts are 2 or 3 mm wide.
+- Parts point down, sideways or up, so the handle tops' North-up rule has no fixed meaning on them.
 
 ## 🔧 Decision
 
-- **Shape**: a round tip with a flush magnet pocket widens straight into the HomeRacker connector arm, its corners at 45°.
-- **Pocket**: magnet diameter plus 0.2 mm, as deep as the magnet.
-- **Rim**: three 0.4 mm lines, so the tip stands on the bed with a brim; printed tip down.
+- **Shape**: the HomeRacker connector socket narrows at 45° into a round neck, which tapers at 45° to a single-line tip around the magnet pocket.
+- **Tip**: one 0.4 mm line around a pocket 0.2 mm wider than the magnet, 4 mm across for 3 mm magnets, so it reaches into narrow sockets.
+- **Neck**: three 0.4 mm lines around the magnet, `neck_length` 0 to 20 mm, 8 mm by default, so the tip reaches past armour around a part's magnet.
+- **Pocket**: half the magnet's height, rounded up to whole layers; the magnet stands about half proud and is glued.
+- **Print orientation**: socket down, no brim; the cone is hollow with 2 mm walls, so nothing bridges, and keeps three layers under the pocket.
+- **Support stop**: ledges in the socket's corners overlap a support's flat end by about 1.5 mm, so it stops at 15 mm and its lockpin holes line up.
 - **Magnets**: 2x1, 3x1 and 3x2 by name in the Customizer.
-- **Deep sockets**: stacks of magnets on the tip reach them; the docs carry the hint.
-- **Polarity**: set per part by sticking the magnet to the part's magnet before gluing; the North-up rule of the handle tops doesn't apply.
+- **Deep sockets**: stacks of magnets on the tip reach past the neck; the docs carry the hint.
+- **Polarity**: on magnetized parts each magnet's South pole faces the model's main body, the same across a unit; the tip stands in for the body and is glued North pole up, like every handle top, so one set of tips holds every part.
 - **Socket arm**: shared with the painting handle top.
 - **Rejected**:
-  - A 1 mm rim: a 3 mm magnet needs 5.2 mm, past the 4.12 mm socket, and a 2 mm magnet needs 4.2 mm.
-  - A straight neck sized to reach into sockets: it caps the rim at one line for 3 mm magnets.
-  - A one-line rim: the tip barely holds to the bed.
+  - A 1 mm rim at the tip: a 3 mm magnet needs 5.2 mm, past the 4.12 mm socket.
+  - A cone straight from tip to socket, printed tip down with a three-line rim for bed adhesion: the slope hits armour around the magnet, three stacked magnets had to bridge the gap.
+  - A flat ceiling over the socket, printed socket down: it bridges 15 mm and sags.
+  - Polarity set per part by sticking the tip's magnet to the part first: tips stop being interchangeable, and both poles need their own set.
 
 ## 📊 Consequences
 
-- The tip doesn't fit narrow sockets by itself; stacked magnets do the reaching.
+- The neck length sets the bin height: up to 8 mm fits a 6-unit fine tip bin.
 - Each new magnet size needs a name in `KL_PAINTING_HANDLE_FINE_TIP_MAGNETS`.
 - Changes to the socket arm reach handle tops and fine tips alike.
