@@ -82,6 +82,7 @@ scadm export-png models/painting_handle_top/parts/painting_handle_top.scad -D 'b
 ## 📚 References
 
 - [Painting handle stand](../painting_handle_stand/README.md) and [top bin](../painting_handle_top_bin/README.md): drying and storage
+- [Painting handle fine tip](../painting_handle_fine_tip/README.md): the same socket for magnetized parts
 
 - [Base insert](../base_insert/README.md): the magnets this handle top meets
 - [magnet-interface-for-painting-handles](../../docs/decisions/magnet-interface-for-painting-handles.md)

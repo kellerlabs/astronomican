@@ -26,6 +26,14 @@ Magnetic handle top for round and oval bases that holds a based model by its ins
 
 See [painting_handle_top/README.md](painting_handle_top/README.md) for details.
 
+### 🖌️ Painting Handle Fine Tip
+
+Magnetic fine tip that holds one magnetized part, such as a weapon or an arm, while priming, on the same HomeRacker support handle.
+
+![Painting Handle Fine Tip](./painting_handle_fine_tip/parts/renders/painting_handle_fine_tip_bottom.png)
+
+See [painting_handle_fine_tip/README.md](painting_handle_fine_tip/README.md) for details.
+
 ### 🧺 Painting Handle Stand
 
 Gridfinity bin with support holes, so painting handles stand upright to dry; spare supports lie flat inside.
