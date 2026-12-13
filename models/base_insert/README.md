@@ -32,7 +32,7 @@ A round or oval insert that fills the hollow underside of a miniature base and h
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
 | `disable_chamfer` | `false` | Drop the chamfers on both edges and the pocket openings |
 
-Base defaults: one magnet on a 0.4 mm floor up to 32 mm, three magnets on a 0.6 mm floor above. Ovals take a 0.6 mm floor with two magnets, four from 90 mm length.
+Base defaults: one magnet on a 0.4 mm floor up to 32 mm, then a 0.6 mm floor with one magnet at 40 mm, two at 50 mm and three from 60 mm. Ovals take a 0.6 mm floor with two magnets, four from 90 mm length.
 
 ⚠️ A [painting handle top](../painting_handle_top/README.md) or other mating part needs the same base size and magnet settings (`magnet_count`, `magnet_diameter`, `magnet_ring_fraction`), or the magnets miss each other.
 
@@ -63,7 +63,7 @@ Print one insert with `disable_chamfer` ticked, measure its wide face and compar
 
 ⚠️ Check the console for warnings:
 
-- A magnet count above what fits on the ring renders the maximum instead: 3 on a 25 mm base, 5 on a 32 mm base, 14 on a 60 mm base.
+- A magnet count above what fits on the ring renders the maximum instead: 3 on a 25 mm base, 5 on a 32 mm base, 8 on a 40 mm base, 10 on a 50 mm base, 14 on a 60 mm base.
 - Floor plus magnet taller than the hollow sticks out below the base rim, so the model stands on the insert. The 25 mm base (2.5 mm hollow) takes at most a 0.4 mm floor under a 2 mm magnet.
 
 An unmeasured base stops with an error naming the missing value.

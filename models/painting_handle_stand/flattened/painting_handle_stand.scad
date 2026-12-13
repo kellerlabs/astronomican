@@ -96,7 +96,6 @@ KL_GRIDFINITY_TOP_MAGNETS = ["none", "back", "front_back", "sides", "corners", "
 KL_GRIDFINITY_LABELS = ["none", "fixed", "detachable"];
 // --- from constants.scad ---
 KL_EPSILON = 0.01;
-KL_TOLERANCE = 0.2;
 KL_PRINTING_LAYER_HEIGHT = 0.2;
 KL_MARTIAN_RED = "#DE4343";
 // --- from painting_handle_stand.scad ---
