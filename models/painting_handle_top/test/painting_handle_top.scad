@@ -29,8 +29,8 @@ assert(approx(painting_handle_top_socket_radius(45), (19.2 - 1) / sqrt(2)));
 assert(max([for (angle = [0:0.5:360]) painting_handle_top_socket_radius(angle)]) <= KL_PAINTING_HANDLE_TOP_SOCKET_CORNER_RADIUS + 1e-9);
 
 // Every measured base renders with its default magnets, matching the insert's layout; 25mm with a transition
-for (i = [0:2]) let(_base = round_base([25, 32, 60][i]))
-  right([0, 35, 90][i])
+for (i = [0:4]) let(_base = round_base([25, 32, 40, 50, 60][i]))
+  right([0, 35, 80, 135, 200][i])
     painting_handle_top(inner_diameter = _base.inner_diameter, inner_opening_diameter = _base.inner_opening_diameter, magnet_count = _base.default_magnet_count);
 
 // Unmeasured opening uses the inner diameter; debug colors, no chamfers

@@ -35,20 +35,20 @@
       "type": "Citadel compatible",
       "shape": "round",
       "diameter": 40,
-      "inner_diameter": null,
-      "inner_opening_diameter": null,
-      "inner_height": null,
-      "default_magnet_count": 3,
+      "inner_diameter": 35.25,
+      "inner_opening_diameter": 36.9,
+      "inner_height": 3.05,
+      "default_magnet_count": 1,
       "default_floor_thickness": 0.6
     },
     {
       "type": "Citadel compatible",
       "shape": "round",
       "diameter": 50,
-      "inner_diameter": null,
-      "inner_opening_diameter": null,
-      "inner_height": null,
-      "default_magnet_count": 3,
+      "inner_diameter": 45.2,
+      "inner_opening_diameter": 47.11,
+      "inner_height": 3.05,
+      "default_magnet_count": 2,
       "default_floor_thickness": 0.6
     },
     {

@@ -6,7 +6,7 @@ include <../lib/painting_handle_top.scad>
 
 /* [Base] */
 // Base: diameter for round bases, length x width for ovals, all in mm; lists the fully measured bases
-base = "25";  // ["25", "32", "60", "60x35.5", "105x70"]
+base = "25";  // ["25", "32", "40", "50", "60", "60x35.5", "105x70"]
 // Round bases only: measured inner diameter at the deep end in mm; 0 takes the value from data/bases.json
 inner_diameter = 0;
 // Round bases only: measured inner diameter at the open rim in mm; 0 takes the value from data/bases.json, inner_diameter if unmeasured

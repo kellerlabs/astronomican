@@ -25,7 +25,6 @@ connector_outer_side_length = BASE_UNIT + BASE_STRENGTH * 2 + KL_TOLERANCE;
 arm_side_length_inner = connector_outer_side_length - BASE_STRENGTH * 2;
 // --- from constants.scad ---
 KL_EPSILON = 0.01;
-KL_TOLERANCE = 0.2;
 KL_PRINTING_LAYER_HEIGHT = 0.2;
 KL_PRINTING_LAYER_WIDTH = 0.4;
 KL_MARTIAN_RED = "#DE4343";

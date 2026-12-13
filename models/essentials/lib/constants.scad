@@ -26,8 +26,8 @@
 // Overlap for coincident faces in previews
 KL_EPSILON = 0.01;
 
-// Fitting tolerance between mating parts; HomeRacker defines the same name and value
-KL_TOLERANCE = 0.2;
+// KL_TOLERANCE, the fitting tolerance between mating parts
+include <homeracker/models/core/lib/constants.scad>
 
 // Printing defaults for a 0.4mm nozzle
 KL_PRINTING_LAYER_HEIGHT = 0.2;

@@ -9,11 +9,13 @@ $fn = 32;
 // Lookup returns measured and unmeasured values
 assert(round_base(25).inner_diameter == 21.38);
 assert(round_base(60).inner_opening_diameter == 61.53);
-assert(is_undef(round_base(40).inner_height));
-assert(is_undef(round_base(40).inner_opening_diameter));
+assert(is_undef(round_base(28.5).inner_height));
+assert(is_undef(round_base(28.5).inner_opening_diameter));
 
-// Base defaults: one magnet on a thin floor for small bases, three on a thicker floor above
+// Base defaults: one magnet on a thin floor up to 32mm, then a thicker floor with one, two and three magnets
 assert(round_base(32).default_magnet_count == 1 && round_base(32).default_floor_thickness == 0.4);
+assert(round_base(40).default_magnet_count == 1 && round_base(40).default_floor_thickness == 0.6);
+assert(round_base(50).default_magnet_count == 2 && round_base(50).default_floor_thickness == 0.6);
 assert(round_base(60).default_magnet_count == 3 && round_base(60).default_floor_thickness == 0.6);
 
 // Magnet limits: none, centred only, ring
@@ -70,8 +72,8 @@ assert(approx(superellipse_radius([7, 7], 2, 33), 7));
 assert(superellipse_radius([20, 10], 3, 45) > superellipse_radius([20, 10], 2, 45));
 
 // Every measured base renders tapered with its default magnets and floor
-for (i = [0:2]) let(_base = round_base([25, 32, 60][i]))
-  right([0, 30, 80][i])
+for (i = [0:4]) let(_base = round_base([25, 32, 40, 50, 60][i]))
+  right([0, 30, 65, 110, 170][i])
     base_insert(
       inner_diameter = _base.inner_diameter, inner_height = _base.inner_height, inner_opening_diameter = _base.inner_opening_diameter,
       magnet_count = _base.default_magnet_count, floor_thickness = _base.default_floor_thickness

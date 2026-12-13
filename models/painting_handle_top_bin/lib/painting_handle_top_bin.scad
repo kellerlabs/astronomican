@@ -32,7 +32,7 @@ KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE = KL_TOLERANCE;                     
 KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP = KL_PRINTING_LAYER_WIDTH * 3;                                                  // wall between neighbouring pockets and arms
 KL_PAINTING_HANDLE_TOP_BIN_FLOOR_THICKNESS = KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_PRINTING_LAYER_HEIGHT * 3;  // keeps three layers over the gaps between the Gridfinity feet
 KL_PAINTING_HANDLE_TOP_BIN_LABEL_SIZE = 5;
-KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;     // into the front wall
+KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;     // into the back wall
 KL_PAINTING_HANDLE_TOP_BIN_POCKET_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT;  // into each pocket floor
 
 /**
@@ -71,6 +71,7 @@ function painting_handle_top_bin_magnet_rule(counts) =
  * Returns [columns, rows, rotated, top_magnets] for handle tops lying flat in a bin of the given grid units.
  * Top magnets follow painting_handle_top_bin_magnet_rule() for the grid that fits; a row or column whose arms would hit one of their islands is left out.
  * Where the grid is a single row or column, an option higher up "perimeter", "front_back", "sides", "corners" wins when the islands it adds clear every disc and arm.
+ * Where left and right islands cost tops, front and back magnets win when they keep more, see painting_handle_top_bin_side_collision().
  * Rotated turns ovals by 90° when that fits more.
  *
  * Parameters:
@@ -83,6 +84,38 @@ function painting_handle_top_bin_magnet_rule(counts) =
  *   painting_handle_top_bin_layout([28.345, 15.775], 1, 5, 2.2)  // [1, 3, true, "front_back"]
  */
 function painting_handle_top_bin_layout(semi_axes, units_x, units_y, exponent = 2) =
+  let(_collision = painting_handle_top_bin_side_collision(semi_axes, units_x, units_y, exponent))
+  is_undef(_collision) ? _painting_handle_top_bin_rule_layout(semi_axes, units_x, units_y, exponent) : _collision[0];
+
+/**
+ * 💥 painting_handle_top_bin_side_collision function
+ *
+ * Returns [layout, rule_layout, overlap] when the magnet rule's left and right islands hit arms and front and back magnets keep more tops, otherwise undef.
+ * layout is the front and back layout, rule_layout the rule's, both as painting_handle_top_bin_layout() returns them.
+ * overlap is how far the deepest arm of the front and back layout would reach into a left or right island; below 0 it stays clear but within the gap between them.
+ *
+ * Usage:
+ *   painting_handle_top_bin_side_collision(painting_handle_top_disc(round_base(40))[0], 2, 5)  // [[2, 5, false, "front_back"], [1, 5, false, "perimeter"], 0.1]
+ */
+function painting_handle_top_bin_side_collision(semi_axes, units_x, units_y, exponent = 2) =
+  let(
+    _layout = _painting_handle_top_bin_rule_layout(semi_axes, units_x, units_y, exponent),
+    _front_back_islands = [for (island = _painting_handle_top_bin_islands("front_back", units_x, units_y)) island[0]],
+    _front_back = _painting_handle_top_bin_place(semi_axes, exponent, units_x, units_y, "front_back", _front_back_islands)
+  )
+  !in_list(_layout[3], ["perimeter", "sides"]) || _front_back[0] * _front_back[1] <= _layout[0] * _layout[1] ? undef
+  : let(
+    _pitch = painting_handle_top_bin_pitch(_front_back[2] ? [semi_axes.y, semi_axes.x] : semi_axes),
+    _overlaps = [for (island = _painting_handle_top_bin_islands(_layout[3], units_x, units_y)) if (island[1][0] || island[1][1]) let(
+      _offset = [for (a = [0, 1]) _painting_handle_top_bin_offset(island[0][a], _front_back[a], _pitch[a])]
+    ) if (_painting_handle_top_bin_arm_hits(island, _offset))
+      min([for (a = [0, 1]) KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 + KL_GRIDFINITY_ISLAND_SIZE / 2 + island[2][a] / 2 - _offset[a]])]
+  )
+  assert(len(_overlaps) > 0, "front and back magnets keep more tops only where left and right ones hit arms")
+  [concat(_front_back, "front_back"), _layout, max(_overlaps)];
+
+// The magnet rule's layout: [columns, rows, rotated, top_magnets]
+function _painting_handle_top_bin_rule_layout(semi_axes, units_x, units_y, exponent) =
   let(
     _options = ["perimeter", "front_back", "sides", "corners", "none"],
     _place = function (option, rule_islands) _painting_handle_top_bin_place(semi_axes, exponent, units_x, units_y, option, rule_islands),
@@ -191,7 +224,7 @@ function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
  *
  * Public, the module consumers call. BOSL2 attachable.
  * A HomeRacker Gridfinity bin for handle tops of one base size, each lying flat, arm up, in a pocket as deep as the disc, so it sits flush, with a 1mm lead-in chamfer.
- * The size label is pressed into the front wall and into every pocket floor.
+ * The size label is pressed into every pocket floor, and into the back wall unless wall_label is false.
  * Magnets in the feet; top magnets follow the layout, see painting_handle_top_bin_layout(). The bin is just tall enough for the arms.
  *
  * Parameters:
@@ -201,6 +234,7 @@ function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
  *   units_x (int, default=0): grid units along X; 0 picks it with painting_handle_top_bin_width(), a width too narrow for one top widens with a warning.
  *   units_y (int, default=5): grid units along Y, the same for every bin in a stack; a depth too shallow for one top deepens with a warning.
  *   units_z (int, default=0): height units; 0 picks painting_handle_top_bin_height(), a lower bin warns that a stacked bin rests on the arms, one too low for its floor rises to 2 with a warning.
+ *   wall_label (bool, default=true): press the size label into the back wall.
  *   debug_colors (bool, default=false): color the bin parts as homeracker's bin() does and the pockets KL_MARTIAN_RED.
  *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
  *   spin (number, default=0): BOSL2 spin rotation.
@@ -212,7 +246,7 @@ function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
  * Usage:
  *   painting_handle_top_bin(painting_handle_top_disc(round_base(25))[0], label = "25");
  */
-module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, units_y = 5, units_z = 0, debug_colors = false, anchor = BOTTOM, spin = 0, orient = UP) {
+module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, units_y = 5, units_z = 0, wall_label = true, debug_colors = false, anchor = BOTTOM, spin = 0, orient = UP) {
   assert(is_string(label), "label names the base size, such as 25 or 60x35.5");
   _min_size = painting_handle_top_bin_min_size(semi_axes, max(units_x, 1), units_y);
   assert(!is_undef(_min_size), str("A ", label, " handle top doesn't fit a bin up to 10x10 units"));
@@ -235,6 +269,10 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
     echo(str("WARNING: a ", label, " handle top bin needs ", _min_units_z, " height units to stack over its tops, built with ", _units_z));
   _cut_color = debug_colors ? KL_MARTIAN_RED : KL_GRIDFINITY_BIN_PRIMARY_COLOR;
 
+  _collision = painting_handle_top_bin_side_collision(semi_axes, _units_x, _units_y, exponent);
+  if (!is_undef(_collision))
+    echo(str("INFO: left and right magnets ", _collision[2] > 0 ? str("overlap the arms by ", round(_collision[2] * 100) / 100, "mm") : str("come within ", round(-_collision[2] * 100) / 100, "mm of the arms"),
+      " and keep ", _collision[1][0] * _collision[1][1], " tops; front and back magnets keep ", _collision[0][0] * _collision[0][1]));
   echo(str("Handle top bin ", label, ": ", _units_x, "x", _units_y, "x", _units_z, " units, ", _layout[0] * _layout[1], " tops, ", _layout[3], " top magnets"));
 
   diff()
@@ -243,8 +281,10 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
       position("inside_bottom") up(KL_EPSILON)
         tag("remove") recolor(_cut_color)
           _painting_handle_top_bin_pockets([_layout[0], _layout[1]], _pitch, _pocket_axes, exponent, label, _layout[2], anchor = TOP);
-      position(FRONT) tag("remove") recolor(_cut_color)
-        text3d(label, h = KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH + KL_EPSILON, size = KL_PAINTING_HANDLE_TOP_BIN_LABEL_SIZE, atype = "ycenter", anchor = TOP, orient = FWD);
+      if (wall_label)
+        position(BACK) tag("remove") recolor(_cut_color)
+          text3d(label, h = KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH + KL_EPSILON, size = KL_PAINTING_HANDLE_TOP_BIN_LABEL_SIZE, atype = "ycenter", anchor = TOP, spin = 180,
+            orient = BACK);
       children();
     }
 }
