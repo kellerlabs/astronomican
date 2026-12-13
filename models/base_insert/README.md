@@ -41,7 +41,7 @@ Base defaults: one magnet on a 0.4 mm floor up to 32 mm, three magnets on a 0.6 
 
 ### 🥚 Find an oval's outline
 
-For developers measuring a new oval base; users take the exponent from `bases.json`. Print `parts/oval_fit_gauge.scad` for the oval base: five inserts from exponent 2 to 2.4, each labelled on its tray side. Press each into the base; the one that sits without rotating is the base's `inner_shape_exponent`.
+For developers measuring a new oval base; users take the exponent from `bases.json`. Measure the base's inner sizes into `bases.json` first: the gauge lists only ovals that have them. Print `parts/oval_fit_gauge.scad` for the oval base: five inserts from exponent 2 to 2.4, each labelled on its tray side. Press each into the base; the one that sits without rotating is the base's `inner_shape_exponent`.
 
 Narrow down with `exponent_start`, `exponent_end` and `exponent_step` in the Customizer, for example 2.15 to 2.2 in steps of 0.05 once 2 rotates and 2.25 is too tight. The 60x35.5 settled at 2.2:
 

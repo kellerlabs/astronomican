@@ -18,7 +18,7 @@ Games Workshop enforces its trademarks against third-party listings, free files 
 ## 🗂️ Tools & Structure
 
 - **Key Dirs**:
-  - `models/`: OpenSCAD models, one folder per model with `lib/`, `parts/`, `test/` and a `README.md`
+  - `models/`: OpenSCAD models, one folder per model with `lib/`, `parts/`, `test/` a `README.md` and a generated `flattened/` copy of `parts/` for MakerWorld, see [flatten-parts-for-makerworld](docs/decisions/flatten-parts-for-makerworld.md)
   - `models/essentials/`: shared constants (tolerance, printing defaults, Bambu-matched colors)
   - `data/`: shared data files, e.g. [bases.json](data/bases.json) with base sizes, read by OpenSCAD via `import()`
   - `docs/decisions/`: ADRs
