@@ -85,37 +85,36 @@ function painting_handle_top_bin_magnet_rule(counts) =
  */
 function painting_handle_top_bin_layout(semi_axes, units_x, units_y, exponent = 2) =
   let(_collision = painting_handle_top_bin_side_collision(semi_axes, units_x, units_y, exponent))
-  is_undef(_collision) ? _painting_handle_top_bin_rule_layout(semi_axes, units_x, units_y, exponent)[0] : _collision[0];
+  is_undef(_collision) ? _painting_handle_top_bin_rule_layout(semi_axes, units_x, units_y, exponent) : _collision[0];
 
 /**
  * 💥 painting_handle_top_bin_side_collision function
  *
  * Returns [layout, rule_layout, overlap] when the magnet rule's left and right islands hit arms and front and back magnets keep more tops, otherwise undef.
  * layout is the front and back layout, rule_layout the rule's, both as painting_handle_top_bin_layout() returns them.
- * overlap is how far the deepest arm reaches into a left or right island with the full grid; below 0 it stays clear but within the gap between them.
+ * overlap is how far the deepest arm of the front and back layout would reach into a left or right island; below 0 it stays clear but within the gap between them.
  *
  * Usage:
  *   painting_handle_top_bin_side_collision(painting_handle_top_disc(round_base(40))[0], 2, 5)  // [[2, 5, false, "front_back"], [1, 5, false, "perimeter"], 0.1]
  */
 function painting_handle_top_bin_side_collision(semi_axes, units_x, units_y, exponent = 2) =
   let(
-    _rule = _painting_handle_top_bin_rule_layout(semi_axes, units_x, units_y, exponent),
-    _layout = _rule[0],
-    _full = _rule[1],
+    _layout = _painting_handle_top_bin_rule_layout(semi_axes, units_x, units_y, exponent),
     _front_back_islands = [for (island = _painting_handle_top_bin_islands("front_back", units_x, units_y)) island[0]],
     _front_back = _painting_handle_top_bin_place(semi_axes, exponent, units_x, units_y, "front_back", _front_back_islands)
   )
   !in_list(_layout[3], ["perimeter", "sides"]) || _front_back[0] * _front_back[1] <= _layout[0] * _layout[1] ? undef
   : let(
-    _pitch = painting_handle_top_bin_pitch(_full[2] ? [semi_axes.y, semi_axes.x] : semi_axes),
+    _pitch = painting_handle_top_bin_pitch(_front_back[2] ? [semi_axes.y, semi_axes.x] : semi_axes),
     _overlaps = [for (island = _painting_handle_top_bin_islands(_layout[3], units_x, units_y)) if (island[1][0] || island[1][1]) let(
-      _offset = [for (a = [0, 1]) _painting_handle_top_bin_offset(island[0][a], [_full[0], _full[1]][a], _pitch[a])]
+      _offset = [for (a = [0, 1]) _painting_handle_top_bin_offset(island[0][a], _front_back[a], _pitch[a])]
     ) if (_painting_handle_top_bin_arm_hits(island, _offset))
       min([for (a = [0, 1]) KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 + KL_GRIDFINITY_ISLAND_SIZE / 2 + island[2][a] / 2 - _offset[a]])]
   )
-  [concat(_front_back, "front_back"), _layout, len(_overlaps) > 0 ? max(_overlaps) : undef];
+  assert(len(_overlaps) > 0, "front and back magnets keep more tops only where left and right ones hit arms")
+  [concat(_front_back, "front_back"), _layout, max(_overlaps)];
 
-// The magnet rule's layout and the full grid without magnets: [[columns, rows, rotated, top_magnets], [columns, rows, rotated]]
+// The magnet rule's layout: [columns, rows, rotated, top_magnets]
 function _painting_handle_top_bin_rule_layout(semi_axes, units_x, units_y, exponent) =
   let(
     _options = ["perimeter", "front_back", "sides", "corners", "none"],
@@ -126,7 +125,7 @@ function _painting_handle_top_bin_rule_layout(semi_axes, units_x, units_y, expon
     _higher = min(_full[0], _full[1]) == 0 ? [] : [for (i = [0:1:search([_rule], _options)[0] - 1]) _options[i]],
     _upgrades = [for (option = _higher) let(_layout = _place(option, _rule_islands)) if (_layout[0] * _layout[1] == _full[0] * _full[1]) concat(_layout, option)]
   )
-  [len(_upgrades) > 0 ? _upgrades[0] : concat(_place(_rule, _rule_islands), _rule), _full];
+  len(_upgrades) > 0 ? _upgrades[0] : concat(_place(_rule, _rule_islands), _rule);
 
 // Islands homeracker's bin() puts in for a top_magnets option
 function _painting_handle_top_bin_islands(option, units_x, units_y) =

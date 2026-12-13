@@ -34,6 +34,9 @@ _40_collision = painting_handle_top_bin_side_collision(_40[0], 2, 5);
 assert(painting_handle_top_bin_layout(_40[0], 2, 5) == [2, 5, false, "front_back"]);
 assert(_40_collision[1] == [1, 5, false, "perimeter"] && approx(_40_collision[2], 0.1));
 assert(is_undef(painting_handle_top_bin_side_collision(_40[0], 1, 5)));
+// A turned fallback measures the overlap on its own grid: 60x35.5 ovals in 6x6 lie turned, 7 columns of 4
+_oval_collision = painting_handle_top_bin_side_collision(_oval[0], 6, 6, _oval[1]);
+assert(_oval_collision[0] == [7, 4, true, "front_back"] && _oval_collision[1] == [4, 6, false, "perimeter"] && approx(_oval_collision[2], 1.4));
 
 // Every base and bin size up to 8x8 follows the magnet rule: the rows and columns pick the magnets, a single row or column takes more only when every top stays, front and back replace left and right only for more tops, and only those magnets cost tops
 _magnet_order = ["perimeter", "front_back", "sides", "corners", "none"];
@@ -131,9 +134,9 @@ for (i = idx(_measured_bases)) let(_name = _measured_bases[i], _disc = painting_
   right(220 * i) painting_handle_top_bin(_disc[0], _disc[1], label = _name, debug_colors = i == 0);
 // A 60mm bin set to 1x1 grows to 2x2, with warnings; a 3 wide 32mm bin gets perimeter magnets
 back(240) painting_handle_top_bin(_60[0], label = "60", units_x = 1, units_y = 1);
-back(240) right(120) painting_handle_top_bin(painting_handle_top_disc(round_base(32))[0], label = "32", units_x = 3);
+back(240) right(130) painting_handle_top_bin(painting_handle_top_disc(round_base(32))[0], label = "32", units_x = 3);
 // Fixed heights: 1 unit rises to 2 with a warning, 3 units warns, 8 units matches a taller neighbour
-back(240) right(200) painting_handle_top_bin(_25[0], label = "25", units_z = 1);
-back(240) right(260) painting_handle_top_bin(_25[0], label = "25", units_z = 3);
-back(240) right(320) painting_handle_top_bin(_25[0], label = "25", units_z = 8);
-back(240) right(380) painting_handle_top_bin(_25[0], label = "25", wall_label = false);
+back(240) right(245) painting_handle_top_bin(_25[0], label = "25", units_z = 1);
+back(240) right(345) painting_handle_top_bin(_25[0], label = "25", units_z = 3);
+back(240) right(445) painting_handle_top_bin(_25[0], label = "25", units_z = 8);
+back(240) right(545) painting_handle_top_bin(_25[0], label = "25", wall_label = false);
