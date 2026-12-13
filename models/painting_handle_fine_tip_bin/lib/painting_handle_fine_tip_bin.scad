@@ -82,7 +82,7 @@ function _painting_handle_fine_tip_bin_place(units_x, units_y, option) =
  * Returns the narrowest grid width that holds a column of tips, one unit wider when that leaves less unused width beside the columns.
  *
  * Usage:
- *   painting_handle_fine_tip_bin_width(5)  // 2
+ *   painting_handle_fine_tip_bin_width(5)  // 1
  */
 function painting_handle_fine_tip_bin_width(units_y) =
   let(_narrowest = [for (units = [1:10]) let(_layout = painting_handle_fine_tip_bin_layout(units, units_y)) if (_layout[0].x * _layout[0].y >= 1) units])
