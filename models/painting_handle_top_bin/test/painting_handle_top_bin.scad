@@ -127,3 +127,4 @@ back(240) right(120) painting_handle_top_bin(painting_handle_top_disc(round_base
 back(240) right(200) painting_handle_top_bin(_25[0], label = "25", units_z = 1);
 back(240) right(260) painting_handle_top_bin(_25[0], label = "25", units_z = 3);
 back(240) right(320) painting_handle_top_bin(_25[0], label = "25", units_z = 8);
+back(240) right(380) painting_handle_top_bin(_25[0], label = "25", wall_label = false);

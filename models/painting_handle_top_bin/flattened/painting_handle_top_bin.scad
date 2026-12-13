@@ -9,6 +9,8 @@ units_x = 0;  // [0:1:8]
 units_y = 5;  // [1:1:8]
 // Height units, 7mm each; 0 picks the lowest that stacks over the tops, a lower bin warns
 units_z = 0;  // [0:1:20]
+// Press the base size into the back wall
+wall_label = true;  // [false,true]
 
 /* [Debug Parameters] */
 // Color the bin parts and the pockets
@@ -612,7 +614,7 @@ function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
   let(_fits = [for (depth = [units_y:max(units_y, 10)], width = [units_x:max(units_x, 10)])
     let(_layout = painting_handle_top_bin_layout(semi_axes, width, depth)) if (_layout[0] * _layout[1] >= 1)[width, depth]])
   len(_fits) > 0 ? _fits[0] : undef;
-module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, units_y = 5, units_z = 0, debug_colors = false, anchor = BOTTOM, spin = 0, orient = UP) {
+module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, units_y = 5, units_z = 0, wall_label = true, debug_colors = false, anchor = BOTTOM, spin = 0, orient = UP) {
   assert(is_string(label), "label names the base size, such as 25 or 60x35.5");
   _min_size = painting_handle_top_bin_min_size(semi_axes, max(units_x, 1), units_y);
   assert(!is_undef(_min_size), str("A ", label, " handle top doesn't fit a bin up to 10x10 units"));
@@ -643,8 +645,10 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
       position("inside_bottom") up(KL_EPSILON)
         tag("remove") recolor(_cut_color)
           _painting_handle_top_bin_pockets([_layout[0], _layout[1]], _pitch, _pocket_axes, exponent, label, _layout[2], anchor = TOP);
-      position(FRONT) tag("remove") recolor(_cut_color)
-        text3d(label, h = KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH + KL_EPSILON, size = KL_PAINTING_HANDLE_TOP_BIN_LABEL_SIZE, atype = "ycenter", anchor = TOP, orient = FWD);
+      if (wall_label)
+        position(BACK) tag("remove") recolor(_cut_color)
+          text3d(label, h = KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH + KL_EPSILON, size = KL_PAINTING_HANDLE_TOP_BIN_LABEL_SIZE, atype = "ycenter", anchor = TOP, spin = 180,
+            orient = BACK);
       children();
     }
 }
@@ -672,6 +676,6 @@ module _painting_handle_top_bin_pockets(counts, pitch, pocket_axes, exponent, la
   }
 }
 
-painting_handle_top_bin(_disc[0], _disc[1], label = base, units_x = units_x, units_y = units_y, units_z = units_z, debug_colors = debug_colors) {
+painting_handle_top_bin(_disc[0], _disc[1], label = base, units_x = units_x, units_y = units_y, units_z = units_z, wall_label = wall_label, debug_colors = debug_colors) {
   if (debug_anchors) show_anchors();
 }

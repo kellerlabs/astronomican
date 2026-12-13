@@ -32,7 +32,7 @@ KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE = KL_TOLERANCE;                     
 KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP = KL_PRINTING_LAYER_WIDTH * 3;                                                  // wall between neighbouring pockets and arms
 KL_PAINTING_HANDLE_TOP_BIN_FLOOR_THICKNESS = KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_PRINTING_LAYER_HEIGHT * 3;  // keeps three layers over the gaps between the Gridfinity feet
 KL_PAINTING_HANDLE_TOP_BIN_LABEL_SIZE = 5;
-KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;     // into the front wall
+KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;     // into the back wall
 KL_PAINTING_HANDLE_TOP_BIN_POCKET_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT;  // into each pocket floor
 
 /**
@@ -191,7 +191,7 @@ function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
  *
  * Public, the module consumers call. BOSL2 attachable.
  * A HomeRacker Gridfinity bin for handle tops of one base size, each lying flat, arm up, in a pocket as deep as the disc, so it sits flush, with a 1mm lead-in chamfer.
- * The size label is pressed into the front wall and into every pocket floor.
+ * The size label is pressed into every pocket floor, and into the back wall unless wall_label is false.
  * Magnets in the feet; top magnets follow the layout, see painting_handle_top_bin_layout(). The bin is just tall enough for the arms.
  *
  * Parameters:
@@ -201,6 +201,7 @@ function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
  *   units_x (int, default=0): grid units along X; 0 picks it with painting_handle_top_bin_width(), a width too narrow for one top widens with a warning.
  *   units_y (int, default=5): grid units along Y, the same for every bin in a stack; a depth too shallow for one top deepens with a warning.
  *   units_z (int, default=0): height units; 0 picks painting_handle_top_bin_height(), a lower bin warns that a stacked bin rests on the arms, one too low for its floor rises to 2 with a warning.
+ *   wall_label (bool, default=true): press the size label into the back wall.
  *   debug_colors (bool, default=false): color the bin parts as homeracker's bin() does and the pockets KL_MARTIAN_RED.
  *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
  *   spin (number, default=0): BOSL2 spin rotation.
@@ -212,7 +213,7 @@ function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
  * Usage:
  *   painting_handle_top_bin(painting_handle_top_disc(round_base(25))[0], label = "25");
  */
-module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, units_y = 5, units_z = 0, debug_colors = false, anchor = BOTTOM, spin = 0, orient = UP) {
+module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, units_y = 5, units_z = 0, wall_label = true, debug_colors = false, anchor = BOTTOM, spin = 0, orient = UP) {
   assert(is_string(label), "label names the base size, such as 25 or 60x35.5");
   _min_size = painting_handle_top_bin_min_size(semi_axes, max(units_x, 1), units_y);
   assert(!is_undef(_min_size), str("A ", label, " handle top doesn't fit a bin up to 10x10 units"));
@@ -243,8 +244,10 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
       position("inside_bottom") up(KL_EPSILON)
         tag("remove") recolor(_cut_color)
           _painting_handle_top_bin_pockets([_layout[0], _layout[1]], _pitch, _pocket_axes, exponent, label, _layout[2], anchor = TOP);
-      position(FRONT) tag("remove") recolor(_cut_color)
-        text3d(label, h = KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH + KL_EPSILON, size = KL_PAINTING_HANDLE_TOP_BIN_LABEL_SIZE, atype = "ycenter", anchor = TOP, orient = FWD);
+      if (wall_label)
+        position(BACK) tag("remove") recolor(_cut_color)
+          text3d(label, h = KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH + KL_EPSILON, size = KL_PAINTING_HANDLE_TOP_BIN_LABEL_SIZE, atype = "ycenter", anchor = TOP, spin = 180,
+            orient = BACK);
       children();
     }
 }

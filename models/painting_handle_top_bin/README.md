@@ -16,6 +16,7 @@ A Gridfinity bin for [painting handle tops](../painting_handle_top/README.md) of
 | `units_x` | `0` | Grid units along X; `0` picks the [auto width](#-auto-width). A width too narrow for one top widens to the next that fits, with a warning |
 | `units_y` | `5` | Grid units along Y, the same for every bin in a stack. A depth too shallow for one top deepens to the next that fits, with a warning |
 | `units_z` | `0` | Height units, 7 mm each; `0` picks the lowest that stacks over the tops. Set it to line up with taller bins on the same grid level; a lower bin builds with a warning, below 2 units it rises to 2 to hold the floor |
+| `wall_label` | `true` | Press the base size into the back wall |
 | `debug_colors` | `false` | Color the bin parts and the pockets |
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
 
@@ -55,7 +56,7 @@ Top magnets follow the layout. A row or column whose arms would hit a top magnet
 - Pockets are as deep as the 4.2 mm disc, so a stored top sits flush, 0.2 mm wider than the disc all round, with a 1 mm lead-in chamfer. Pockets and arms keep 1.2 mm apart.
 - The floor is 4.8 mm, three layers under each pocket over the gaps between the Gridfinity feet.
 - With `units_z` at `0` the bin is just tall enough for the arms below a stacked bin's feet: four height units for every measured base.
-- The size is pressed into the front wall and into every pocket floor.
+- The size is pressed into every pocket floor, and into the back wall unless `wall_label` is off.
 
 ### 🔄 Oval orientation
 
