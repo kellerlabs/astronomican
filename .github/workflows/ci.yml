@@ -1,0 +1,52 @@
+---
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup OpenSCAD
+        uses: kellerlabs/homeracker/.github/actions/setup-openscad@6ea581b9fde12f325028197b03f8cf6d137f967d # setup-openscad-v2.3.0
+        with:
+          scadm-requirements: requirements.txt
+
+      # The local hooks call scadfmt and flatten-validate from these packages
+      - name: Install hook dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run pre-commit
+        uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
+
+  test-models:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup OpenSCAD
+        uses: kellerlabs/homeracker/.github/actions/setup-openscad@6ea581b9fde12f325028197b03f8cf6d137f967d # setup-openscad-v2.3.0
+        with:
+          scadm-requirements: requirements.txt
+
+      - name: Render model tests
+        run: scadm render models/*/test/*.scad

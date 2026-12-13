@@ -3,6 +3,8 @@
   "extends": [
     "config:recommended",
     ":enablePreCommit",
+    // Keeps every action reference on a full commit SHA
+    "helpers:pinGitHubActionDigests",
     "github>kellerlabs/homeracker:renovate-dependencies"
   ],
   // Disable platform-native automerge, let Renovate handle merges directly
@@ -17,7 +19,6 @@
   // OpenSCAD nightly + library versions (BOSL2, homeracker) are tracked in scadm.json
   // via the renovate-dependencies preset inherited from kellerlabs/homeracker.
   // Package rules to group updates and override semanticPrefixFixDepsChoreOthers preset
-  // No CI renders the models yet, so every update waits for a manual merge
   "packageRules": [
     // Override the semanticPrefixFixDepsChoreOthers preset from config:recommended
     // That preset sets semanticCommitType to "chore" for everything by default
@@ -43,6 +44,31 @@
       "groupName": "pre-commit hooks",
       "groupSlug": "pre-commit-hooks",
       "separateMajorMinor": false
+    },
+    // Automerge allow-list. CI renders every model test and runs pre-commit, so a break fails
+    // the PR instead of merging. A grouped PR automerges only when every update in it is listed.
+    // Add a dependency here deliberately as it is adopted; a new one is reviewed until listed.
+    {
+      "matchPackageNames": [
+        // scadm.json
+        "OpenSCAD",
+        "BelfrySCAD/BOSL2",
+        "kellerlabs/homeracker",
+        // requirements.txt
+        "kellerlab-pre-commit-hooks",
+        "pre-commit",
+        "scadfmt",
+        "scadm",
+        // .pre-commit-config.yaml
+        "compilerla/conventional-pre-commit",
+        "pre-commit/pre-commit-hooks",
+        // GitHub Actions; kellerlabs/homeracker above also covers setup-openscad
+        "actions/checkout",
+        "actions/create-github-app-token",
+        "camunda/infra-global-github-actions",
+        "pre-commit/action"
+      ],
+      "automerge": true
     }
   ]
 }

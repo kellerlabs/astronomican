@@ -1,0 +1,27 @@
+---
+name: Handle Release PRs
+
+on:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  release-please:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Generate GitHub App Token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASES_APP_ID }}
+          private-key: ${{ secrets.RELEASES_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Handle Release Creation
+        uses: camunda/infra-global-github-actions/teams/infra/pull-request/release@9547751e1748d096c559639f012fd6c20315e8ab # pull-request-1.1.5
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
