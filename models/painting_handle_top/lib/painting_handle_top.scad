@@ -179,7 +179,7 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
  *
  * Public, the module consumers call. BOSL2 attachable.
  * The oval counterpart of painting_handle_top(): a superellipse disc as wide as the oval insert's tray side.
- * Magnet positions come from oval_magnet_layout(), so they meet the oval insert's magnets.
+ * Magnet positions come from oval_base_magnet_positions(), so they meet the oval insert's magnets.
  *
  * Parameters:
  *   inner_length (number): measured inner length at the deep end of the base hollow; positions the magnets.
@@ -191,6 +191,7 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
  *   magnet_diameter (number, default=6): magnet diameter.
  *   magnet_height (number, default=2): magnet height; the pocket adds one layer for its sagging ceiling.
  *   magnet_ring_fraction (number, default=2/3): magnet ellipse as a fraction of the inner length and width; must match the insert.
+ *   magnet_positions (list, default=undef): [x, y] magnet centres from bases.json, overriding the layout; must match the insert.
  *   debug_colors (bool, default=false): color the disc, transition and cuts as painting_handle_top() does.
  *   disable_chamfer (bool, default=false): drop the disc and pocket chamfers.
  *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
@@ -206,14 +207,14 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
 module oval_painting_handle_top(inner_length, inner_width, inner_opening_length = undef, inner_opening_width = undef,
   shape_exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT, magnet_count = 2,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
-  debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
+  magnet_positions = undef, debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
 
   assert(is_num(inner_length) && is_num(inner_width), "inner_length and inner_width must be measured numbers");
   _opening = [is_undef(inner_opening_length) ? inner_length : inner_opening_length, is_undef(inner_opening_width) ? inner_width : inner_opening_width];
   assert(_opening.x >= inner_length && _opening.y >= inner_width, "The opening must not be smaller than the deep end");
 
-  _layout = oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diameter, magnet_ring_fraction);
-  _painting_handle_top((_opening - [KL_TOLERANCE, KL_TOLERANCE]) / 2, shape_exponent, magnet_positions(_layout[0], _layout[1]), magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
+  _positions = oval_base_magnet_positions(inner_length, inner_width, magnet_count, magnet_diameter, magnet_ring_fraction, magnet_positions);
+  _painting_handle_top((_opening - [KL_TOLERANCE, KL_TOLERANCE]) / 2, shape_exponent, _positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
 }
 
 // Shared body: a superellipse disc with pockets at the given positions, a transition where needed, and the socket arm

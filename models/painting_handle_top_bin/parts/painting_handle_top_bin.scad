@@ -6,7 +6,7 @@ include <../lib/painting_handle_top_bin.scad>
 
 /* [Bin] */
 // Base size of the stored handle tops; lists the fully measured bases
-base = "25";  // ["25", "32", "60", "60x35.5"]
+base = "25";  // ["25", "32", "60", "60x35.5", "105x70"]
 // Grid units along X; 0 picks the narrowest width that holds a column of tops, or one more when that leaves less space unused
 units_x = 0;  // [0:1:8]
 // Grid units along Y, the same for every bin in a stack; 4 fits an A1 mini, rounds up to 160mm need 4, the 170x109 oval needs 5

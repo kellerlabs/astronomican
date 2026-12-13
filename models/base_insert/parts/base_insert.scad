@@ -6,7 +6,7 @@ include <../lib/base_insert.scad>
 
 /* [Base] */
 // Base: diameter for round bases, length x width for ovals, all in mm; lists the fully measured bases
-base = "25";  // ["25", "32", "60", "60x35.5"]
+base = "25";  // ["25", "32", "60", "60x35.5", "105x70"]
 // Round bases only: measured inner diameter at the deep end in mm; 0 takes the value from data/bases.json
 inner_diameter = 0;
 // Round bases only: measured inner diameter at the open rim in mm; 0 takes the value from data/bases.json, a cylinder if unmeasured
@@ -52,6 +52,7 @@ if (_base.shape == "oval")
     shape_exponent = is_undef(_base.inner_shape_exponent) ? KL_BASE_INSERT_OVAL_SHAPE_EXPONENT : _base.inner_shape_exponent,
     magnet_count = _magnet_count, magnet_diameter = magnet_diameter, magnet_height = magnet_height, magnet_ring_fraction = _magnet_ring_fraction,
     floor_thickness = _floor_thickness, inner_nub_diameter = _base.inner_nub_diameter, inner_nub_height = _base.inner_nub_height,
+    magnet_positions = _base.magnet_positions, inner_grid = _base.inner_grid, inner_marks = _base.inner_marks,
     shrink_compensation = shrink_compensation, debug_colors = debug_colors, disable_chamfer = disable_chamfer
   ) {
     if (debug_anchors) show_anchors();
