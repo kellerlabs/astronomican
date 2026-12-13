@@ -5,13 +5,27 @@
     ":enablePreCommit",
     // Keeps every action reference on a full commit SHA
     "helpers:pinGitHubActionDigests",
+    // Version-tracks camunda/infra-global-github-actions sub-action pins (`# <family>-X.Y.Z`),
+    // which the built-in github-actions manager cannot tell apart per family.
+    "github>camunda/infra-global-github-actions:renovate-action-versions.json5",
     "github>kellerlabs/homeracker:renovate-dependencies"
   ],
   // Disable platform-native automerge, let Renovate handle merges directly
   "platformAutomerge": false,
+  // Branches update only on conflict; a PR behind main still merges, so main pushes trigger no CI rerun
+  "rebaseWhen": "conflicted",
   // Disable hourly PR limit (default from config:recommended is 2)
   "prHourlyLimit": 0,
-  "schedule": ["* * * * 0,6"],
+  // A release must be public for five days before Renovate proposes it, so a compromised
+  // publish has time to be caught and yanked before it reaches a branch here.
+  "minimumReleaseAge": "5 days",
+  // The openscad HTML datasource and git-refs digests carry no release timestamp; this lets
+  // those updates through instead of suppressing them.
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  // Without this, an update that has not served its five days still gets a branch and a PR.
+  "internalChecksFilter": "strict",
+  // One update day a week. Pre-commit hooks stay monthly.
+  "schedule": ["* * * * 6"],
   // Use "deps" as commit type instead of "chore(deps)"
   "semanticCommits": "enabled",
   "semanticCommitType": "deps",
@@ -30,8 +44,7 @@
       "matchDatasources": ["custom.openscad-snapshots"],
       "groupName": "OpenSCAD nightly",
       "groupSlug": "openscad-nightly",
-      "separateMajorMinor": false,
-      "schedule": ["* * * * 6"]
+      "separateMajorMinor": false
     },
     {
       // Group all GitHub Actions updates together
@@ -43,7 +56,8 @@
       "matchManagers": ["pre-commit"],
       "groupName": "pre-commit hooks",
       "groupSlug": "pre-commit-hooks",
-      "separateMajorMinor": false
+      "separateMajorMinor": false,
+      "schedule": ["before 5am on the first day of the month"]
     },
     // Automerge allow-list. CI renders every model test and runs pre-commit, so a break fails
     // the PR instead of merging. A grouped PR automerges only when every update in it is listed.
@@ -60,8 +74,13 @@
         "scadfmt",
         "scadm",
         // .pre-commit-config.yaml
+        "adrienverge/yamllint",
         "compilerla/conventional-pre-commit",
+        "kellerlabs/pre-commit-hooks",
         "pre-commit/pre-commit-hooks",
+        "renovatebot/pre-commit-hooks",
+        "rhysd/actionlint",
+        "zizmorcore/zizmor-pre-commit",
         // GitHub Actions; kellerlabs/homeracker above also covers setup-openscad
         "actions/checkout",
         "actions/create-github-app-token",
