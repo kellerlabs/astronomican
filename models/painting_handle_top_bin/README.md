@@ -20,7 +20,7 @@ A Gridfinity bin for [painting handle tops](../painting_handle_top/README.md) of
 | `debug_colors` | `false` | Color the bin parts and the pockets |
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
 
-Top magnets follow the layout. A row or column whose arms would hit a top magnet is left out. Where the layout leaves a single row or column, an option higher up the table wins when its magnets clear every disc and arm, so a single 60 top gets front and back magnets in a 2x3 bin and corner magnets in a 2x2 one.
+Top magnets follow the layout. A row or column whose arms would hit a top magnet is left out. Where the layout leaves a single row or column, an option higher up the table wins when its magnets clear every disc and arm, so a single 60 top gets front and back magnets in a 2x3 bin and corner magnets in a 2x2 one. Where left and right magnets would hit arms and cost tops, front and back magnets take over when they keep more; the bin echoes the overlap.
 
 | Tops | Top magnets | Why |
 |------|-------------|-----|
@@ -35,19 +35,19 @@ Top magnets follow the layout. A row or column whose arms would hit a top magnet
 
 | Base | Depth | Narrowest | Unused | One unit wider | Unused | Auto width |
 |------|-------|-----------|--------|----------------|--------|------------|
-| 25 | 5 | 1x5, 7 tops | 14.5 mm | 2x5, 14 tops | 30.8 mm | 1 |
+| 25 | 5 | 1x5, 7 tops | 14.5 mm | 2x5, 21 tops | 5.0 mm | 2 |
 | 32 | 5 | 1x5, 6 tops | 8.0 mm | 2x5, 12 tops | 17.7 mm | 1 |
 | 60 | 5 | 2x5, 3 tops | 17.4 mm | 3x5, 3 tops | 59.4 mm | 2 |
 | 60x35.5 | 5 | 1x5, 3 tops | 5.2 mm | 2x5, 6 tops | 12.0 mm | 1 |
 | 60x35.5 | 1 | 2x1, 1 top | 22.0 mm | 3x1, 2 tops | 3.7 mm | 3 |
 
-- 25 in 2x5: three columns fit, but the arms of the outer ones hit the side magnets, so the bin keeps two and stays 1 wide.
+- 25 in 2x5: the arms of the outer three columns would hit side magnets, so the bin takes front and back magnets, keeps all three and goes 2 wide.
 - 60 in 3x5: a second column doesn't fit, so the extra unit only adds unused space.
 - 60x35.5 one unit deep: the ovals lie lengthwise, one fits 2 wide, two fit 3 wide.
 
 | 25 in 2x5 | 60 at 5 deep | 60x35.5 at 1 deep |
 |-----------|--------------|-------------------|
-| ![25 in 2x5, two columns](parts/renders/painting_handle_top_bin_width_25_2x5.png) | ![60, 2 wide](parts/renders/painting_handle_top_bin_width_60.png) | ![60x35.5 one deep, 3 wide](parts/renders/painting_handle_top_bin_width_oval_1_deep.png) |
+| ![25 in 2x5, three columns](parts/renders/painting_handle_top_bin_width_25_2x5.png) | ![60, 2 wide](parts/renders/painting_handle_top_bin_width_60.png) | ![60x35.5 one deep, 3 wide](parts/renders/painting_handle_top_bin_width_oval_1_deep.png) |
 
 ⚠️ The depth caps the largest top: 4 units (the most an A1 mini prints) hold rounds up to 160 mm, the 170x109 oval needs 5.
 
@@ -79,7 +79,7 @@ painting_handle_top_bin(_disc[0], _disc[1], label = "25");
 
 | Part | Preview |
 |------|---------|
-| Painting Handle Top Bin (25 mm, auto width 1x5, magnets front and back) | ![Painting Handle Top Bin](parts/renders/painting_handle_top_bin.png) |
+| Painting Handle Top Bin (25 mm, auto width 2x5, magnets front and back) | ![Painting Handle Top Bin](parts/renders/painting_handle_top_bin.png) |
 | 25 mm, 1x1, no top magnets | ![One top, no top magnets](parts/renders/painting_handle_top_bin_magnets_none.png) |
 | 25 mm, 2x1, magnets left and right | ![One row, magnets left and right](parts/renders/painting_handle_top_bin_magnets_sides.png) |
 | 60x35.5 oval, 1x5, magnets front and back | ![One column, magnets front and back](parts/renders/painting_handle_top_bin_magnets_front_back.png) |

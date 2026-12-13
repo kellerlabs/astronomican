@@ -18,7 +18,7 @@ assert(approx(_oval, [[28.345, 15.775], 2.2]));
 assert(painting_handle_top_bin_layout(_25[0], 1, 1) == [1, 1, false, "none"]);
 assert(painting_handle_top_bin_layout(_25[0], 2, 1) == [2, 1, false, "sides"]);
 assert(painting_handle_top_bin_layout(_25[0], 1, 5) == [1, 7, false, "front_back"]);
-assert(painting_handle_top_bin_layout(_25[0], 5, 5) == [7, 7, false, "perimeter"]);
+assert(painting_handle_top_bin_layout(_25[0], 5, 5) == [8, 7, false, "front_back"]);
 assert(painting_handle_top_bin_layout(_60[0], 1, 5)[0] == 0);
 assert(painting_handle_top_bin_layout(_60[0], 2, 5) == [1, 3, false, "front_back"]);
 assert(painting_handle_top_bin_layout(_oval[0], 1, 5, _oval[1]) == [1, 3, true, "front_back"]);
@@ -28,8 +28,14 @@ assert(painting_handle_top_bin_layout(_25[0], 1, 2) == [1, 2, false, "front_back
 // A single top takes magnets that clear it: front and back in a 2x3 bin, the corners in a 2x2 one, none where even the corners sit over it
 assert(painting_handle_top_bin_layout(_60[0], 2, 3) == [1, 1, false, "front_back"]);
 assert(painting_handle_top_bin_layout(_60[0], 2, 2) == [1, 1, false, "corners"]);
+// Left and right islands that cost tops give way to front and back ones: two 40mm columns reach 0.1mm into the side islands
+_40 = painting_handle_top_disc(round_base(40));
+_40_collision = painting_handle_top_bin_side_collision(_40[0], 2, 5);
+assert(painting_handle_top_bin_layout(_40[0], 2, 5) == [2, 5, false, "front_back"]);
+assert(_40_collision[1] == [1, 5, false, "perimeter"] && approx(_40_collision[2], 0.1));
+assert(is_undef(painting_handle_top_bin_side_collision(_40[0], 1, 5)));
 
-// Every base and bin size up to 8x8 follows the magnet rule: the rows and columns pick the magnets, a single row or column takes more only when every top stays, and only the rule's magnets cost tops
+// Every base and bin size up to 8x8 follows the magnet rule: the rows and columns pick the magnets, a single row or column takes more only when every top stays, front and back replace left and right only for more tops, and only those magnets cost tops
 _magnet_order = ["perimeter", "front_back", "sides", "corners", "none"];
 // Every base in data/bases.json measured enough for a handle top disc
 _measured_bases = [for (base = KL_BASES.bases) if (is_num(base.inner_opening_diameter) || is_num(base.inner_opening_length)) base_name(base)];
@@ -44,11 +50,14 @@ for (_name = _measured_bases, _units_y = [1:8], _units_x = [1:8]) let(
   _full = _turned.x * _turned.y > _straight.x * _straight.y ? _turned : _straight,
   _rule = min(_full) == 0 ? "none" : _full.x >= 2 && _full.y >= 2 ? "perimeter" : _full.y >= 2 ? "front_back" : _full.x >= 2 ? "sides" : "none",
   _tops = _layout[0] * _layout[1],
+  _collision = painting_handle_top_bin_side_collision(_disc[0], _units_x, _units_y, _disc[1]),
+  _fallback = _layout[3] == "front_back" && in_list(_rule, ["perimeter", "sides"]) && !is_undef(_collision),
   _case = str(_name, " in ", _units_x, "x", _units_y, ": ", _layout)
 )
-  assert(_layout[3] == _rule || (search([_layout[3]], _magnet_order)[0] < search([_rule], _magnet_order)[0] && min(_full) == 1 && _tops == _full.x * _full.y), str(_case, " breaks the magnet rule ", _rule))
-    assert(_tops == _full.x * _full.y || _layout[3] == _rule, str(_case, " drops tops for extra magnets"))
-      assert(_tops == _full.x * _full.y || _rule != "none", str(_case, " drops tops without magnets"));
+  assert(_layout[3] == _rule || _fallback || (search([_layout[3]], _magnet_order)[0] < search([_rule], _magnet_order)[0] && min(_full) == 1 && _tops == _full.x * _full.y), str(_case, " breaks the magnet rule ", _rule))
+    assert(!_fallback || _collision[1][0] * _collision[1][1] < _tops, str(_case, " swaps magnets without gaining tops"))
+      assert(_tops == _full.x * _full.y || _layout[3] == _rule || _fallback, str(_case, " drops tops for extra magnets"))
+        assert(_tops == _full.x * _full.y || _rule != "none", str(_case, " drops tops without magnets"));
 
 // The same sweep the other way: no higher option whose extra islands clear every disc and arm, and whose rule islands clear every arm, is skipped; checked pocket by pocket
 function _test_islands(option, units_x, units_y) =
@@ -91,7 +100,7 @@ for (_name = _measured_bases, _rotated = [false, true]) let(_disc = painting_han
 let($fn = 0, $fs = 0.5, $fa = 1) assert(vnf_volume(_painting_handle_top_bin_pocket_vnf(_25[0], _25[1])) > 0);
 
 // Auto width holds one column, one unit wider when that leaves less unused width; a size too small for one top grows, the depth first
-assert(painting_handle_top_bin_width(_25[0], 5) == 1);
+assert(painting_handle_top_bin_width(_25[0], 5) == 2);
 assert(painting_handle_top_bin_width(_60[0], 4) == 2);
 assert(painting_handle_top_bin_width(_60[0], 5) == 2);
 assert(painting_handle_top_bin_width(_oval[0], 5, _oval[1]) == 1);
