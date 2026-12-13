@@ -6,6 +6,20 @@ repos:
       - id: conventional-pre-commit
         stages: [commit-msg]
         args: []
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+  # Audits GitHub Actions for security issues, e.g. unpinned action references and template
+  # injection. `self-repository` is switched off; see zizmor.yml.
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+  - repo: https://github.com/kellerlabs/pre-commit-hooks
+    rev: pre-commit-hooks-v0.3.19
+    hooks:
+      - id: optimize-images
   - repo: local
     hooks:
       # Formats in place; pre-commit fails the commit when a file changed, so stage the result and commit again.
@@ -22,6 +36,7 @@ repos:
         entry: flatten-validate
         language: system
         pass_filenames: false
+        always_run: true
         files: '^(scadm\.json|models/.*\.scad|data/.*\.json)$'
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -32,4 +47,16 @@ repos:
       - id: check-added-large-files
         args:
           - --maxkb=1000
+  - repo: https://github.com/renovatebot/pre-commit-hooks
+    rev: 44.263.5
+    hooks:
+      - id: renovate-config-validator
+        args: ["--strict"]
+        language_version: lts
+        files: ^renovate\.json5$
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: ['-c', '.lint/yamllint/.yamllint']
 ...
