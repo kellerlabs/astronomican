@@ -35,7 +35,6 @@ KL_BASE_INSERT_MAGNET_RING_FRACTION = 2 / 3;                    // of the measur
 KL_BASE_INSERT_FLOOR_THICKNESS = KL_PRINTING_LAYER_HEIGHT * 2;  // sets the pull force toward the tray
 KL_BASE_INSERT_MIN_WALL = KL_PRINTING_LAYER_WIDTH * 3;
 KL_BASE_INSERT_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
-KL_BASE_INSERT_SHRINK_COMPENSATION = 0.25;  // Bambu TPU for AMS (68D) prints inserts 0.25mm under size
 KL_BASE_INSERT_MARKING_WIDTH = 1;
 KL_BASE_INSERT_MARKING_GAP = 1;  // keeps the grooves off the floor that holds the magnets
 KL_BASE_INSERT_MARKING_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;
@@ -47,6 +46,21 @@ KL_BASE_INSERT_OVAL_SHAPE_EXPONENT = 2;                           // a true elli
 KL_BASE_INSERT_LABEL_SIZE = 5;
 KL_BASE_INSERT_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;  // around and above the nub some bases carry inside their hollow
 KL_BASES = import("../../../data/bases.json");
+KL_MATERIALS = import("../../../data/materials.json");
+
+/**
+ * 🔎 material_shrink function
+ *
+ * Returns the fraction the named material in materials.json shrinks by; "none" shrinks by 0.
+ *
+ * Usage:
+ *   material_shrink("Bambu TPU for AMS (68D)")  // 0.01
+ */
+function material_shrink(name) =
+  name == "none" ? 0 :
+  let(_matches = [for (material = KL_MATERIALS.materials) if (material.name == name) material])
+  assert(len(_matches) == 1, str("No material named ", name, " in data/materials.json"))
+  _matches[0].shrink;
 
 /**
  * 🔎 round_base function
@@ -299,7 +313,7 @@ function oval_base_magnet_positions(inner_length, inner_width, magnet_count, mag
  *   inner_nub_diameter (number, default=undef): diameter of a nub in the hollow's centre; undef for none.
  *   inner_nub_height (number, default=undef): height of that nub; the insert gets a recess over it.
  *   fit_clearance (number, default=KL_TOLERANCE): gap left between insert and hollow wall.
- *   shrink_compensation (number, default=0.25): added to the diameter to offset filament shrink; 0.25 fits Bambu TPU for AMS.
+ *   material_shrink (number, default=0): fraction the filament shrinks by; the outline grows so the print keeps fit_clearance.
  *   debug_colors (bool, default=false): color the magnet pockets KL_MARTIAN_RED.
  *   disable_chamfer (bool, default=false): drop the chamfers on both edges and the pocket openings.
  *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
@@ -317,15 +331,15 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT,
   magnet_ring_radius = undef, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
   floor_thickness = KL_BASE_INSERT_FLOOR_THICKNESS, inner_nub_diameter = undef, inner_nub_height = undef,
-  fit_clearance = KL_TOLERANCE, shrink_compensation = KL_BASE_INSERT_SHRINK_COMPENSATION,
+  fit_clearance = KL_TOLERANCE, material_shrink = 0,
   debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
 
   assert(is_num(inner_diameter) && is_num(inner_height), "inner_diameter and inner_height must be measured numbers");
   assert(is_int(magnet_count) && magnet_count >= 1, "magnet_count must be a positive integer");
 
-  _size_offset = shrink_compensation - fit_clearance;
-  _top_diameter = inner_diameter + _size_offset;
-  _bottom_diameter = (is_undef(inner_opening_diameter) ? inner_diameter : inner_opening_diameter) + _size_offset;
+  assert(is_num(material_shrink) && material_shrink >= 0 && material_shrink < 1, "material_shrink must be a fraction from 0 to below 1");
+  _top_diameter = (inner_diameter - fit_clearance) / (1 - material_shrink);
+  _bottom_diameter = ((is_undef(inner_opening_diameter) ? inner_diameter : inner_opening_diameter) - fit_clearance) / (1 - material_shrink);
   _height = max(inner_height, floor_thickness + magnet_height);
   _protrusion = _height - inner_height;
   _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE;
@@ -395,7 +409,7 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
  *   inner_grid (struct, default=undef): ribs across the hollow as bases.json lists them: opening_length, opening_width (between the ribs), rib_width, rib_height.
  *   inner_marks (list, default=undef): groups of moulded marks as bases.json lists them, each a diameter and positions; each mark gets a shallow recess.
  *   fit_clearance (number, default=KL_TOLERANCE): gap left between insert and hollow wall.
- *   shrink_compensation (number, default=0.25): added to length and width to offset filament shrink.
+ *   material_shrink (number, default=0): fraction the filament shrinks by; the outline grows so the print keeps fit_clearance.
  *   label (string, default=undef): text pressed two layers into the tray side, beside the long-axis spoke.
  *   debug_colors (bool, default=false): color pockets, recess and grooves KL_MARTIAN_RED.
  *   disable_chamfer (bool, default=false): drop the chamfers on both edges, the pockets and the recess.
@@ -414,15 +428,15 @@ module oval_base_insert(inner_length, inner_width, inner_height, inner_opening_l
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
   floor_thickness = KL_BASE_INSERT_FLOOR_THICKNESS, inner_nub_diameter = undef, inner_nub_height = undef,
   magnet_positions = undef, inner_grid = undef, inner_marks = undef,
-  fit_clearance = KL_TOLERANCE, shrink_compensation = KL_BASE_INSERT_SHRINK_COMPENSATION, label = undef,
+  fit_clearance = KL_TOLERANCE, material_shrink = 0, label = undef,
   debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
 
   assert(is_num(shape_exponent) && shape_exponent >= 2, "shape_exponent must be 2 (ellipse) or more");
   assert(is_num(inner_length) && is_num(inner_width) && is_num(inner_height), "inner_length, inner_width and inner_height must be measured numbers");
 
-  _size_offset = shrink_compensation - fit_clearance;
-  _top_semi_axes = ([inner_length, inner_width] + [_size_offset, _size_offset]) / 2;
-  _bottom_semi_axes = ([is_undef(inner_opening_length) ? inner_length : inner_opening_length, is_undef(inner_opening_width) ? inner_width : inner_opening_width] + [_size_offset, _size_offset]) / 2;
+  assert(is_num(material_shrink) && material_shrink >= 0 && material_shrink < 1, "material_shrink must be a fraction from 0 to below 1");
+  _top_semi_axes = ([inner_length, inner_width] - [fit_clearance, fit_clearance]) / (2 * (1 - material_shrink));
+  _bottom_semi_axes = ([is_undef(inner_opening_length) ? inner_length : inner_opening_length, is_undef(inner_opening_width) ? inner_width : inner_opening_width] - [fit_clearance, fit_clearance]) / (2 * (1 - material_shrink));
   _height = max(inner_height, floor_thickness + magnet_height);
   _protrusion = _height - inner_height;
   _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE;

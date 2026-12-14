@@ -16,6 +16,7 @@ Follows HomeRacker's [OpenSCAD rules](https://github.com/kellerlabs/homeracker/b
 ## Data
 
 - Base dimensions come from [data/bases.json](../../data/bases.json) via `import()`. Customizer base dropdowns list only fully measured bases, sorted by size; add a base once its measurements land in the JSON.
+- Filament shrink comes from [data/materials.json](../../data/materials.json). Libs default to no shrink; parts files pick a material in a dropdown that repeats the JSON's names.
 - Unmeasured values are `null` (OpenSCAD `undef`); modules assert on them with a message naming what to measure.
 
 ## Constants and Colors

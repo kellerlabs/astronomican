@@ -14,8 +14,10 @@ exponent_start = 2;  // [2:0.05:4]
 exponent_end = 2.4;  // [2:0.05:4]
 // Step between printed exponents
 exponent_step = 0.1;  // [0.05:0.05:0.5]
-// Added to length and width against filament shrink in mm; 0.25 fits Bambu TPU for AMS (68D)
-shrink_compensation = 0.25;  // [-0.3:0.05:0.3]
+// Filament from data/materials.json; the insert grows by its measured shrink, "none" prints at size
+material = "Bambu TPU for AMS (68D)";  // ["none", "Bambu TPU for AMS (68D)"]
+// Shrink of another filament in percent, measured on a test print; 0 takes the material's value
+shrink_percent = 0;  // [0:0.05:3]
 
 /* [Debug Parameters] */
 // Color pockets, recess, grooves and labels
@@ -26,6 +28,7 @@ disable_chamfer = false;  // [false,true]
 /* [Hidden] */
 $fn = 100;
 _base = base_by_name(base);
+_material_shrink = shrink_percent > 0 ? shrink_percent / 100 : material_shrink(material);
 _exponent_range = [min(exponent_start, exponent_end), max(exponent_start, exponent_end)];
 _shape_exponents = [for (exponent = [_exponent_range[0]:exponent_step:_exponent_range[1] + KL_EPSILON]) exponent];
 if (exponent_end < exponent_start)
@@ -40,5 +43,5 @@ ycopies(spacing = _base.inner_opening_width + 5, n = len(_shape_exponents))
       magnet_count = _base.default_magnet_count, floor_thickness = _base.default_floor_thickness,
       inner_nub_diameter = _base.inner_nub_diameter, inner_nub_height = _base.inner_nub_height,
       magnet_positions = _base.magnet_positions, inner_grid = _base.inner_grid, inner_marks = _base.inner_marks,
-      shrink_compensation = shrink_compensation, label = str(exponent), debug_colors = debug_colors, disable_chamfer = disable_chamfer
+      material_shrink = _material_shrink, label = str(exponent), debug_colors = debug_colors, disable_chamfer = disable_chamfer
     );

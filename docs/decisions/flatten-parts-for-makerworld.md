@@ -8,7 +8,7 @@
 
 - MakerWorld's Parametric Model Maker loads BOSL2 only, no other library, and times out after about 30 seconds on hardware slower than a desktop.
 - OpenSCAD reads a file again for every `include`, so a part that pulls a shared library through several models parses it several times.
-- `data/bases.json` reaches the libraries through `import()`, a file MakerWorld does not have.
+- `data/bases.json` and `data/materials.json` reach the libraries through `import()`, a file MakerWorld does not have.
 
 ## 🔧 Decision
 
@@ -20,5 +20,5 @@
 ## 📊 Consequences
 
 - MakerWorld uploads take the flattened file as is.
-- Every change to a library, part or `bases.json` regenerates the flattened files in the same commit.
+- Every change to a library, part or data file regenerates the flattened files in the same commit.
 - Flattening cuts the fine tip bin's 8x8 render from about 24 to 14 seconds; the other bins drop less.

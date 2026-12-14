@@ -13,8 +13,10 @@ inner_diameter = 0;
 inner_opening_diameter = 0;
 // Measured inner height in mm; 0 takes the value from data/bases.json
 inner_height = 0;
-// Added to the diameter against filament shrink in mm; 0.25 fits Bambu TPU for AMS (68D), print a test piece for other filaments
-shrink_compensation = 0.25;  // [-0.3:0.05:0.3]
+// Filament from data/materials.json; the insert grows by its measured shrink, "none" prints at size
+material = "Bambu TPU for AMS (68D)";  // ["none", "Bambu TPU for AMS (68D)"]
+// Shrink of another filament in percent, measured on a test print; 0 takes the material's value
+shrink_percent = 0;  // [0:0.05:3]
 
 /* [Magnets] */
 // Every magnet setting must match the handle top, or the magnets miss each other
@@ -40,6 +42,7 @@ disable_chamfer = false;  // [false,true]
 /* [Hidden] */
 $fn = 100;
 _base = base_by_name(base);
+_material_shrink = shrink_percent > 0 ? shrink_percent / 100 : material_shrink(material);
 _magnet_count = magnet_count > 0 ? magnet_count : _base.default_magnet_count;
 _magnet_ring_fraction = magnet_ring_fraction > 0 ? magnet_ring_fraction : KL_BASE_INSERT_MAGNET_RING_FRACTION;
 _floor_thickness = floor_thickness > 0 ? floor_thickness : _base.default_floor_thickness;
@@ -53,7 +56,7 @@ if (_base.shape == "oval")
     magnet_count = _magnet_count, magnet_diameter = magnet_diameter, magnet_height = magnet_height, magnet_ring_fraction = _magnet_ring_fraction,
     floor_thickness = _floor_thickness, inner_nub_diameter = _base.inner_nub_diameter, inner_nub_height = _base.inner_nub_height,
     magnet_positions = _base.magnet_positions, inner_grid = _base.inner_grid, inner_marks = _base.inner_marks,
-    shrink_compensation = shrink_compensation, debug_colors = debug_colors, disable_chamfer = disable_chamfer
+    material_shrink = _material_shrink, debug_colors = debug_colors, disable_chamfer = disable_chamfer
   ) {
     if (debug_anchors) show_anchors();
   }
@@ -63,7 +66,7 @@ else
     inner_opening_diameter = inner_opening_diameter > 0 ? inner_opening_diameter : _base.inner_opening_diameter,
     magnet_count = _magnet_count, magnet_diameter = magnet_diameter, magnet_height = magnet_height, magnet_ring_fraction = _magnet_ring_fraction,
     floor_thickness = _floor_thickness, inner_nub_diameter = _base.inner_nub_diameter, inner_nub_height = _base.inner_nub_height,
-    shrink_compensation = shrink_compensation, debug_colors = debug_colors, disable_chamfer = disable_chamfer
+    material_shrink = _material_shrink, debug_colors = debug_colors, disable_chamfer = disable_chamfer
   ) {
     if (debug_anchors) show_anchors();
   }

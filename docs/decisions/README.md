@@ -13,4 +13,5 @@ Lightweight records capturing the **why** behind architecture, tooling and workf
 | [oval-base-inserts](oval-base-inserts.md) | 2026-12-08 | Ovals as superellipses with a per-base exponent from a fit gauge; 2 magnets on the long axis or 4 in a cross at ⅔ size, or listed per base; nub recess, grid grooves, mark recesses |
 | [match-colors-to-bambu-lab-pla](match-colors-to-bambu-lab-pla.md) | 2026-12-07 | Shared `KL_` colors use Bambu Lab PLA hex codes; charcoal renders as `#333333` |
 | [name-without-gw-trademarks](name-without-gw-trademarks.md) | 2026-12-07 | Names stay free of GW trademarks and faction names; descriptions only state fit and carry a disclaimer |
+| [read-material-shrink-from-json](read-material-shrink-from-json.md) | 2026-12-14 | `data/materials.json` holds each filament's measured shrink as a fraction; libs default to none, parts pick a material |
 | [read-base-sizes-from-json](read-base-sizes-from-json.md) | 2026-12-07 | `data/bases.json` holds nominal and measured base sizes; OpenSCAD reads it via `import()` |

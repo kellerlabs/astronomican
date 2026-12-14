@@ -22,7 +22,8 @@ A round or oval insert that fills the hollow underside of a miniature base and h
 | `inner_diameter` | `0` | Round bases only: measured inner diameter at the deep end; `0` takes the value from `bases.json` |
 | `inner_opening_diameter` | `0` | Round bases only: measured inner diameter at the open rim; `0` takes the value from `bases.json`. Unmeasured gives a cylinder |
 | `inner_height` | `0` | Measured inner height, also the insert height; `0` takes the value from `bases.json` |
-| `shrink_compensation` | `0.25` | Added to the diameter against filament shrink. `0.25` fits Bambu TPU for AMS (68D); other filaments need a test print |
+| `material` | `"Bambu TPU for AMS (68D)"` | Filament from [materials.json](../../data/materials.json); the insert grows by its measured shrink so the print keeps a 0.2 mm gap. `"none"` prints at size |
+| `shrink_percent` | `0` | Shrink of another filament, measured on a test print; `0` takes the material's value |
 | `magnet_count` | `0` | Round: one magnet sits centred, more spread evenly on a ring, capped at what fits. Oval: 2 on the long axis or 4 in a cross; a base with `magnet_positions` takes exactly that many. `0` takes the base default from `bases.json` |
 | `magnet_diameter` | `6` | Magnet diameter; the pocket adds 0.5 mm |
 | `magnet_height` | `2` | Magnet height |
@@ -59,7 +60,7 @@ The 105x70 settled at 2.1:
 
 ### 🎯 Fit in your filament
 
-Print one insert with `disable_chamfer` ticked, measure its wide face and compare it with `inner_opening_diameter` minus 0.2 mm. Raise `shrink_compensation` by the shortfall, or lower it by the excess. The value stays the same for every base size.
+Print one insert with `material` set to `"none"` and `disable_chamfer` ticked, then measure its wide face. Its shortfall against the modelled size (`inner_opening_diameter` minus 0.2 mm), divided by that size, is the shrink: set it as `shrink_percent`, or add the filament to `materials.json`. A large base gives the most precise value.
 
 ⚠️ Check the console for warnings:
 
@@ -70,7 +71,7 @@ An unmeasured base stops with an error naming the missing value.
 
 ### Geometry
 
-- The insert tapers from the opening to the deep end, each measured diameter minus `KL_TOLERANCE` (0.2 mm) plus `shrink_compensation`. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
+- The insert tapers from the opening to the deep end, each measured diameter minus `KL_TOLERANCE` (0.2 mm), scaled up by the material's shrink. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
 - Oval outlines are superellipses: exponent 2 is a true ellipse, higher values fill the shoulders. Each base stores its exponent as `inner_shape_exponent` in `bases.json`, 2 when unset, with `inner_shape_exponent_note` saying whether it was measured. Ovals taper from the measured opening to the deep end. Their magnets sit on an ellipse at 2/3 of the inner length and width, through `oval_magnet_layout()`.
 - Magnet pockets open toward the model and reach down to the floor, so magnets sit as close to the tray as `floor_thickness` allows.
 - A nub in the hollow's centre, listed in `bases.json`, gets a recess 0.2 mm larger all round, so the insert sits flush. Magnets keep clear of it: a single magnet becomes two on a ring, a ring on the nub widens, both with a warning.
@@ -125,6 +126,7 @@ scadm export-png models/base_insert/parts/oval_fit_gauge.scad --colorscheme Meta
 ## 📚 References
 
 - [bases.json](../../data/bases.json): base sizes from the Warhammer Event Companion's Base Size Guide, plus measured inner dimensions
+- [materials.json](../../data/materials.json): measured filament shrink
 - [read-base-sizes-from-json](../../docs/decisions/read-base-sizes-from-json.md)
 - [magnet-interface-for-painting-handles](../../docs/decisions/magnet-interface-for-painting-handles.md)
 - [oval-base-inserts](../../docs/decisions/oval-base-inserts.md)
