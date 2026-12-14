@@ -32,6 +32,11 @@ assert(approx(magnet_layout(59.85, 3), [3, 19.95]));  // 60mm base at 2/3
 assert(approx(magnet_layout(59.85, 20), [14, 19.95]));
 assert(approx(magnet_layout(59.85, 13, magnet_ring_radius = 15), [10, 15]));
 assert(approx(magnet_layout(59.85, 3, ring_fraction = 0.5), [3, 14.9625]));
+// A nub moves one magnet onto a ring of two and widens a ring on it to nub radius + clearance + pocket radius
+assert(approx(magnet_layout(74.1, 1, inner_nub_diameter = 6), [2, 24.7]));
+assert(approx(magnet_layout(74.1, 3, inner_nub_diameter = 6, ring_fraction = 0.05), [3, 3 + 0.2 + 3.25]));
+assert(approx(magnet_layout(74.1, 3, magnet_ring_radius = 4, inner_nub_diameter = 6), [3, 6.45]));
+assert(approx(magnet_layout(74.1, 3, inner_nub_diameter = 6), magnet_layout(74.1, 3)));
 
 // Oval lookups and Customizer names
 assert(oval_base(60, 35.5).inner_nub_height == 0.82);

@@ -60,7 +60,7 @@ The 105x70 settled at 2.1:
 
 ### 🎯 Fit in your filament
 
-Print one insert with `material` set to `"none"` and `disable_chamfer` ticked, then measure its wide face. Its shortfall against the modelled size (`inner_opening_diameter` minus 0.2 mm), divided by that size, is the shrink: set it as `shrink_percent`, or add the filament to `materials.json`. A large base gives the most precise value.
+Print one insert with `material` set to `"none"` and `disable_chamfer` ticked, then measure its wide face. Its shortfall against the modelled size (`inner_opening_diameter` minus 0.2 mm), divided by that size, is the shrink: times 100 it goes into `shrink_percent`, as a fraction into `materials.json`. A large base gives the most precise value.
 
 ⚠️ Check the console for warnings:
 

@@ -142,6 +142,7 @@ function _painting_handle_vnf_copies(vnf, offsets) =
  *   magnet_height (number, default=2): magnet height up to 2mm, which the fixed disc thickness holds; the pocket adds one layer for its sagging ceiling.
  *   magnet_ring_radius (number, default=undef): explicit ring radius for magnet_count > 1; must match the insert.
  *   magnet_ring_fraction (number, default=2/3): ring radius as a fraction of the inner radius; must match the insert.
+ *   inner_nub_diameter (number, default=undef): diameter of a nub in the hollow's centre, which moves the insert's magnets; must match the insert.
  *   debug_colors (bool, default=false): color the disc KL_INFANTRY_GREEN, the transition KL_SPACE_NAVY_BLUE, and pockets, socket and lockpin holes KL_MARTIAN_RED.
  *   disable_chamfer (bool, default=false): drop the disc and pocket chamfers.
  *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
@@ -157,7 +158,7 @@ function _painting_handle_vnf_copies(vnf, offsets) =
  */
 module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magnet_count = 1,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT,
-  magnet_ring_radius = undef, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
+  magnet_ring_radius = undef, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, inner_nub_diameter = undef,
   debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
 
   assert(is_num(inner_diameter), "inner_diameter must be a measured number");
@@ -165,11 +166,13 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
   assert(is_undef(inner_opening_diameter) || inner_opening_diameter >= inner_diameter, "inner_opening_diameter must not be smaller than inner_diameter");
 
   _radius = ((is_undef(inner_opening_diameter) ? inner_diameter : inner_opening_diameter) - KL_TOLERANCE) / 2;
-  _layout = magnet_layout(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction);
+  _layout = magnet_layout(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction, inner_nub_diameter);
+  _requested_count = !is_undef(inner_nub_diameter) && magnet_count == 1 ? 2 : magnet_count;
+  magnet_layout_nub_warnings(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction, inner_nub_diameter);
 
   assert(_layout[0] >= 1, str("A ", inner_diameter, "mm hollow is too small for a ", magnet_diameter, "mm magnet"));
-  if (magnet_count > _layout[0])
-    echo(str("WARNING: a ", inner_diameter, "mm hollow fits at most ", _layout[0], " magnets of ", magnet_diameter, "mm on a ", _layout[1], "mm ring, rendering ", _layout[0], " instead of ", magnet_count));
+  if (_requested_count > _layout[0])
+    echo(str("WARNING: a ", inner_diameter, "mm hollow fits at most ", _layout[0], " magnets of ", magnet_diameter, "mm on a ", _layout[1], "mm ring, rendering ", _layout[0], " instead of ", _requested_count));
 
   _painting_handle_top([_radius, _radius], 2, magnet_positions(_layout[0], _layout[1]), magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
 }

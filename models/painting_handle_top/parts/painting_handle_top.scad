@@ -52,7 +52,7 @@ else
     inner_diameter = inner_diameter > 0 ? inner_diameter : _base.inner_diameter,
     inner_opening_diameter = inner_opening_diameter > 0 ? inner_opening_diameter : _base.inner_opening_diameter,
     magnet_count = _magnet_count, magnet_diameter = magnet_diameter, magnet_height = magnet_height, magnet_ring_fraction = _magnet_ring_fraction,
-    debug_colors = debug_colors, disable_chamfer = disable_chamfer
+    inner_nub_diameter = _base.inner_nub_diameter, debug_colors = debug_colors, disable_chamfer = disable_chamfer
   ) {
     if (debug_anchors) show_anchors();
   }

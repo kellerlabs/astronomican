@@ -136,6 +136,14 @@ function max_magnets_on_ring(ring_radius, pocket_spacing) =
   : pocket_spacing > 2 * ring_radius ? 1
   : floor(180 / asin(pocket_spacing / (2 * ring_radius)));
 
+// Largest ring radius whose pockets keep the minimum wall to the chamfered edge
+function _magnet_max_ring_radius(inner_diameter, magnet_diameter) =
+  (inner_diameter - KL_TOLERANCE) / 2 - (magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE) / 2 - 2 * KL_BASE_INSERT_CHAMFER - KL_BASE_INSERT_MIN_WALL;
+
+// Ring radius before a nub widens it: the explicit radius, else ring_fraction of the inner radius capped by the wall
+function _magnet_ring_radius(inner_diameter, magnet_diameter, magnet_ring_radius, ring_fraction) =
+  is_undef(magnet_ring_radius) ? min(ring_fraction * inner_diameter / 2, _magnet_max_ring_radius(inner_diameter, magnet_diameter)) : magnet_ring_radius;
+
 /**
  * 🧲 magnet_layout function
  *
@@ -143,6 +151,7 @@ function max_magnets_on_ring(ring_radius, pocket_spacing) =
  * Depends only on the measured inner diameter and the magnets, never on print tuning, so glued inserts keep matching.
  * The ring sits at ring_fraction of the inner radius, capped where the wall to the chamfered edge gets thinner than the minimum.
  * magnet_count drops to what fits on the ring; one magnet sits centred.
+ * A nub moves a single magnet onto a ring of two and widens a ring that sits on it.
  *
  * Parameters:
  *   inner_diameter (number): measured inner diameter of the base hollow, smallest value of the tapered wall.
@@ -150,24 +159,46 @@ function max_magnets_on_ring(ring_radius, pocket_spacing) =
  *   magnet_diameter (number, default=6): magnet diameter.
  *   magnet_ring_radius (number, default=undef): explicit ring radius; every mating part needs the same value.
  *   ring_fraction (number, default=2/3): ring radius as a fraction of the inner radius.
+ *   inner_nub_diameter (number, default=undef): diameter of a nub in the hollow's centre; undef for none.
  *
  * Usage:
  *   magnet_layout(59.85, 3)  // [3, 19.95]
+ *   magnet_layout(74.1, 1, inner_nub_diameter = 6)  // [2, 24.7]
  */
 function magnet_layout(inner_diameter, magnet_count, magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER,
-  magnet_ring_radius = undef, ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION) =
+  magnet_ring_radius = undef, ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, inner_nub_diameter = undef) =
   let(
     _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE,
+    _nub_clear_radius = is_undef(inner_nub_diameter) ? 0 : inner_nub_diameter / 2 + KL_BASE_INSERT_NUB_CLEARANCE + _hole_diameter / 2,
     _pocket_spacing = _hole_diameter + 2 * KL_BASE_INSERT_CHAMFER + KL_BASE_INSERT_MIN_WALL,  // wall measured between chamfered pocket mouths
-    _max_ring_radius = (inner_diameter - KL_TOLERANCE) / 2 - _hole_diameter / 2 - 2 * KL_BASE_INSERT_CHAMFER - KL_BASE_INSERT_MIN_WALL,
-    _ring_radius = is_undef(magnet_ring_radius) ? min(ring_fraction * inner_diameter / 2, _max_ring_radius) : magnet_ring_radius,
+    _max_ring_radius = _magnet_max_ring_radius(inner_diameter, magnet_diameter),
+    _ring_radius = max(_nub_clear_radius, _magnet_ring_radius(inner_diameter, magnet_diameter, magnet_ring_radius, ring_fraction)),
     _max_count = _max_ring_radius < 0 ? 0 : max_magnets_on_ring(_ring_radius, _pocket_spacing),
-    _count = min(magnet_count, _max_count)
+    _count = min(is_undef(inner_nub_diameter) || magnet_count != 1 ? magnet_count : 2, _max_count)
   )
   assert(is_num(inner_diameter), "inner_diameter must be a measured number, add it to data/bases.json")
   assert(_count < 2 || _ring_radius <= _max_ring_radius, str("Magnet pockets don't fit on a ", _ring_radius, "mm ring inside a ", inner_diameter, "mm hollow"))
   assert(_count < 2 || 2 * _ring_radius * sin(180 / _count) >= _pocket_spacing, str(_count, " magnets overlap on a ", _ring_radius, "mm ring"))
   [_count, _count == 1 ? 0 : _ring_radius];
+
+/**
+ * ⚠️ magnet_layout_nub_warnings module
+ *
+ * Echoes a warning for each change a nub makes to magnet_layout(): a single magnet moved onto a ring of two, a ring widened off the nub.
+ * Takes the same arguments as magnet_layout().
+ *
+ * Usage:
+ *   magnet_layout_nub_warnings(74.1, 1, inner_nub_diameter = 6);
+ */
+module magnet_layout_nub_warnings(inner_diameter, magnet_count, magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER,
+  magnet_ring_radius = undef, ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, inner_nub_diameter = undef) {
+  _plain_ring_radius = _magnet_ring_radius(inner_diameter, magnet_diameter, magnet_ring_radius, ring_fraction);
+  _layout = magnet_layout(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, ring_fraction, inner_nub_diameter);
+  if (!is_undef(inner_nub_diameter) && magnet_count == 1 && _layout[0] > 1)
+    echo(str("WARNING: a magnet can't sit on the ", inner_nub_diameter, "mm nub, rendering 2 magnets on a ring instead of 1"));
+  if (!is_undef(inner_nub_diameter) && _layout[1] > _plain_ring_radius)
+    echo(str("WARNING: a ", _plain_ring_radius, "mm magnet ring sits on the nub, widened to ", _layout[1], "mm"));
+}
 
 /**
  * 🥚 superellipse function
@@ -346,18 +377,12 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
   _hole_depth = _height - floor_thickness;
   _chamfer = disable_chamfer ? 0 : KL_BASE_INSERT_CHAMFER;
   _nub = !is_undef(inner_nub_diameter) && !is_undef(inner_nub_height);
-  // Magnets keep clear of a nub: a single one moves onto a ring of two, a ring inside the nub's reach grows to clear it
-  _nub_clear_radius = _nub ? inner_nub_diameter / 2 + KL_BASE_INSERT_NUB_CLEARANCE + _hole_diameter / 2 : 0;
-  _requested_count = _nub && magnet_count == 1 ? 2 : magnet_count;
-  _requested_layout = magnet_layout(inner_diameter, _requested_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction);
-  _layout = _requested_layout[1] < _nub_clear_radius ? magnet_layout(inner_diameter, _requested_count, magnet_diameter, _nub_clear_radius) : _requested_layout;
+  _layout = magnet_layout(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction, _nub ? inner_nub_diameter : undef);
   _magnet_count = _layout[0];
   _ring_radius = _layout[1];
   _positions = magnet_positions(_magnet_count, _ring_radius);
-  if (_requested_count > magnet_count)
-    echo(str("WARNING: a magnet can't sit on the ", inner_nub_diameter, "mm nub, rendering 2 magnets on a ring instead of 1"));
-  if (_requested_layout[1] < _nub_clear_radius)
-    echo(str("WARNING: a ", _requested_layout[1], "mm magnet ring sits on the nub, widened to ", _nub_clear_radius, "mm"));
+  _requested_count = _nub && magnet_count == 1 ? 2 : magnet_count;
+  if (_nub) magnet_layout_nub_warnings(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction, inner_nub_diameter);
 
   assert(_bottom_diameter >= _top_diameter, "inner_opening_diameter must not be smaller than inner_diameter");
   assert(_magnet_count >= 1, str("A ", inner_diameter, "mm hollow is too small for a ", magnet_diameter, "mm magnet"));

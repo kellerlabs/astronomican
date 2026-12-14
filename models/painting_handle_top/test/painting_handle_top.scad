@@ -31,7 +31,10 @@ assert(max([for (angle = [0:0.5:360]) painting_handle_top_socket_radius(angle)])
 // Every measured base renders with its default magnets, matching the insert's layout; 25mm with a transition
 for (i = [0:5]) let(_base = round_base([25, 32, 40, 50, 60, 80][i]))
   right([0, 35, 80, 135, 200, 290][i])
-    painting_handle_top(inner_diameter = _base.inner_diameter, inner_opening_diameter = _base.inner_opening_diameter, magnet_count = _base.default_magnet_count);
+    painting_handle_top(inner_diameter = _base.inner_diameter, inner_opening_diameter = _base.inner_opening_diameter, magnet_count = _base.default_magnet_count, inner_nub_diameter = _base.inner_nub_diameter);
+
+// A single magnet over the 80mm base's nub moves onto a ring of two like the insert's, with a warning
+back(80) right(100) painting_handle_top(inner_diameter = 74.1, inner_opening_diameter = 76, magnet_count = 1, inner_nub_diameter = 6);
 
 // Unmeasured opening uses the inner diameter; debug colors, no chamfers
 back(80) painting_handle_top(inner_diameter = 59.85, magnet_count = 4, debug_colors = true, disable_chamfer = true);
