@@ -6,7 +6,7 @@ include <../lib/painting_handle_top.scad>
 
 /* [Base] */
 // Base: diameter for round bases, length x width for ovals, all in mm; lists the fully measured bases
-base = "25";  // ["25", "32", "40", "50", "60", "60x35.5", "105x70"]
+base = "25";  // ["25", "32", "40", "50", "60", "80", "60x35.5", "105x70"]
 // Round bases only: measured inner diameter at the deep end in mm; 0 takes the value from data/bases.json
 inner_diameter = 0;
 // Round bases only: measured inner diameter at the open rim in mm; 0 takes the value from data/bases.json, inner_diameter if unmeasured
@@ -52,7 +52,7 @@ else
     inner_diameter = inner_diameter > 0 ? inner_diameter : _base.inner_diameter,
     inner_opening_diameter = inner_opening_diameter > 0 ? inner_opening_diameter : _base.inner_opening_diameter,
     magnet_count = _magnet_count, magnet_diameter = magnet_diameter, magnet_height = magnet_height, magnet_ring_fraction = _magnet_ring_fraction,
-    debug_colors = debug_colors, disable_chamfer = disable_chamfer
+    inner_nub_diameter = _base.inner_nub_diameter, debug_colors = debug_colors, disable_chamfer = disable_chamfer
   ) {
     if (debug_anchors) show_anchors();
   }

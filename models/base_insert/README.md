@@ -22,7 +22,8 @@ A round or oval insert that fills the hollow underside of a miniature base and h
 | `inner_diameter` | `0` | Round bases only: measured inner diameter at the deep end; `0` takes the value from `bases.json` |
 | `inner_opening_diameter` | `0` | Round bases only: measured inner diameter at the open rim; `0` takes the value from `bases.json`. Unmeasured gives a cylinder |
 | `inner_height` | `0` | Measured inner height, also the insert height; `0` takes the value from `bases.json` |
-| `shrink_compensation` | `0.25` | Added to the diameter against filament shrink. `0.25` fits Bambu TPU for AMS (68D); other filaments need a test print |
+| `material` | `"Bambu TPU for AMS (68D)"` | Filament from [materials.json](../../data/materials.json); the insert grows by its measured shrink so the print keeps a 0.2 mm gap. `"none"` prints at size |
+| `shrink_percent` | `0` | Shrink of another filament, measured on a test print; `0` takes the material's value |
 | `magnet_count` | `0` | Round: one magnet sits centred, more spread evenly on a ring, capped at what fits. Oval: 2 on the long axis or 4 in a cross; a base with `magnet_positions` takes exactly that many. `0` takes the base default from `bases.json` |
 | `magnet_diameter` | `6` | Magnet diameter; the pocket adds 0.5 mm |
 | `magnet_height` | `2` | Magnet height |
@@ -59,21 +60,21 @@ The 105x70 settled at 2.1:
 
 ### 🎯 Fit in your filament
 
-Print one insert with `disable_chamfer` ticked, measure its wide face and compare it with `inner_opening_diameter` minus 0.2 mm. Raise `shrink_compensation` by the shortfall, or lower it by the excess. The value stays the same for every base size.
+Print one insert with `material` set to `"none"` and `disable_chamfer` ticked, then measure its wide face. Its shortfall against the modelled size (`inner_opening_diameter` minus 0.2 mm), divided by that size, is the shrink: times 100 it goes into `shrink_percent`, as a fraction into `materials.json`. A large base gives the most precise value.
 
 ⚠️ Check the console for warnings:
 
-- A magnet count above what fits on the ring renders the maximum instead: 3 on a 25 mm base, 5 on a 32 mm base, 8 on a 40 mm base, 10 on a 50 mm base, 14 on a 60 mm base.
+- A magnet count above what fits on the ring renders the maximum instead: 3 on a 25 mm base, 5 on a 32 mm base, 8 on a 40 mm base, 10 on a 50 mm base, 14 on a 60 mm base, 18 on an 80 mm base.
 - Floor plus magnet taller than the hollow sticks out below the base rim, so the model stands on the insert. The 25 mm base (2.5 mm hollow) takes at most a 0.4 mm floor under a 2 mm magnet.
 
 An unmeasured base stops with an error naming the missing value.
 
 ### Geometry
 
-- The insert tapers from the opening to the deep end, each measured diameter minus `KL_TOLERANCE` (0.2 mm) plus `shrink_compensation`. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
+- The insert tapers from the opening to the deep end, each measured diameter minus `KL_TOLERANCE` (0.2 mm), scaled up by the material's shrink. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
 - Oval outlines are superellipses: exponent 2 is a true ellipse, higher values fill the shoulders. Each base stores its exponent as `inner_shape_exponent` in `bases.json`, 2 when unset, with `inner_shape_exponent_note` saying whether it was measured. Ovals taper from the measured opening to the deep end. Their magnets sit on an ellipse at 2/3 of the inner length and width, through `oval_magnet_layout()`.
 - Magnet pockets open toward the model and reach down to the floor, so magnets sit as close to the tray as `floor_thickness` allows.
-- A nub in the hollow's centre, listed in `bases.json`, gets a recess 0.2 mm larger all round, so the insert sits flush.
+- A nub in the hollow's centre, listed in `bases.json`, gets a recess 0.2 mm larger all round, so the insert sits flush. Magnets keep clear of it: a single magnet becomes two on a ring, a ring on the nub widens, both with a warning.
 - Ribs across the hollow (`inner_grid`: the opening between them, rib width and height) get grooves 0.2 mm larger all round, running wall to wall. Magnets under a rib stop the render with an error.
 - Moulded marks (`inner_marks`, groups of one diameter each) get two-layer recesses 0.2 mm larger all round, so marks standing slightly proud don't lift the insert. A mark may share its centre with a magnet; the 105x70 lists its 6 mm marks so they stay recessed under magnets smaller than the marks.
 - A base with `magnet_positions` puts its magnets there in place of the ellipse. The 105x70 lists its four 6 mm moulded marks beside the grid, clear of the ribs; its two 8.5 mm marks get recesses.
@@ -112,6 +113,8 @@ Test prints in Bambu TPU for AMS for 60, 32 and 25 mm bases:
 | ![Grooves on a 60 mm insert](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_60_magnet_markings.jpg) | ![Nub in a 60x35.5 oval base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_60x35_hollow_with_nub.jpg) | ![Oval insert with its nub recess](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_60x35_nub_recess_next_to_martian_lead_infantryman.jpg) |
 | **105x70 insert next to the base underside** | **105x70 insert in its base, marks on top** | |
 | ![105x70 insert next to the base underside](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_105x70_magnets_set_next_to_base_underside.jpg) | ![105x70 insert in its base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_105x70_in_base_with_markings.jpg) | |
+| **80 mm insert with 1 % shrink compensation in its base** | **Same insert, turned** | |
+| ![80 mm insert in its base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_80_shrink_compensated_in_base.jpg) | ![80 mm insert in its base, turned](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_80_shrink_compensated_in_base_turned.jpg) | |
 
 To generate or refresh previews:
 
@@ -125,6 +128,7 @@ scadm export-png models/base_insert/parts/oval_fit_gauge.scad --colorscheme Meta
 ## 📚 References
 
 - [bases.json](../../data/bases.json): base sizes from the Warhammer Event Companion's Base Size Guide, plus measured inner dimensions
+- [materials.json](../../data/materials.json): measured filament shrink
 - [read-base-sizes-from-json](../../docs/decisions/read-base-sizes-from-json.md)
 - [magnet-interface-for-painting-handles](../../docs/decisions/magnet-interface-for-painting-handles.md)
 - [oval-base-inserts](../../docs/decisions/oval-base-inserts.md)

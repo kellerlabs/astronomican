@@ -35,7 +35,6 @@ KL_BASE_INSERT_MAGNET_RING_FRACTION = 2 / 3;                    // of the measur
 KL_BASE_INSERT_FLOOR_THICKNESS = KL_PRINTING_LAYER_HEIGHT * 2;  // sets the pull force toward the tray
 KL_BASE_INSERT_MIN_WALL = KL_PRINTING_LAYER_WIDTH * 3;
 KL_BASE_INSERT_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
-KL_BASE_INSERT_SHRINK_COMPENSATION = 0.25;  // Bambu TPU for AMS (68D) prints inserts 0.25mm under size
 KL_BASE_INSERT_MARKING_WIDTH = 1;
 KL_BASE_INSERT_MARKING_GAP = 1;  // keeps the grooves off the floor that holds the magnets
 KL_BASE_INSERT_MARKING_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;
@@ -47,6 +46,21 @@ KL_BASE_INSERT_OVAL_SHAPE_EXPONENT = 2;                           // a true elli
 KL_BASE_INSERT_LABEL_SIZE = 5;
 KL_BASE_INSERT_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;  // around and above the nub some bases carry inside their hollow
 KL_BASES = import("../../../data/bases.json");
+KL_MATERIALS = import("../../../data/materials.json");
+
+/**
+ * 🔎 material_shrink function
+ *
+ * Returns the fraction the named material in materials.json shrinks by; "none" shrinks by 0.
+ *
+ * Usage:
+ *   material_shrink("Bambu TPU for AMS (68D)")  // 0.01
+ */
+function material_shrink(name) =
+  name == "none" ? 0 :
+  let(_matches = [for (material = KL_MATERIALS.materials) if (material.name == name) material])
+  assert(len(_matches) == 1, str("No material named ", name, " in data/materials.json"))
+  _matches[0].shrink;
 
 /**
  * 🔎 round_base function
@@ -122,6 +136,14 @@ function max_magnets_on_ring(ring_radius, pocket_spacing) =
   : pocket_spacing > 2 * ring_radius ? 1
   : floor(180 / asin(pocket_spacing / (2 * ring_radius)));
 
+// Largest ring radius whose pockets keep the minimum wall to the chamfered edge
+function _magnet_max_ring_radius(inner_diameter, magnet_diameter) =
+  (inner_diameter - KL_TOLERANCE) / 2 - (magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE) / 2 - 2 * KL_BASE_INSERT_CHAMFER - KL_BASE_INSERT_MIN_WALL;
+
+// Ring radius before a nub widens it: the explicit radius, else ring_fraction of the inner radius capped by the wall
+function _magnet_ring_radius(inner_diameter, magnet_diameter, magnet_ring_radius, ring_fraction) =
+  is_undef(magnet_ring_radius) ? min(ring_fraction * inner_diameter / 2, _magnet_max_ring_radius(inner_diameter, magnet_diameter)) : magnet_ring_radius;
+
 /**
  * 🧲 magnet_layout function
  *
@@ -129,6 +151,7 @@ function max_magnets_on_ring(ring_radius, pocket_spacing) =
  * Depends only on the measured inner diameter and the magnets, never on print tuning, so glued inserts keep matching.
  * The ring sits at ring_fraction of the inner radius, capped where the wall to the chamfered edge gets thinner than the minimum.
  * magnet_count drops to what fits on the ring; one magnet sits centred.
+ * A nub moves a single magnet onto a ring of two and widens a ring that sits on it.
  *
  * Parameters:
  *   inner_diameter (number): measured inner diameter of the base hollow, smallest value of the tapered wall.
@@ -136,24 +159,46 @@ function max_magnets_on_ring(ring_radius, pocket_spacing) =
  *   magnet_diameter (number, default=6): magnet diameter.
  *   magnet_ring_radius (number, default=undef): explicit ring radius; every mating part needs the same value.
  *   ring_fraction (number, default=2/3): ring radius as a fraction of the inner radius.
+ *   inner_nub_diameter (number, default=undef): diameter of a nub in the hollow's centre; undef for none.
  *
  * Usage:
  *   magnet_layout(59.85, 3)  // [3, 19.95]
+ *   magnet_layout(74.1, 1, inner_nub_diameter = 6)  // [2, 24.7]
  */
 function magnet_layout(inner_diameter, magnet_count, magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER,
-  magnet_ring_radius = undef, ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION) =
+  magnet_ring_radius = undef, ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, inner_nub_diameter = undef) =
   let(
     _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE,
+    _nub_clear_radius = is_undef(inner_nub_diameter) ? 0 : inner_nub_diameter / 2 + KL_BASE_INSERT_NUB_CLEARANCE + _hole_diameter / 2,
     _pocket_spacing = _hole_diameter + 2 * KL_BASE_INSERT_CHAMFER + KL_BASE_INSERT_MIN_WALL,  // wall measured between chamfered pocket mouths
-    _max_ring_radius = (inner_diameter - KL_TOLERANCE) / 2 - _hole_diameter / 2 - 2 * KL_BASE_INSERT_CHAMFER - KL_BASE_INSERT_MIN_WALL,
-    _ring_radius = is_undef(magnet_ring_radius) ? min(ring_fraction * inner_diameter / 2, _max_ring_radius) : magnet_ring_radius,
+    _max_ring_radius = _magnet_max_ring_radius(inner_diameter, magnet_diameter),
+    _ring_radius = max(_nub_clear_radius, _magnet_ring_radius(inner_diameter, magnet_diameter, magnet_ring_radius, ring_fraction)),
     _max_count = _max_ring_radius < 0 ? 0 : max_magnets_on_ring(_ring_radius, _pocket_spacing),
-    _count = min(magnet_count, _max_count)
+    _count = min(is_undef(inner_nub_diameter) || magnet_count != 1 ? magnet_count : 2, _max_count)
   )
   assert(is_num(inner_diameter), "inner_diameter must be a measured number, add it to data/bases.json")
   assert(_count < 2 || _ring_radius <= _max_ring_radius, str("Magnet pockets don't fit on a ", _ring_radius, "mm ring inside a ", inner_diameter, "mm hollow"))
   assert(_count < 2 || 2 * _ring_radius * sin(180 / _count) >= _pocket_spacing, str(_count, " magnets overlap on a ", _ring_radius, "mm ring"))
   [_count, _count == 1 ? 0 : _ring_radius];
+
+/**
+ * ⚠️ magnet_layout_nub_warnings module
+ *
+ * Echoes a warning for each change a nub makes to magnet_layout(): a single magnet moved onto a ring of two, a ring widened off the nub.
+ * Takes the same arguments as magnet_layout().
+ *
+ * Usage:
+ *   magnet_layout_nub_warnings(74.1, 1, inner_nub_diameter = 6);
+ */
+module magnet_layout_nub_warnings(inner_diameter, magnet_count, magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER,
+  magnet_ring_radius = undef, ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, inner_nub_diameter = undef) {
+  _plain_ring_radius = _magnet_ring_radius(inner_diameter, magnet_diameter, magnet_ring_radius, ring_fraction);
+  _layout = magnet_layout(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, ring_fraction, inner_nub_diameter);
+  if (!is_undef(inner_nub_diameter) && magnet_count == 1 && _layout[0] > 1)
+    echo(str("WARNING: a magnet can't sit on the ", inner_nub_diameter, "mm nub, rendering 2 magnets on a ring instead of 1"));
+  if (!is_undef(inner_nub_diameter) && _layout[1] > _plain_ring_radius)
+    echo(str("WARNING: a ", _plain_ring_radius, "mm magnet ring sits on the nub, widened to ", _layout[1], "mm"));
+}
 
 /**
  * 🥚 superellipse function
@@ -299,7 +344,7 @@ function oval_base_magnet_positions(inner_length, inner_width, magnet_count, mag
  *   inner_nub_diameter (number, default=undef): diameter of a nub in the hollow's centre; undef for none.
  *   inner_nub_height (number, default=undef): height of that nub; the insert gets a recess over it.
  *   fit_clearance (number, default=KL_TOLERANCE): gap left between insert and hollow wall.
- *   shrink_compensation (number, default=0.25): added to the diameter to offset filament shrink; 0.25 fits Bambu TPU for AMS.
+ *   material_shrink (number, default=0): fraction the filament shrinks by; the outline grows so the print keeps fit_clearance.
  *   debug_colors (bool, default=false): color the magnet pockets KL_MARTIAN_RED.
  *   disable_chamfer (bool, default=false): drop the chamfers on both edges and the pocket openings.
  *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
@@ -317,29 +362,32 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT,
   magnet_ring_radius = undef, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
   floor_thickness = KL_BASE_INSERT_FLOOR_THICKNESS, inner_nub_diameter = undef, inner_nub_height = undef,
-  fit_clearance = KL_TOLERANCE, shrink_compensation = KL_BASE_INSERT_SHRINK_COMPENSATION,
+  fit_clearance = KL_TOLERANCE, material_shrink = 0,
   debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
 
   assert(is_num(inner_diameter) && is_num(inner_height), "inner_diameter and inner_height must be measured numbers");
   assert(is_int(magnet_count) && magnet_count >= 1, "magnet_count must be a positive integer");
 
-  _size_offset = shrink_compensation - fit_clearance;
-  _top_diameter = inner_diameter + _size_offset;
-  _bottom_diameter = (is_undef(inner_opening_diameter) ? inner_diameter : inner_opening_diameter) + _size_offset;
+  assert(is_num(material_shrink) && material_shrink >= 0 && material_shrink < 1, "material_shrink must be a fraction from 0 to below 1");
+  _top_diameter = (inner_diameter - fit_clearance) / (1 - material_shrink);
+  _bottom_diameter = ((is_undef(inner_opening_diameter) ? inner_diameter : inner_opening_diameter) - fit_clearance) / (1 - material_shrink);
   _height = max(inner_height, floor_thickness + magnet_height);
   _protrusion = _height - inner_height;
   _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE;
   _hole_depth = _height - floor_thickness;
   _chamfer = disable_chamfer ? 0 : KL_BASE_INSERT_CHAMFER;
-  _layout = magnet_layout(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction);
+  _nub = !is_undef(inner_nub_diameter) && !is_undef(inner_nub_height);
+  _layout = magnet_layout(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction, _nub ? inner_nub_diameter : undef);
   _magnet_count = _layout[0];
   _ring_radius = _layout[1];
   _positions = magnet_positions(_magnet_count, _ring_radius);
+  _requested_count = _nub && magnet_count == 1 ? 2 : magnet_count;
+  if (_nub) magnet_layout_nub_warnings(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction, inner_nub_diameter);
 
   assert(_bottom_diameter >= _top_diameter, "inner_opening_diameter must not be smaller than inner_diameter");
   assert(_magnet_count >= 1, str("A ", inner_diameter, "mm hollow is too small for a ", magnet_diameter, "mm magnet"));
-  if (magnet_count > _magnet_count)
-    echo(str("WARNING: a ", inner_diameter, "mm hollow fits at most ", _magnet_count, " magnets of ", magnet_diameter, "mm on a ", _ring_radius, "mm ring, rendering ", _magnet_count, " instead of ", magnet_count));
+  if (_requested_count > _magnet_count)
+    echo(str("WARNING: a ", inner_diameter, "mm hollow fits at most ", _magnet_count, " magnets of ", magnet_diameter, "mm on a ", _ring_radius, "mm ring, rendering ", _magnet_count, " instead of ", _requested_count));
   if (_protrusion > 0)
     echo(str("WARNING: floor and magnet need ", _height, "mm, the insert sticks out ", _protrusion, "mm below the base rim"));
 
@@ -386,7 +434,7 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
  *   inner_grid (struct, default=undef): ribs across the hollow as bases.json lists them: opening_length, opening_width (between the ribs), rib_width, rib_height.
  *   inner_marks (list, default=undef): groups of moulded marks as bases.json lists them, each a diameter and positions; each mark gets a shallow recess.
  *   fit_clearance (number, default=KL_TOLERANCE): gap left between insert and hollow wall.
- *   shrink_compensation (number, default=0.25): added to length and width to offset filament shrink.
+ *   material_shrink (number, default=0): fraction the filament shrinks by; the outline grows so the print keeps fit_clearance.
  *   label (string, default=undef): text pressed two layers into the tray side, beside the long-axis spoke.
  *   debug_colors (bool, default=false): color pockets, recess and grooves KL_MARTIAN_RED.
  *   disable_chamfer (bool, default=false): drop the chamfers on both edges, the pockets and the recess.
@@ -405,15 +453,15 @@ module oval_base_insert(inner_length, inner_width, inner_height, inner_opening_l
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
   floor_thickness = KL_BASE_INSERT_FLOOR_THICKNESS, inner_nub_diameter = undef, inner_nub_height = undef,
   magnet_positions = undef, inner_grid = undef, inner_marks = undef,
-  fit_clearance = KL_TOLERANCE, shrink_compensation = KL_BASE_INSERT_SHRINK_COMPENSATION, label = undef,
+  fit_clearance = KL_TOLERANCE, material_shrink = 0, label = undef,
   debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
 
   assert(is_num(shape_exponent) && shape_exponent >= 2, "shape_exponent must be 2 (ellipse) or more");
   assert(is_num(inner_length) && is_num(inner_width) && is_num(inner_height), "inner_length, inner_width and inner_height must be measured numbers");
 
-  _size_offset = shrink_compensation - fit_clearance;
-  _top_semi_axes = ([inner_length, inner_width] + [_size_offset, _size_offset]) / 2;
-  _bottom_semi_axes = ([is_undef(inner_opening_length) ? inner_length : inner_opening_length, is_undef(inner_opening_width) ? inner_width : inner_opening_width] + [_size_offset, _size_offset]) / 2;
+  assert(is_num(material_shrink) && material_shrink >= 0 && material_shrink < 1, "material_shrink must be a fraction from 0 to below 1");
+  _top_semi_axes = ([inner_length, inner_width] - [fit_clearance, fit_clearance]) / (2 * (1 - material_shrink));
+  _bottom_semi_axes = ([is_undef(inner_opening_length) ? inner_length : inner_opening_length, is_undef(inner_opening_width) ? inner_width : inner_opening_width] - [fit_clearance, fit_clearance]) / (2 * (1 - material_shrink));
   _height = max(inner_height, floor_thickness + magnet_height);
   _protrusion = _height - inner_height;
   _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE;

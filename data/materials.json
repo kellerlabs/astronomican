@@ -1,0 +1,9 @@
+{
+  "materials": [
+    {
+      "name": "Bambu TPU for AMS (68D)",
+      "shrink": 0.01,
+      "shrink_note": "insert outlines printed 1.00% under size on the 80 round, 0.94% and 1.23% on the 105x70 length and width"
+    }
+  ]
+}

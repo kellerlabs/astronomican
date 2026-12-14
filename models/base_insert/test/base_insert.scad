@@ -32,9 +32,16 @@ assert(approx(magnet_layout(59.85, 3), [3, 19.95]));  // 60mm base at 2/3
 assert(approx(magnet_layout(59.85, 20), [14, 19.95]));
 assert(approx(magnet_layout(59.85, 13, magnet_ring_radius = 15), [10, 15]));
 assert(approx(magnet_layout(59.85, 3, ring_fraction = 0.5), [3, 14.9625]));
+// A nub moves one magnet onto a ring of two and widens a ring on it to nub radius + clearance + pocket radius
+assert(approx(magnet_layout(74.1, 1, inner_nub_diameter = 6), [2, 24.7]));
+assert(approx(magnet_layout(74.1, 3, inner_nub_diameter = 6, ring_fraction = 0.05), [3, 3 + 0.2 + 3.25]));
+assert(approx(magnet_layout(74.1, 3, magnet_ring_radius = 4, inner_nub_diameter = 6), [3, 6.45]));
+assert(approx(magnet_layout(74.1, 3, inner_nub_diameter = 6), magnet_layout(74.1, 3)));
 
 // Oval lookups and Customizer names
 assert(oval_base(60, 35.5).inner_nub_height == 0.82);
+assert(round_base(80).inner_nub_diameter == 6 && round_base(80).inner_nub_height == 0.75);
+assert(material_shrink("none") == 0 && material_shrink("Bambu TPU for AMS (68D)") == 0.01);
 assert(oval_base(60, 35.5).inner_shape_exponent == 2.2 && oval_base(90, 52.5).inner_shape_exponent == 2.2);
 assert(base_name(round_base(28.5)) == "28.5" && base_name(oval_base(60, 35.5)) == "60x35.5");
 assert(base_by_name("60x35.5").shape == "oval" && base_by_name("32").diameter == 32);
@@ -71,16 +78,17 @@ assert(approx(superellipse_radius([20, 10], 2.2, 0), 20) && approx(superellipse_
 assert(approx(superellipse_radius([7, 7], 2, 33), 7));
 assert(superellipse_radius([20, 10], 3, 45) > superellipse_radius([20, 10], 2, 45));
 
-// Every measured base renders tapered with its default magnets and floor
-for (i = [0:4]) let(_base = round_base([25, 32, 40, 50, 60][i]))
-  right([0, 30, 65, 110, 170][i])
+// Every measured base renders tapered with its default magnets, floor and nub recess
+for (i = [0:5]) let(_base = round_base([25, 32, 40, 50, 60, 80][i]))
+  right([0, 30, 65, 110, 170, 250][i])
     base_insert(
       inner_diameter = _base.inner_diameter, inner_height = _base.inner_height, inner_opening_diameter = _base.inner_opening_diameter,
-      magnet_count = _base.default_magnet_count, floor_thickness = _base.default_floor_thickness
+      magnet_count = _base.default_magnet_count, floor_thickness = _base.default_floor_thickness,
+      inner_nub_diameter = _base.inner_nub_diameter, inner_nub_height = _base.inner_nub_height
     );
 
-// Unmeasured opening gives a cylinder; debug colors, no chamfers, no shrink compensation
-back(70) base_insert(inner_diameter = 59.85, inner_height = 2.8, magnet_count = 4, debug_colors = true, disable_chamfer = true, shrink_compensation = 0);
+// Unmeasured opening gives a cylinder; debug colors, no chamfers, no shrink
+back(70) base_insert(inner_diameter = 59.85, inner_height = 2.8, magnet_count = 4, debug_colors = true, disable_chamfer = true, material_shrink = 0);
 
 // Too many magnets render the maximum of 3, with a warning
 back(140) base_insert(inner_diameter = 21.38, inner_height = 2.5, inner_opening_diameter = 22.36, magnet_count = 7);
@@ -109,11 +117,19 @@ let(_oval = oval_base(60, 35.5)) {
   );
   back(280) right(70) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height, magnet_count = 4);
   back(330) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height, floor_thickness = 1.2);
-  back(330) right(70) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height, disable_chamfer = true, shrink_compensation = 0);
+  back(330) right(70) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height, disable_chamfer = true, material_shrink = 0);
 }
 
 // A nub recess in a round insert, its magnets on a ring around it
 back(70) right(80) base_insert(inner_diameter = 27.26, inner_height = 2.8, inner_opening_diameter = 28.88, magnet_count = 3, inner_nub_diameter = 4, inner_nub_height = 0.6);
+// A single magnet moves off the nub onto a ring of two, a ring on the nub widens to clear it, both with warnings
+back(500) base_insert(inner_diameter = 74.1, inner_height = 2.75, inner_opening_diameter = 76, magnet_count = 1, inner_nub_diameter = 6, inner_nub_height = 0.75);
+// 1 % shrink grows round and oval outlines
+back(600) base_insert(inner_diameter = 74.1, inner_height = 2.75, inner_opening_diameter = 76, magnet_count = 3, inner_nub_diameter = 6, inner_nub_height = 0.75, material_shrink = 0.01);
+back(600) right(90) let(_oval = oval_base(105, 70)) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height,
+  inner_opening_length = _oval.inner_opening_length, inner_opening_width = _oval.inner_opening_width, shape_exponent = _oval.inner_shape_exponent,
+  magnet_count = _oval.default_magnet_count, magnet_positions = _oval.magnet_positions, inner_grid = _oval.inner_grid, inner_marks = _oval.inner_marks, material_shrink = 0.01);
+back(500) right(90) base_insert(inner_diameter = 74.1, inner_height = 2.75, inner_opening_diameter = 76, magnet_count = 3, magnet_ring_fraction = 0.05, inner_nub_diameter = 6, inner_nub_height = 0.75);
 
 // 105x70: grid grooves, mark recesses and magnets on its listed marks; every oval with a grid or marks renders with them; 4mm magnets leave the 6mm marks recessed
 for (i = [0:2]) let(_oval = oval_base(105, 70))
