@@ -331,15 +331,24 @@ module base_insert(inner_diameter, inner_height, inner_opening_diameter = undef,
   _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE;
   _hole_depth = _height - floor_thickness;
   _chamfer = disable_chamfer ? 0 : KL_BASE_INSERT_CHAMFER;
-  _layout = magnet_layout(inner_diameter, magnet_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction);
+  _nub = !is_undef(inner_nub_diameter) && !is_undef(inner_nub_height);
+  // Magnets keep clear of a nub: a single one moves onto a ring of two, a ring inside the nub's reach grows to clear it
+  _nub_clear_radius = _nub ? inner_nub_diameter / 2 + KL_BASE_INSERT_NUB_CLEARANCE + _hole_diameter / 2 : 0;
+  _requested_count = _nub && magnet_count == 1 ? 2 : magnet_count;
+  _requested_layout = magnet_layout(inner_diameter, _requested_count, magnet_diameter, magnet_ring_radius, magnet_ring_fraction);
+  _layout = _requested_layout[1] < _nub_clear_radius ? magnet_layout(inner_diameter, _requested_count, magnet_diameter, _nub_clear_radius) : _requested_layout;
   _magnet_count = _layout[0];
   _ring_radius = _layout[1];
   _positions = magnet_positions(_magnet_count, _ring_radius);
+  if (_requested_count > magnet_count)
+    echo(str("WARNING: a magnet can't sit on the ", inner_nub_diameter, "mm nub, rendering 2 magnets on a ring instead of 1"));
+  if (_requested_layout[1] < _nub_clear_radius)
+    echo(str("WARNING: a ", _requested_layout[1], "mm magnet ring sits on the nub, widened to ", _nub_clear_radius, "mm"));
 
   assert(_bottom_diameter >= _top_diameter, "inner_opening_diameter must not be smaller than inner_diameter");
   assert(_magnet_count >= 1, str("A ", inner_diameter, "mm hollow is too small for a ", magnet_diameter, "mm magnet"));
-  if (magnet_count > _magnet_count)
-    echo(str("WARNING: a ", inner_diameter, "mm hollow fits at most ", _magnet_count, " magnets of ", magnet_diameter, "mm on a ", _ring_radius, "mm ring, rendering ", _magnet_count, " instead of ", magnet_count));
+  if (_requested_count > _magnet_count)
+    echo(str("WARNING: a ", inner_diameter, "mm hollow fits at most ", _magnet_count, " magnets of ", magnet_diameter, "mm on a ", _ring_radius, "mm ring, rendering ", _magnet_count, " instead of ", _requested_count));
   if (_protrusion > 0)
     echo(str("WARNING: floor and magnet need ", _height, "mm, the insert sticks out ", _protrusion, "mm below the base rim"));
 

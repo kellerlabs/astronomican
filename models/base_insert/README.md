@@ -63,7 +63,7 @@ Print one insert with `disable_chamfer` ticked, measure its wide face and compar
 
 ⚠️ Check the console for warnings:
 
-- A magnet count above what fits on the ring renders the maximum instead: 3 on a 25 mm base, 5 on a 32 mm base, 8 on a 40 mm base, 10 on a 50 mm base, 14 on a 60 mm base.
+- A magnet count above what fits on the ring renders the maximum instead: 3 on a 25 mm base, 5 on a 32 mm base, 8 on a 40 mm base, 10 on a 50 mm base, 14 on a 60 mm base, 18 on an 80 mm base.
 - Floor plus magnet taller than the hollow sticks out below the base rim, so the model stands on the insert. The 25 mm base (2.5 mm hollow) takes at most a 0.4 mm floor under a 2 mm magnet.
 
 An unmeasured base stops with an error naming the missing value.
@@ -73,7 +73,7 @@ An unmeasured base stops with an error naming the missing value.
 - The insert tapers from the opening to the deep end, each measured diameter minus `KL_TOLERANCE` (0.2 mm) plus `shrink_compensation`. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
 - Oval outlines are superellipses: exponent 2 is a true ellipse, higher values fill the shoulders. Each base stores its exponent as `inner_shape_exponent` in `bases.json`, 2 when unset, with `inner_shape_exponent_note` saying whether it was measured. Ovals taper from the measured opening to the deep end. Their magnets sit on an ellipse at 2/3 of the inner length and width, through `oval_magnet_layout()`.
 - Magnet pockets open toward the model and reach down to the floor, so magnets sit as close to the tray as `floor_thickness` allows.
-- A nub in the hollow's centre, listed in `bases.json`, gets a recess 0.2 mm larger all round, so the insert sits flush.
+- A nub in the hollow's centre, listed in `bases.json`, gets a recess 0.2 mm larger all round, so the insert sits flush. Magnets keep clear of it: a single magnet becomes two on a ring, a ring on the nub widens, both with a warning.
 - Ribs across the hollow (`inner_grid`: the opening between them, rib width and height) get grooves 0.2 mm larger all round, running wall to wall. Magnets under a rib stop the render with an error.
 - Moulded marks (`inner_marks`, groups of one diameter each) get two-layer recesses 0.2 mm larger all round, so marks standing slightly proud don't lift the insert. A mark may share its centre with a magnet; the 105x70 lists its 6 mm marks so they stay recessed under magnets smaller than the marks.
 - A base with `magnet_positions` puts its magnets there in place of the ellipse. The 105x70 lists its four 6 mm moulded marks beside the grid, clear of the ribs; its two 8.5 mm marks get recesses.
