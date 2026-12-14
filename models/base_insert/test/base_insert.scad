@@ -124,6 +124,11 @@ let(_oval = oval_base(60, 35.5)) {
 back(70) right(80) base_insert(inner_diameter = 27.26, inner_height = 2.8, inner_opening_diameter = 28.88, magnet_count = 3, inner_nub_diameter = 4, inner_nub_height = 0.6);
 // A single magnet moves off the nub onto a ring of two, a ring on the nub widens to clear it, both with warnings
 back(500) base_insert(inner_diameter = 74.1, inner_height = 2.75, inner_opening_diameter = 76, magnet_count = 1, inner_nub_diameter = 6, inner_nub_height = 0.75);
+// 1 % shrink grows round and oval outlines
+back(600) base_insert(inner_diameter = 74.1, inner_height = 2.75, inner_opening_diameter = 76, magnet_count = 3, inner_nub_diameter = 6, inner_nub_height = 0.75, material_shrink = 0.01);
+back(600) right(90) let(_oval = oval_base(105, 70)) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height,
+  inner_opening_length = _oval.inner_opening_length, inner_opening_width = _oval.inner_opening_width, shape_exponent = _oval.inner_shape_exponent,
+  magnet_count = _oval.default_magnet_count, magnet_positions = _oval.magnet_positions, inner_grid = _oval.inner_grid, inner_marks = _oval.inner_marks, material_shrink = 0.01);
 back(500) right(90) base_insert(inner_diameter = 74.1, inner_height = 2.75, inner_opening_diameter = 76, magnet_count = 3, magnet_ring_fraction = 0.05, inner_nub_diameter = 6, inner_nub_height = 0.75);
 
 // 105x70: grid grooves, mark recesses and magnets on its listed marks; every oval with a grid or marks renders with them; 4mm magnets leave the 6mm marks recessed

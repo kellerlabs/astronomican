@@ -113,6 +113,8 @@ Test prints in Bambu TPU for AMS for 60, 32 and 25 mm bases:
 | ![Grooves on a 60 mm insert](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_60_magnet_markings.jpg) | ![Nub in a 60x35.5 oval base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_60x35_hollow_with_nub.jpg) | ![Oval insert with its nub recess](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_60x35_nub_recess_next_to_martian_lead_infantryman.jpg) |
 | **105x70 insert next to the base underside** | **105x70 insert in its base, marks on top** | |
 | ![105x70 insert next to the base underside](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_105x70_magnets_set_next_to_base_underside.jpg) | ![105x70 insert in its base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_105x70_in_base_with_markings.jpg) | |
+| **80 mm insert with 1 % shrink compensation in its base** | **Same insert, turned** | |
+| ![80 mm insert in its base](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_80_shrink_compensated_in_base.jpg) | ![80 mm insert in its base, turned](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/base_insert_80_shrink_compensated_in_base_turned.jpg) | |
 
 To generate or refresh previews:
 
