@@ -69,6 +69,10 @@ assert(approx(oval_magnet_layout(54.62, 30.16, 2, ring_fraction = 0.05), [2, [4.
 assert(approx(oval_magnet_layout(54.62, 30.16, 4, ring_fraction = 0.05, inner_nub_diameter = 5.44), [4, [6.17, 6.17]]));
 assert(approx(oval_magnet_layout(54.62, 30.16, 4, ring_fraction = 0.3, inner_nub_diameter = 5.44), [4, [54.62 * 0.15, 6.17]]));
 assert(approx(oval_magnet_layout(54.62, 30.16, 2, inner_nub_diameter = 5.44), oval_magnet_layout(54.62, 30.16, 2)));
+// A 4-cross also widens until neighbours clear each other, the long axis first
+assert(approx(oval_magnet_layout(54.62, 30.16, 4, ring_fraction = 0.05), [4, [8.5 / sqrt(2), 8.5 / sqrt(2)]]));
+assert(approx(oval_magnet_layout(54.62, 30.16, 4, magnet_diameter = 8, ring_fraction = 0.05, inner_nub_diameter = 5.44), [4, [10.5 / sqrt(2), 10.5 / sqrt(2)]]));
+assert(approx(oval_magnet_layout(54.62, 30.16, 4, ring_fraction = 0.25), [4, [54.62 / 8, sqrt(8.5 ^ 2 - (54.62 / 8) ^ 2)]]));
 // The 4-cross needs its width magnets clear of the nub, with the 5.25mm edge margin: from a 23.04mm wide hollow
 assert(oval_magnet_layout(54.62, 23.14, 4, inner_nub_diameter = 5.44)[0] == 4);
 assert(oval_magnet_layout(54.62, 22.94, 4, inner_nub_diameter = 5.44)[0] == 2);

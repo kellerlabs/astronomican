@@ -78,17 +78,22 @@ function oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diam
 
     _min_semi_axis = max(_pocket_spacing / 2, _nub_clear_radius),
     _requested_semi_axes = ring_fraction * [inner_length, inner_width] / 2,
-    _semi_length = min(max(_requested_semi_axes.x, _min_semi_axis), (inner_length - KL_TOLERANCE) / 2 - _edge_margin),
-    _semi_width = min(max(_requested_semi_axes.y, _min_semi_axis), (inner_width - KL_TOLERANCE) / 2 - _edge_margin),
-    _four_fit = _semi_width >= _min_semi_axis && norm([_semi_length, _semi_width]) >= _pocket_spacing,
-    _count = magnet_count >= 4 && _four_fit ? 4 : 2
+    _length_cap = (inner_length - KL_TOLERANCE) / 2 - _edge_margin,
+    _width_cap = (inner_width - KL_TOLERANCE) / 2 - _edge_margin,
+    _two_semi_length = min(max(_requested_semi_axes.x, _min_semi_axis), _length_cap),
+
+    _four_semi_length = min(max(_two_semi_length, _pocket_spacing / sqrt(2)), _length_cap),
+    _four_min_semi_width = max(_min_semi_axis, sqrt(max(0, _pocket_spacing ^ 2 - _four_semi_length ^ 2))),
+    _count = magnet_count >= 4 && _four_min_semi_width <= _width_cap ? 4 : 2,
+    _semi_length = _count == 4 ? _four_semi_length : _two_semi_length,
+    _semi_width = min(max(_requested_semi_axes.y, _count == 4 ? _four_min_semi_width : _min_semi_axis), _width_cap)
   )
   assert(is_num(inner_length) && is_num(inner_width), "inner_length and inner_width must be measured numbers, add them to data/bases.json")
   assert((inner_width - KL_TOLERANCE) / 2 >= _edge_margin, str("Magnet pockets don't fit across a ", inner_width, "mm wide hollow"))
   assert(_semi_length >= _min_semi_axis, str("Two magnets don't fit in a ", inner_length, "mm long hollow", _nub_clear_radius > _pocket_spacing / 2 ? " beside its nub" : ""))
   let(_warning = _count == magnet_count ? undef : echo(str("WARNING: a ", inner_length, "x", inner_width, "mm oval takes 2 magnets on the long axis or 4 in a cross, rendering ", _count, " instead of ", magnet_count)))
-  let(_widened = _requested_semi_axes.x < _min_semi_axis || _count == 4 && _requested_semi_axes.y < _min_semi_axis)
-  let(_widen_warning = _widened ? echo(str("WARNING: a ", ring_fraction, " ring fraction puts magnets ", _nub_clear_radius > _pocket_spacing / 2 ? "on the nub" : "on each other", ", widened to ", _min_semi_axis, "mm from the centre")) : undef)
+  let(_widened = _semi_length > _requested_semi_axes.x || _count == 4 && _semi_width > _requested_semi_axes.y)
+  let(_widen_warning = _widened ? echo(str("WARNING: a ", ring_fraction, " ring fraction puts magnets ", _nub_clear_radius > _pocket_spacing / 2 ? "on the nub" : "on each other", ", widened to ", _count == 4 ? str(_semi_length, " by ", _semi_width) : _semi_length, "mm from the centre")) : undef)
   [_count, [_semi_length, _semi_width]];
 function magnet_positions(magnet_count, semi_axes) =
   let(_semi_axes = is_num(semi_axes) ? [semi_axes, semi_axes] : semi_axes)
