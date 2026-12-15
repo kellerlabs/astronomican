@@ -267,10 +267,10 @@ function oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diam
     _length_cap = (inner_length - KL_TOLERANCE) / 2 - _edge_margin,
     _width_cap = (inner_width - KL_TOLERANCE) / 2 - _edge_margin,
     _two_semi_length = min(max(_requested_semi_axes.x, _min_semi_axis), _length_cap),
-    // Neighbours in a cross sit norm([semi_length, semi_width]) apart
-    _four_semi_length = min(max(_two_semi_length, _pocket_spacing / sqrt(2)), _length_cap),
+    // Neighbours in a cross sit norm([semi_length, semi_width]) apart, so a long axis stretched far enough keeps the width inside its cap
+    _four_semi_length = min(max(_two_semi_length, _pocket_spacing / sqrt(2), sqrt(max(0, _pocket_spacing ^ 2 - _width_cap ^ 2))), _length_cap),
     _four_min_semi_width = max(_min_semi_axis, sqrt(max(0, _pocket_spacing ^ 2 - _four_semi_length ^ 2))),
-    _count = magnet_count >= 4 && _four_min_semi_width <= _width_cap ? 4 : 2,
+    _count = magnet_count >= 4 && _four_min_semi_width <= _width_cap + 1e-9 ? 4 : 2,
     _semi_length = _count == 4 ? _four_semi_length : _two_semi_length,
     _semi_width = min(max(_requested_semi_axes.y, _count == 4 ? _four_min_semi_width : _min_semi_axis), _width_cap)
   )
