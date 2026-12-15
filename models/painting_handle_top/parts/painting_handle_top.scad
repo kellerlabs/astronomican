@@ -43,7 +43,7 @@ if (_base.shape == "oval")
     inner_opening_length = _base.inner_opening_length, inner_opening_width = _base.inner_opening_width,
     shape_exponent = is_undef(_base.inner_shape_exponent) ? KL_BASE_INSERT_OVAL_SHAPE_EXPONENT : _base.inner_shape_exponent,
     magnet_count = _magnet_count, magnet_diameter = magnet_diameter, magnet_height = magnet_height, magnet_ring_fraction = _magnet_ring_fraction,
-    magnet_positions = _base.magnet_positions, debug_colors = debug_colors, disable_chamfer = disable_chamfer
+    magnet_positions = _base.magnet_positions, inner_nub_diameter = _base.inner_nub_diameter, debug_colors = debug_colors, disable_chamfer = disable_chamfer
   ) {
     if (debug_anchors) show_anchors();
   }

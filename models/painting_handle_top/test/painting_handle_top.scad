@@ -55,6 +55,8 @@ let(_oval = oval_base(60, 35.5)) {
     shape_exponent = _oval.inner_shape_exponent, debug_colors = true
   );
   back(240) right(70) oval_painting_handle_top(inner_length = _oval.inner_length, inner_width = _oval.inner_width, magnet_count = 4, disable_chamfer = true);
+  // A ring fraction too small widens the cross off the nub like the insert's, with a warning
+  back(240) right(140) oval_painting_handle_top(inner_length = _oval.inner_length, inner_width = _oval.inner_width, magnet_count = 4, magnet_ring_fraction = 0.05, inner_nub_diameter = _oval.inner_nub_diameter);
 }
 
 // 105x70 takes its listed magnet positions, the same the insert uses

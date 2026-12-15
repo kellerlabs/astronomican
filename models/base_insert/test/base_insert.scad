@@ -64,6 +64,14 @@ assert(oval_magnet_layout(54.62, 30.16, 3)[0] == 2);
 assert(oval_magnet_layout(54.62, 30.16, 8)[0] == 4);
 assert(oval_magnet_layout(54.62, 19.1, 4)[0] == 2);
 assert(oval_magnet_layout(54.62, 19.3, 4)[0] == 4);
+// A ring fraction too small widens the ellipse until magnets clear each other (8.5mm pocket spacing) and a nub (5.44 / 2 + 0.2 + 6.5 / 2)
+assert(approx(oval_magnet_layout(54.62, 30.16, 2, ring_fraction = 0.05), [2, [4.25, 4.25]]));
+assert(approx(oval_magnet_layout(54.62, 30.16, 4, ring_fraction = 0.05, inner_nub_diameter = 5.44), [4, [6.17, 6.17]]));
+assert(approx(oval_magnet_layout(54.62, 30.16, 4, ring_fraction = 0.3, inner_nub_diameter = 5.44), [4, [54.62 * 0.15, 6.17]]));
+assert(approx(oval_magnet_layout(54.62, 30.16, 2, inner_nub_diameter = 5.44), oval_magnet_layout(54.62, 30.16, 2)));
+// The 4-cross needs its width magnets clear of the nub, with the 5.25mm edge margin: from a 23.04mm wide hollow
+assert(oval_magnet_layout(54.62, 23.14, 4, inner_nub_diameter = 5.44)[0] == 4);
+assert(oval_magnet_layout(54.62, 22.94, 4, inner_nub_diameter = 5.44)[0] == 2);
 assert(len(oval_base_magnet_positions(99.61, 64.74, 8, listed_positions = [[20, 5], [-20, -5]])) == 2);
 assert(len([for (base = KL_BASES.bases) if (base.shape == "oval" && !is_undef(base.magnet_positions) && len(base.magnet_positions) != base.default_magnet_count) base]) == 0);
 assert(oval_base(105, 70).magnet_positions[0] == [28.9, 14.7] && oval_base(105, 70).inner_grid.rib_width == 1.3);
@@ -117,6 +125,9 @@ let(_oval = oval_base(60, 35.5)) {
   );
   back(280) right(70) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height, magnet_count = 4);
   back(330) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height, floor_thickness = 1.2);
+  // A ring fraction too small widens the cross off the nub, with a warning
+  back(330) right(140) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height, magnet_count = 4, magnet_ring_fraction = 0.05,
+    inner_nub_diameter = _oval.inner_nub_diameter, inner_nub_height = _oval.inner_nub_height);
   back(330) right(70) oval_base_insert(inner_length = _oval.inner_length, inner_width = _oval.inner_width, inner_height = _oval.inner_height, disable_chamfer = true, material_shrink = 0);
 }
 
