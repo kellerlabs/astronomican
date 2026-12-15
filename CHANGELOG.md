@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/kellerlabs/astronomican/compare/v1.0.0...v1.1.0) (2026-12-14)
+
+
+### ✨ Features
+
+* **base_insert:** 80 mm round base and filament shrink as a share of size ([#21](https://github.com/kellerlabs/astronomican/issues/21)) ([be8b428](https://github.com/kellerlabs/astronomican/commit/be8b428c1b9e34138b62ccdcda86b533db506115))
+
 ## 1.0.0 (2026-12-13)
 
 
