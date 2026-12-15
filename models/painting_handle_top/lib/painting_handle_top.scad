@@ -195,6 +195,7 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
  *   magnet_height (number, default=2): magnet height; the pocket adds one layer for its sagging ceiling.
  *   magnet_ring_fraction (number, default=2/3): magnet ellipse as a fraction of the inner length and width; must match the insert.
  *   magnet_positions (list, default=undef): [x, y] magnet centres from bases.json, overriding the layout; must match the insert.
+ *   inner_nub_diameter (number, default=undef): diameter of a nub in the hollow's centre, which moves the insert's magnets; must match the insert.
  *   debug_colors (bool, default=false): color the disc, transition and cuts as painting_handle_top() does.
  *   disable_chamfer (bool, default=false): drop the disc and pocket chamfers.
  *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
@@ -210,13 +211,13 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
 module oval_painting_handle_top(inner_length, inner_width, inner_opening_length = undef, inner_opening_width = undef,
   shape_exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT, magnet_count = 2,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
-  magnet_positions = undef, debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
+  magnet_positions = undef, inner_nub_diameter = undef, debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
 
   assert(is_num(inner_length) && is_num(inner_width), "inner_length and inner_width must be measured numbers");
   _opening = [is_undef(inner_opening_length) ? inner_length : inner_opening_length, is_undef(inner_opening_width) ? inner_width : inner_opening_width];
   assert(_opening.x >= inner_length && _opening.y >= inner_width, "The opening must not be smaller than the deep end");
 
-  _positions = oval_base_magnet_positions(inner_length, inner_width, magnet_count, magnet_diameter, magnet_ring_fraction, magnet_positions);
+  _positions = oval_base_magnet_positions(inner_length, inner_width, magnet_count, magnet_diameter, magnet_ring_fraction, magnet_positions, inner_nub_diameter);
   _painting_handle_top((_opening - [KL_TOLERANCE, KL_TOLERANCE]) / 2, shape_exponent, _positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
 }
 

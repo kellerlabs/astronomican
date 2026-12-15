@@ -234,27 +234,38 @@ function superellipse(semi_axes, exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT) 
 function superellipse_radius(semi_axes, exponent, angle) =
   1 / pow(pow(abs(cos(angle)) / semi_axes.x, exponent) + pow(abs(sin(angle)) / semi_axes.y, exponent), 1 / exponent);
 function oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER,
-  ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION) =
+  ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, inner_nub_diameter = undef) =
   let(
     _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE,
     _pocket_spacing = _hole_diameter + 2 * KL_BASE_INSERT_CHAMFER + KL_BASE_INSERT_MIN_WALL,
     _edge_margin = _hole_diameter / 2 + 2 * KL_BASE_INSERT_CHAMFER + KL_BASE_INSERT_MIN_WALL,
-    _semi_length = min(ring_fraction * inner_length / 2, (inner_length - KL_TOLERANCE) / 2 - _edge_margin),
-    _semi_width = min(ring_fraction * inner_width / 2, (inner_width - KL_TOLERANCE) / 2 - _edge_margin),
-    _four_fit = 2 * _semi_width >= _pocket_spacing && norm([_semi_length, _semi_width]) >= _pocket_spacing,
-    _count = magnet_count >= 4 && _four_fit ? 4 : 2
+    _nub_clear_radius = is_undef(inner_nub_diameter) ? 0 : inner_nub_diameter / 2 + KL_BASE_INSERT_NUB_CLEARANCE + _hole_diameter / 2,
+
+    _min_semi_axis = max(_pocket_spacing / 2, _nub_clear_radius),
+    _requested_semi_axes = ring_fraction * [inner_length, inner_width] / 2,
+    _length_cap = (inner_length - KL_TOLERANCE) / 2 - _edge_margin,
+    _width_cap = (inner_width - KL_TOLERANCE) / 2 - _edge_margin,
+    _two_semi_length = min(max(_requested_semi_axes.x, _min_semi_axis), _length_cap),
+
+    _four_semi_length = min(max(_two_semi_length, _pocket_spacing / sqrt(2), sqrt(max(0, _pocket_spacing ^ 2 - _width_cap ^ 2))), _length_cap),
+    _four_min_semi_width = max(_min_semi_axis, sqrt(max(0, _pocket_spacing ^ 2 - _four_semi_length ^ 2))),
+    _count = magnet_count >= 4 && _four_min_semi_width <= _width_cap + 1e-9 ? 4 : 2,
+    _semi_length = _count == 4 ? _four_semi_length : _two_semi_length,
+    _semi_width = min(max(_requested_semi_axes.y, _count == 4 ? _four_min_semi_width : _min_semi_axis), _width_cap)
   )
   assert(is_num(inner_length) && is_num(inner_width), "inner_length and inner_width must be measured numbers, add them to data/bases.json")
   assert((inner_width - KL_TOLERANCE) / 2 >= _edge_margin, str("Magnet pockets don't fit across a ", inner_width, "mm wide hollow"))
-  assert(2 * _semi_length >= _pocket_spacing, str("Two magnets don't fit in a ", inner_length, "mm long hollow"))
+  assert(_semi_length >= _min_semi_axis, str("Two magnets don't fit in a ", inner_length, "mm long hollow", _nub_clear_radius > _pocket_spacing / 2 ? " beside its nub" : ""))
   let(_warning = _count == magnet_count ? undef : echo(str("WARNING: a ", inner_length, "x", inner_width, "mm oval takes 2 magnets on the long axis or 4 in a cross, rendering ", _count, " instead of ", magnet_count)))
+  let(_widened = _semi_length > _requested_semi_axes.x || _count == 4 && _semi_width > _requested_semi_axes.y)
+  let(_widen_warning = _widened ? echo(str("WARNING: a ", ring_fraction, " ring fraction puts magnets ", _nub_clear_radius > _pocket_spacing / 2 ? "on the nub" : "on each other", ", widened to ", _count == 4 ? str(_semi_length, " by ", _semi_width) : _semi_length, "mm from the centre")) : undef)
   [_count, [_semi_length, _semi_width]];
 function magnet_positions(magnet_count, semi_axes) =
   let(_semi_axes = is_num(semi_axes) ? [semi_axes, semi_axes] : semi_axes)
   magnet_count == 1 ? [[0, 0]] : [for (i = [0:magnet_count - 1]) let(_angle = 360 * i / magnet_count)[_semi_axes.x * cos(_angle), _semi_axes.y * sin(_angle)]];
 function oval_base_magnet_positions(inner_length, inner_width, magnet_count, magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER,
-  ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, listed_positions = undef) =
-  is_undef(listed_positions) ? let(_layout = oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diameter, ring_fraction)) magnet_positions(_layout[0], _layout[1])
+  ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, listed_positions = undef, inner_nub_diameter = undef) =
+  is_undef(listed_positions) ? let(_layout = oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diameter, ring_fraction, inner_nub_diameter)) magnet_positions(_layout[0], _layout[1])
   : let(
     _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE,
     _pocket_spacing = _hole_diameter + 2 * KL_BASE_INSERT_CHAMFER + KL_BASE_INSERT_MIN_WALL,
@@ -297,13 +308,13 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
 module oval_painting_handle_top(inner_length, inner_width, inner_opening_length = undef, inner_opening_width = undef,
   shape_exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT, magnet_count = 2,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
-  magnet_positions = undef, debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
+  magnet_positions = undef, inner_nub_diameter = undef, debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
 
   assert(is_num(inner_length) && is_num(inner_width), "inner_length and inner_width must be measured numbers");
   _opening = [is_undef(inner_opening_length) ? inner_length : inner_opening_length, is_undef(inner_opening_width) ? inner_width : inner_opening_width];
   assert(_opening.x >= inner_length && _opening.y >= inner_width, "The opening must not be smaller than the deep end");
 
-  _positions = oval_base_magnet_positions(inner_length, inner_width, magnet_count, magnet_diameter, magnet_ring_fraction, magnet_positions);
+  _positions = oval_base_magnet_positions(inner_length, inner_width, magnet_count, magnet_diameter, magnet_ring_fraction, magnet_positions, inner_nub_diameter);
   _painting_handle_top((_opening - [KL_TOLERANCE, KL_TOLERANCE]) / 2, shape_exponent, _positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
 }
 module _painting_handle_top(semi_axes, exponent, positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) {
@@ -372,7 +383,7 @@ if (_base.shape == "oval")
     inner_opening_length = _base.inner_opening_length, inner_opening_width = _base.inner_opening_width,
     shape_exponent = is_undef(_base.inner_shape_exponent) ? KL_BASE_INSERT_OVAL_SHAPE_EXPONENT : _base.inner_shape_exponent,
     magnet_count = _magnet_count, magnet_diameter = magnet_diameter, magnet_height = magnet_height, magnet_ring_fraction = _magnet_ring_fraction,
-    magnet_positions = _base.magnet_positions, debug_colors = debug_colors, disable_chamfer = disable_chamfer
+    magnet_positions = _base.magnet_positions, inner_nub_diameter = _base.inner_nub_diameter, debug_colors = debug_colors, disable_chamfer = disable_chamfer
   ) {
     if (debug_anchors) show_anchors();
   }
