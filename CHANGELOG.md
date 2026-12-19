@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.1.1](https://github.com/kellerlabs/astronomican/compare/v1.1.0...v1.1.1) (2026-12-19)
+
+
+### 🐛 Bug Fixes
+
+* **base_insert:** widen a small oval magnet ring clear of the nub and other magnets ([#23](https://github.com/kellerlabs/astronomican/issues/23)) ([f285987](https://github.com/kellerlabs/astronomican/commit/f285987809c9b0aea92a776e81746b33d84830da))
+
+
+### 📦 Dependencies
+
+* update dependency openscad to v2026.12.17 ([#26](https://github.com/kellerlabs/astronomican/issues/26)) ([32f1ef2](https://github.com/kellerlabs/astronomican/commit/32f1ef277759393c7253789e38e7d5433b15f184))
+
+
+### 📚 Documentation
+
+* **painting_handle_stand:** add photos of a printed 5x5 stand ([#24](https://github.com/kellerlabs/astronomican/issues/24)) ([d24cd9a](https://github.com/kellerlabs/astronomican/commit/d24cd9ad91aef9d551d48d331987d658739baf52))
+
 ## [1.1.0](https://github.com/kellerlabs/astronomican/compare/v1.0.0...v1.1.0) (2026-12-14)
 
 
