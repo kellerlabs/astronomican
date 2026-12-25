@@ -86,6 +86,12 @@ Test prints in PLA for 25, 32 and 60 mm bases:
 | **60x35.5 oval top next to a painted model** | **Mounted on the oval top** | **25, 32, 60x35.5 and 60 mm tops** |
 | ![60x35.5 oval top next to a painted model](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_60x35_next_to_painted_martian_marksman.jpg) | ![Painted model mounted on the 60x35.5 oval top](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_top_60x35_painted_martian_marksman_mounted.jpg) | ![25, 32, 60x35.5 and 60 mm tops side by side](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/painting_handle_tops_25_32_60x35_60_lineup.jpg) |
 
+The hull handle top printed for the Martian hover tank, its size label added in the slicer:
+
+| Socket side | Magnet side | Seated in the hull | Primed tank drying in the stand |
+|---|---|---|---|
+| ![Hull handle top, socket side](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/hull_painting_handle_top_65x54_socket_side.jpg) | ![Hull handle top, magnet side](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/hull_painting_handle_top_65x54_magnet_side.jpg) | ![Hull handle top seated in the Martian hover tank](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_top/hull_painting_handle_top_65x54_seated_in_hover_tank.jpg) | ![Primed Martian hover tank drying in the stand](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_stand/painting_handle_stand_primed_hover_tank_drying.jpg) |
+
 To generate or refresh previews:
 
 ```sh

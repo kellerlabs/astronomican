@@ -46,6 +46,8 @@ A printed 5x5 stand with handles and tops:
 | Front | Top view | Loaded with tops |
 |---|---|---|
 | ![5x5 stand from the front](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_stand/painting_handle_stand_5x5_front_with_models.jpg) | ![5x5 stand from above](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_stand/painting_handle_stand_5x5_top_view_with_models_and_tops.jpg) | ![5x5 stand loaded with tops](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_stand/painting_handle_stand_5x5_loaded_with_tops.jpg) |
+| **Primed Martian hover tank drying** | | |
+| ![Primed Martian hover tank drying in the stand](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/painting_handle_stand/painting_handle_stand_primed_hover_tank_drying.jpg) | | |
 
 To generate or refresh previews:
 
