@@ -12,7 +12,7 @@ See [essentials/README.md](essentials/README.md) for details.
 
 ### 🧲 Base Insert
 
-Round or oval magnet insert glued into the hollow underside of a miniature base, with one centred magnet, several on a ring, or a pair or cross on ovals.
+Round or oval magnet insert glued into the hollow underside of a miniature base, with one centred magnet, several on a ring, or a pair or cross on ovals. A wedge-shaped hull insert does the same for vehicles without a base.
 
 ![Base Insert](./base_insert/parts/renders/base_insert.png)
 
