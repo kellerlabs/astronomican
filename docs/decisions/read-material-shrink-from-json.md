@@ -14,7 +14,7 @@
 
 - [data/materials.json](../../data/materials.json) lists each filament by `name` with its measured `shrink` as a fraction and a `shrink_note` on where it was measured.
 - Lib modules take `material_shrink`, default 0, and model each outline as `(measured - fit_clearance) / (1 - material_shrink)`.
-- Parts files offer a `material` dropdown, defaulting to Bambu TPU for AMS (68D), plus `shrink_percent` for an unlisted filament; `"none"` prints at size.
+- Parts files offer a `material` dropdown, defaulting to Bambu TPU for AMS (68D), plus `shrink_percent` for an unlisted filament; `"none"` prints at size and is the default for hull inserts: the first one, a block about 9 mm thick, shrank only 0.3 %.
 - Only measured filaments go in the JSON.
 - Rejected: a fixed mm offset (wrong on every size but the one it was measured on); shrink per base in `bases.json` (mixes filament with base data).
 

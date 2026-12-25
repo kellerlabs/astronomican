@@ -88,13 +88,14 @@ An unmeasured base stops with an error naming the missing value.
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `hull` | `"Martian hover tank 65x54.2"` | A hull from `hulls.json` (kit 59-20) |
+| `hull` | `"Martian hover tank 65x54"` | A hull from `hulls.json` (kit 59-20) |
 | `inner_length`, `inner_width` | `0` | Measured recess size; `0` takes the value from `hulls.json` |
 | `inner_height_deep`, `inner_height_shallow` | `0` | Measured depth from the rim to the hull floor at each end; `0` takes the value from `hulls.json` |
 | `recess` | `2` | Distance from the rim up to the tray side. One that leaves too little height for floor and magnet shrinks with a warning |
 | `floor_thickness` | `0` | Material between magnet and tray; `0` takes the hull default from `hulls.json`, 0.6 mm |
+| `material` | `"none"` | Filament shrink as on the base insert. The first print came out at 54.40 mm from a 54.55 mm model, 0.3 % under size, so the hull insert prints at size by default |
 
-`material`, `shrink_percent`, the magnet and the debug parameters work as on the base insert. The four magnets sit in a rectangle at 2/3 of the inner length and width; mating parts take their positions from `hull_magnet_positions()`, like the [hull handle top](../painting_handle_top/README.md#-hull-handle-top). See [hull-inserts](../../docs/decisions/hull-inserts.md).
+`shrink_percent`, the magnet and the debug parameters work as on the base insert. The vertical edges are rounded by 2 mm, so the corners don't bulge in print. The four magnets sit in a rectangle at 2/3 of the inner length and width; mating parts take their positions from `hull_magnet_positions()`, like the [hull handle top](../painting_handle_top/README.md#-hull-handle-top). See [hull-inserts](../../docs/decisions/hull-inserts.md).
 
 ### Geometry
 

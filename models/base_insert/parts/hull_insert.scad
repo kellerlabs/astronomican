@@ -6,7 +6,7 @@ include <../lib/hull_insert.scad>
 
 /* [Hull] */
 // Hull; lists the hulls measured in data/hulls.json
-hull = "Martian hover tank 65x54.2";  // ["Martian hover tank 65x54.2"]
+hull = "Martian hover tank 65x54";  // ["Martian hover tank 65x54"]
 // Measured inner length in mm, from the shallow to the deep end; 0 takes the value from data/hulls.json
 inner_length = 0;
 // Measured inner width in mm; 0 takes the value from data/hulls.json
@@ -17,8 +17,8 @@ inner_height_deep = 0;
 inner_height_shallow = 0;
 // Distance from the hull's rim up to the insert in mm, room for mating parts to reach into the hull
 recess = 2;  // [0:0.2:5]
-// Filament from data/materials.json; the insert grows by its measured shrink, "none" prints at size
-material = "Bambu TPU for AMS (68D)";  // ["none", "Bambu TPU for AMS (68D)"]
+// Filament from data/materials.json; the insert grows by its measured shrink. "none" fits this thick block, which shrinks far less than a flat base insert
+material = "none";  // ["none", "Bambu TPU for AMS (68D)"]
 // Shrink of another filament in percent, measured on a test print; 0 takes the material's value
 shrink_percent = 0;  // [0:0.05:3]
 

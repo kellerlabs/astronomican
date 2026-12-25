@@ -6,7 +6,7 @@ include <../lib/hull_painting_handle_top.scad>
 
 /* [Hull] */
 // Hull, same as the insert; lists the hulls measured in data/hulls.json
-hull = "Martian hover tank 65x54.2";  // ["Martian hover tank 65x54.2"]
+hull = "Martian hover tank 65x54";  // ["Martian hover tank 65x54"]
 // Measured inner length in mm, same as the insert; 0 takes the value from data/hulls.json
 inner_length = 0;
 // Measured inner width in mm, same as the insert; 0 takes the value from data/hulls.json

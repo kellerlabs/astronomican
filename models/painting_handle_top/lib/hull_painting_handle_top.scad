@@ -32,7 +32,7 @@ KL_HULL_PAINTING_HANDLE_TOP_FIT_CLEARANCE = 0.6;  // slides in and out of the hu
  * 🚜 hull_painting_handle_top module
  *
  * Public, the module consumers call. BOSL2 attachable.
- * The hull counterpart of painting_handle_top(): a rectangular disc that reaches into the recess below a hull_insert(), so the hull's walls keep the vehicle from sliding.
+ * The hull counterpart of painting_handle_top(): a rectangular disc with the insert's rounded corners that reaches into the recess below a hull_insert(), so the hull's walls keep the vehicle from sliding.
  * The disc is thicker than the recess, so ribs and socket stay outside and the hull's rim hangs free.
  * Magnet positions come from hull_magnet_positions(), so they meet the insert's magnets; glue them flush, North pole up.
  *
@@ -54,7 +54,7 @@ KL_HULL_PAINTING_HANDLE_TOP_FIT_CLEARANCE = 0.6;  // slides in and out of the hu
  *   The handle top in print orientation, magnet face down, length along X.
  *
  * Usage:
- *   hull_painting_handle_top(inner_length = 65, inner_width = 54.2);
+ *   hull_painting_handle_top(inner_length = 65, inner_width = 54);
  */
 module hull_painting_handle_top(inner_length, inner_width, recess = KL_HULL_INSERT_RECESS,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
@@ -67,7 +67,7 @@ module hull_painting_handle_top(inner_length, inner_width, recess = KL_HULL_INSE
     echo(str("WARNING: a ", recess, "mm recess swallows the ", KL_PAINTING_HANDLE_TOP_DISC_THICKNESS, "mm disc, so its ribs reach into the hull"));
 
   _painting_handle_top(
-    function (inset) rect(_size - 2 * [inset, inset], chamfer = KL_BASE_CHAMFER),
+    function (inset) rect(_size - 2 * [inset, inset], rounding = KL_HULL_INSERT_ROUNDING - inset, $fn = 64),
     function (angle) min([for (side = [[_size.x, abs(cos(angle))], [_size.y, abs(sin(angle))]]) if (side[1] > 0) side[0] / 2 / side[1]]),
     _positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient
   ) children();

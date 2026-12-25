@@ -24,9 +24,11 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+include <homeracker/models/essentials/lib/kl_cuboid.scad>
 include <base_insert.scad>
 
 KL_HULL_INSERT_RECESS = 2;        // room for mating parts to reach into the hull and stop it from sliding
+KL_HULL_INSERT_ROUNDING = 2;      // vertical edges, keeps corners from bulging in print
 KL_HULL_INSERT_ARROW_WIDTH = 10;  // points to the deep end on the tray side
 KL_HULLS = import("../../../data/hulls.json");
 
@@ -36,7 +38,7 @@ KL_HULLS = import("../../../data/hulls.json");
  * Returns the hulls.json entry of the named hull; the parts dropdowns list these names.
  *
  * Usage:
- *   hull_by_name("Martian hover tank 65x54.2").inner_length  // 65
+ *   hull_by_name("Martian hover tank 65x54").inner_length  // 65
  */
 function hull_by_name(name) =
   let(_matches = [for (hull = KL_HULLS.hulls) if (hull.name == name) hull])
@@ -58,7 +60,7 @@ function hull_by_name(name) =
  *   ring_fraction (number, default=2/3): magnet rectangle as a fraction of the inner length and width.
  *
  * Usage:
- *   hull_magnet_positions(65, 54.2)  // [[21.67, 18.07], [-21.67, 18.07], [-21.67, -18.07], [21.67, -18.07]]
+ *   hull_magnet_positions(65, 54)  // [[21.67, 18], [-21.67, 18], [-21.67, -18], [21.67, -18]]
  */
 function hull_magnet_positions(inner_length, inner_width, magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION) =
   let(
@@ -77,7 +79,7 @@ function hull_magnet_positions(inner_length, inner_width, magnet_diameter = KL_B
  * 🚜 hull_insert module
  *
  * Public, the module consumers call. BOSL2 attachable.
- * A wedge for the recessed underside of a vehicle whose hull floor tilts against the ground: the model side follows the floor, the tray side stays parallel to the ground.
+ * A wedge with rounded vertical edges for the recessed underside of a vehicle whose hull floor tilts against the ground: the model side follows the floor, the tray side stays parallel to the ground.
  * The tray side sits recess above the hull's rim, so mating parts reach into the hull and can't slide off.
  * Four magnet shafts open toward the model and reach down to the floor; positions come from hull_magnet_positions().
  * A recess that leaves too little height for floor and magnet shrinks, with a warning.
@@ -105,7 +107,7 @@ function hull_magnet_positions(inner_length, inner_width, magnet_diameter = KL_B
  *   The insert in print orientation, tray side down, deep end toward +X, with children attached to its bounding box.
  *
  * Usage:
- *   hull_insert(inner_length = 65, inner_width = 54.2, inner_height_deep = 11.6, inner_height_shallow = 9.6);
+ *   hull_insert(inner_length = 65, inner_width = 54, inner_height_deep = 11.6, inner_height_shallow = 9.6);
  */
 module hull_insert(inner_length, inner_width, inner_height_deep, inner_height_shallow, recess = KL_HULL_INSERT_RECESS,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
@@ -127,19 +129,9 @@ module hull_insert(inner_length, inner_width, inner_height_deep, inner_height_sh
   _max_recess = _inner_height - _slope * (_positions[0].x + _hole_diameter / 2) - floor_thickness - magnet_height;
   _recess = min(recess, _max_recess);
 
-  // Height of the model side above the tray side
-  function _height_at(x) = _inner_height + _slope * x - _recess;
-
-  function _outline(inset, z) = [for (point = rect(_size - 2 * [inset, inset], chamfer = _chamfer))[point.x, point.y, z]];
-
-  function _tilted_outline(inset) = [for (point = _outline(inset, 0))[point.x, point.y, _height_at(point.x) - (_chamfer - inset)]];
-
-  _height = _height_at(_size.x / 2);
-  _vnf = skin([
-    _outline(_chamfer, 0),
-    if (_chamfer > 0) each [_outline(0, _chamfer), _tilted_outline(0)],
-    _tilted_outline(_chamfer),
-  ], slices = 0);
+  // Heights of the model side above the tray side, in the centre and at the deep end
+  _centre_height = _inner_height - _recess;
+  _height = _centre_height + _slope * _size.x / 2;
 
   if (_recess < recess)
     echo(str("WARNING: a ", recess, "mm recess leaves too little height for floor and magnet, ", _recess < 0 ? str("the insert sticks out ", -_recess, "mm below the rim") : str("reduced to ", _recess, "mm")));
@@ -147,14 +139,20 @@ module hull_insert(inner_length, inner_width, inner_height_deep, inner_height_sh
   attachable(anchor = anchor, spin = spin, orient = orient, size = [_size.x, _size.y, _height]) {
     recolor(KL_BASE_INSERT_PRIMARY_COLOR)
       diff()
-        down(_height / 2) vnf_polyhedron(_vnf) {
+        kl_cuboid([_size.x, _size.y, _height], rounding = KL_HULL_INSERT_ROUNDING, chamfer = _chamfer, chamfer_edges = [BOTTOM]) {
           _base_insert_markings(_positions, _hole_diameter, debug_colors);
           _hull_insert_arrow(_positions, _hole_diameter, debug_colors);
+          // Trims the top to a kl_cuboid sheared along the hull floor, so its chamfer follows the tilt
+          align(BOTTOM, inside = true)
+            tag_diff("remove", "hull")
+              cuboid([_size.x + 2, _size.y + 2, 2 * _height])
+                tag("hull") position(BOTTOM) up(_centre_height) skew(szx = _slope)
+                  kl_cuboid([_size.x, _size.y, 3 * _height], rounding = KL_HULL_INSERT_ROUNDING, chamfer = _chamfer, chamfer_edges = [TOP], anchor = TOP);
           align(BOTTOM, inside = true)
             recolor(debug_colors ? KL_MARTIAN_RED : KL_BASE_INSERT_PRIMARY_COLOR)
               move_copies(_positions)
                 up(floor_thickness)
-                  cyl(d = _hole_diameter, h = _height_at($pos.x) - floor_thickness, chamfer2 = -_chamfer)
+                  cyl(d = _hole_diameter, h = _centre_height + _slope * $pos.x - floor_thickness, chamfer2 = -_chamfer)
                     attach(TOP, BOTTOM, overlap = KL_EPSILON) cyl(d = _hole_diameter + 2 * _chamfer, h = _height);
         }
     children();

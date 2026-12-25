@@ -2,7 +2,7 @@ include <BOSL2/std.scad>
 
 /* [Hull] */
 // Hull, same as the insert; lists the hulls measured in data/hulls.json
-hull = "Martian hover tank 65x54.2";  // ["Martian hover tank 65x54.2"]
+hull = "Martian hover tank 65x54";  // ["Martian hover tank 65x54"]
 // Measured inner length in mm, same as the insert; 0 takes the value from data/hulls.json
 inner_length = 0;
 // Measured inner width in mm, same as the insert; 0 takes the value from data/hulls.json
@@ -76,7 +76,8 @@ KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES = let(
 ) sort(concat([for (i = [0:KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS - 1]) 360 * i / KL_PAINTING_HANDLE_TOP_TRANSITION_SEGMENTS], _corners));
 // --- from hull_insert.scad ---
 KL_HULL_INSERT_RECESS = 2;
-KL_HULLS = object([["hulls", [object([["name", "Martian hover tank 65x54.2"], ["measurement_note", "kit 59-20; the length leaves a gap at the shallow end, where the hull narrows"], ["inner_length", 65], ["inner_width", 54.2], ["inner_height_deep", 11.6], ["inner_height_shallow", 9.6], ["default_floor_thickness", 0.6]])]]]);
+KL_HULL_INSERT_ROUNDING = 2;
+KL_HULLS = object([["hulls", [object([["name", "Martian hover tank 65x54"], ["measurement_note", "kit 59-20; the length leaves a gap at the shallow end, where the hull narrows; the walls are 54.1 apart at the narrowest"], ["inner_length", 65], ["inner_width", 54], ["inner_height_deep", 11.6], ["inner_height_shallow", 9.6], ["default_floor_thickness", 0.6]])]]]);
 // --- from hull_painting_handle_top.scad ---
 KL_HULL_PAINTING_HANDLE_TOP_FIT_CLEARANCE = 0.6;
 $fn = 100;
@@ -284,7 +285,7 @@ module hull_painting_handle_top(inner_length, inner_width, recess = KL_HULL_INSE
     echo(str("WARNING: a ", recess, "mm recess swallows the ", KL_PAINTING_HANDLE_TOP_DISC_THICKNESS, "mm disc, so its ribs reach into the hull"));
 
   _painting_handle_top(
-    function (inset) rect(_size - 2 * [inset, inset], chamfer = KL_BASE_CHAMFER),
+    function (inset) rect(_size - 2 * [inset, inset], rounding = KL_HULL_INSERT_ROUNDING - inset, $fn = 64),
     function (angle) min([for (side = [[_size.x, abs(cos(angle))], [_size.y, abs(sin(angle))]]) if (side[1] > 0) side[0] / 2 / side[1]]),
     _positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient
   ) children();

@@ -32,7 +32,7 @@ A magnetic handle top for round and oval bases that holds a based model by its [
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `hull` | `"Martian hover tank 65x54.2"` | Same as the insert; a hull from `hulls.json` |
+| `hull` | `"Martian hover tank 65x54"` | Same as the insert; a hull from `hulls.json` |
 | `inner_length`, `inner_width` | `0` | Same as the insert; `0` takes the value from `hulls.json` |
 | `recess` | `2` | Same as the insert; warns from 4.2 mm, where the whole disc disappears in the hull |
 | `fit_clearance` | `0.6` | Gap between handle top and hull walls, both sides together. Raise it if the top binds |
@@ -62,7 +62,7 @@ oval_painting_handle_top(inner_length = 54.62, inner_width = 30.16, inner_openin
 
 include <painting_handle_top/lib/hull_painting_handle_top.scad>
 
-hull_painting_handle_top(inner_length = 65, inner_width = 54.2);
+hull_painting_handle_top(inner_length = 65, inner_width = 54);
 ```
 
 ## 📸 Catalog

@@ -6,13 +6,13 @@ include <../lib/hull_painting_handle_top.scad>
 
 $fn = 32;
 
-_hull = hull_by_name("Martian hover tank 65x54.2");
+_hull = hull_by_name("Martian hover tank 65x54");
 
 // The disc fills the 2mm recess and keeps its ribs outside the hull
 assert(KL_PAINTING_HANDLE_TOP_DISC_THICKNESS > KL_HULL_INSERT_RECESS);
 
 // The measured hull less the 0.6mm clearance, without a transition
-hull_painting_handle_top(_hull.inner_length, _hull.inner_width) assert(approx($parent_size, [64.4, 53.6, 4.2 + 15]));
+hull_painting_handle_top(_hull.inner_length, _hull.inner_width) assert(approx($parent_size, [64.4, 53.4, 4.2 + 15]));
 
 // Seated under the insert, magnet face to tray side
 right(90) hull_painting_handle_top(_hull.inner_length, _hull.inner_width, debug_colors = true)
