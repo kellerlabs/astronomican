@@ -15,6 +15,7 @@
 - **Shape**: a wedge whose model side follows the hull floor and whose tray side stays parallel to the ground.
 - **Recess**: the tray side sits 2 mm above the rim, the height of the 6x2 mm magnet in a mating part. That part reaches into the hull, which locks it sideways.
 - **Magnets**: four in a rectangle at ⅔ of the inner length and width, independent of print tuning like the [base insert's](magnet-interface-for-painting-handles.md). They sit at the bottom of shafts open toward the model, North pole up.
+- **Handle top**: the round tops' body with a rectangular disc 0.6 mm smaller than the hull. The disc is 4.2 mm thick, so 2 mm reach into the hull while ribs and socket stay outside.
 - **Data**: [data/hulls.json](../../data/hulls.json) holds measured hulls under neutral names, with the kit number in a note.
 - **Rejected**:
   - Flush with the rim, like base inserts: nothing stops the model from sliding, and a marker's magnet adds its full height outside.
@@ -23,6 +24,6 @@
 ## 📊 Consequences
 
 - A status marker adds only its layers outside the hull; its magnet disappears in the recess.
-- Mating parts need the hull's opening size and `hull_magnet_positions()`.
+- Mating parts need the hull's inner size and `hull_magnet_positions()`.
 - The insert fits one way round; an arrow on the tray side points to the deep end.
 - Each hull needs four measurements.

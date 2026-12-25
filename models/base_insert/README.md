@@ -94,7 +94,7 @@ An unmeasured base stops with an error naming the missing value.
 | `recess` | `2` | Distance from the rim up to the tray side. One that leaves too little height for floor and magnet shrinks with a warning |
 | `floor_thickness` | `0` | Material between magnet and tray; `0` takes the hull default from `hulls.json`, 0.6 mm |
 
-`material`, `shrink_percent`, the magnet and the debug parameters work as on the base insert. The four magnets sit in a rectangle at 2/3 of the inner length and width; mating parts take their positions from `hull_magnet_positions()`. See [hull-inserts](../../docs/decisions/hull-inserts.md).
+`material`, `shrink_percent`, the magnet and the debug parameters work as on the base insert. The four magnets sit in a rectangle at 2/3 of the inner length and width; mating parts take their positions from `hull_magnet_positions()`, like the [hull handle top](../painting_handle_top/README.md#-hull-handle-top). See [hull-inserts](../../docs/decisions/hull-inserts.md).
 
 ### Geometry
 

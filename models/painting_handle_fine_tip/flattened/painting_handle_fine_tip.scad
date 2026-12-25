@@ -73,7 +73,9 @@ function painting_handle_top_socket_radius(angle) =
   let(_half = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, _cos = abs(cos(angle)), _sin = abs(sin(angle)))
   min(_cos > 0 ? _half / _cos : _half / _sin, _sin > 0 ? _half / _sin : _half / _cos, (2 * _half - KL_BASE_CHAMFER) / (_cos + _sin));
 function painting_handle_top_transition_height(semi_axes, exponent = 2) =
-  max(0, max([for (angle = KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES) painting_handle_top_socket_radius(angle) - superellipse_radius(semi_axes, exponent, angle)]));
+  _painting_handle_top_transition_height(function (angle) superellipse_radius(semi_axes, exponent, angle));
+function _painting_handle_top_transition_height(radius_at) =
+  max(0, max([for (angle = KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES) painting_handle_top_socket_radius(angle) - radius_at(angle)]));
 module _painting_handle_socket_arm(cut_color) {
   cuboid([KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, BASE_UNIT], chamfer = KL_BASE_CHAMFER, except = BOTTOM) {
     align(TOP, inside = true, shiftout = KL_EPSILON)
