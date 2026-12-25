@@ -224,13 +224,14 @@ function superellipse(semi_axes, exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT) 
  *
  * Parameters:
  *   semi_axes ([number, number]): semi-length a and semi-width b.
- *   exponent (number): n; 2 is a true ellipse.
+ *   exponent (number): n; 2 is a true ellipse, INF a rectangle.
  *   angle (number): angle in degrees from the X axis.
  *
  * Usage:
  *   superellipse_radius([20, 10], 2, 90)  // 10
  */
 function superellipse_radius(semi_axes, exponent, angle) =
+  exponent == INF ? 1 / max(abs(cos(angle)) / semi_axes.x, abs(sin(angle)) / semi_axes.y) :
   1 / pow(pow(abs(cos(angle)) / semi_axes.x, exponent) + pow(abs(sin(angle)) / semi_axes.y, exponent), 1 / exponent);
 
 /**

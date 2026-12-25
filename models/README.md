@@ -52,7 +52,7 @@ See [painting_handle_stand/README.md](painting_handle_stand/README.md) for detai
 
 ### 🗃️ Painting Handle Top Bin
 
-Gridfinity bin for handle tops of one base size, lying flat in labelled pockets; bins stack under the stand.
+Gridfinity bin for handle tops of one base size or vehicle hull, lying flat in labelled pockets; bins stack under the stand.
 
 ![Painting Handle Top Bin](./painting_handle_top_bin/parts/renders/painting_handle_top_bin.png)
 

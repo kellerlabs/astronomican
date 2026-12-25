@@ -232,6 +232,7 @@ function superellipse(semi_axes, exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT) 
   [for (i = [0:_segments - 1]) let(_angle = 360 * i / _segments, _cos = cos(_angle), _sin = sin(_angle))
     [semi_axes.x * sign(_cos) * pow(abs(_cos), 2 / exponent), semi_axes.y * sign(_sin) * pow(abs(_sin), 2 / exponent)]];
 function superellipse_radius(semi_axes, exponent, angle) =
+  exponent == INF ? 1 / max(abs(cos(angle)) / semi_axes.x, abs(sin(angle)) / semi_axes.y) :
   1 / pow(pow(abs(cos(angle)) / semi_axes.x, exponent) + pow(abs(sin(angle)) / semi_axes.y, exponent), 1 / exponent);
 function oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER,
   ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, inner_nub_diameter = undef) =
@@ -315,10 +316,9 @@ module oval_painting_handle_top(inner_length, inner_width, inner_opening_length 
   _positions = oval_base_magnet_positions(inner_length, inner_width, magnet_count, magnet_diameter, magnet_ring_fraction, magnet_positions, inner_nub_diameter);
   _superellipse_painting_handle_top((_opening - [KL_TOLERANCE, KL_TOLERANCE]) / 2, shape_exponent, _positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
 }
-module _superellipse_painting_handle_top(semi_axes, exponent, positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) {
+module _superellipse_painting_handle_top(semi_axes, exponent, positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient)
   _painting_handle_top(function (inset) superellipse(semi_axes - [inset, inset], exponent), function (angle) superellipse_radius(semi_axes, exponent, angle),
     positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
-}
 module _painting_handle_top(outline, radius_at, positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) {
   _pocket_depth = magnet_height + KL_PAINTING_HANDLE_TOP_POCKET_SAG;
   _thickness = KL_PAINTING_HANDLE_TOP_DISC_THICKNESS;

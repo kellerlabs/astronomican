@@ -193,6 +193,9 @@ module kl_cuboid(size, rounding = 0, rounding_edges, chamfer = 0, chamfer_edges,
     children();
   }
 }
+function superellipse_radius(semi_axes, exponent, angle) =
+  exponent == INF ? 1 / max(abs(cos(angle)) / semi_axes.x, abs(sin(angle)) / semi_axes.y) :
+  1 / pow(pow(abs(cos(angle)) / semi_axes.x, exponent) + pow(abs(sin(angle)) / semi_axes.y, exponent), 1 / exponent);
 function painting_handle_top_socket_radius(angle) =
   let(_half = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, _cos = abs(cos(angle)), _sin = abs(sin(angle)))
   min(_cos > 0 ? _half / _cos : _half / _sin, _sin > 0 ? _half / _sin : _half / _cos, (2 * _half - KL_BASE_CHAMFER) / (_cos + _sin));
@@ -274,19 +277,21 @@ function hull_magnet_positions(inner_length, inner_width, magnet_diameter = KL_B
   assert(min(_caps) >= _min_offset, str("Four ", magnet_diameter, "mm magnets don't fit in a ", inner_length, "x", inner_width, "mm hull"))
   let(_warning = min(_requested) >= _min_offset ? undef : echo(str("WARNING: a ", ring_fraction, " ring fraction puts magnets on each other, widened to ", _offsets.x, " by ", _offsets.y, "mm from the centre")))
   [[_offsets.x, _offsets.y], [-_offsets.x, _offsets.y], [-_offsets.x, -_offsets.y], [_offsets.x, -_offsets.y]];
+function hull_painting_handle_top_disc(inner_length, inner_width, fit_clearance = KL_HULL_PAINTING_HANDLE_TOP_FIT_CLEARANCE) =
+  [([inner_length, inner_width] - [fit_clearance, fit_clearance]) / 2, INF];
 module hull_painting_handle_top(inner_length, inner_width, recess = KL_HULL_INSERT_RECESS,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION,
   fit_clearance = KL_HULL_PAINTING_HANDLE_TOP_FIT_CLEARANCE, debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
 
   assert(is_num(inner_length) && is_num(inner_width), "inner_length and inner_width must be measured numbers");
-  _size = [inner_length, inner_width] - [fit_clearance, fit_clearance];
+  _disc = hull_painting_handle_top_disc(inner_length, inner_width, fit_clearance);
   _positions = hull_magnet_positions(inner_length, inner_width, magnet_diameter, magnet_ring_fraction);
   if (recess >= KL_PAINTING_HANDLE_TOP_DISC_THICKNESS)
     echo(str("WARNING: a ", recess, "mm recess swallows the ", KL_PAINTING_HANDLE_TOP_DISC_THICKNESS, "mm disc, so its ribs reach into the hull"));
 
   _painting_handle_top(
-    function (inset) rect(_size - 2 * [inset, inset], rounding = KL_HULL_INSERT_ROUNDING - inset, $fn = 64),
-    function (angle) min([for (side = [[_size.x, abs(cos(angle))], [_size.y, abs(sin(angle))]]) if (side[1] > 0) side[0] / 2 / side[1]]),
+    function (inset) rect(2 * (_disc[0] - [inset, inset]), rounding = KL_HULL_INSERT_ROUNDING - inset, $fn = 64),
+    function (angle) superellipse_radius(_disc[0], _disc[1], angle),
     _positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient
   ) children();
 }

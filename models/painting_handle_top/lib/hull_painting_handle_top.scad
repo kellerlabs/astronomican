@@ -29,6 +29,22 @@ include <../../base_insert/lib/hull_insert.scad>
 KL_HULL_PAINTING_HANDLE_TOP_FIT_CLEARANCE = 0.6;  // slides in and out of the hull, measured hulls are off by a tenth or two
 
 /**
+ * 🥏 hull_painting_handle_top_disc function
+ *
+ * Returns [semi_axes, exponent] of the hull handle top disc, like painting_handle_top_disc(); the exponent INF stands for a rectangle.
+ *
+ * Parameters:
+ *   inner_length (number): measured inner length of the hull recess.
+ *   inner_width (number): measured inner width of the hull recess.
+ *   fit_clearance (number, default=0.6): gap left between disc and hull walls, both sides together.
+ *
+ * Usage:
+ *   hull_painting_handle_top_disc(65, 54)  // [[32.2, 26.7], INF]
+ */
+function hull_painting_handle_top_disc(inner_length, inner_width, fit_clearance = KL_HULL_PAINTING_HANDLE_TOP_FIT_CLEARANCE) =
+  [([inner_length, inner_width] - [fit_clearance, fit_clearance]) / 2, INF];
+
+/**
  * 🚜 hull_painting_handle_top module
  *
  * Public, the module consumers call. BOSL2 attachable.
@@ -61,14 +77,14 @@ module hull_painting_handle_top(inner_length, inner_width, recess = KL_HULL_INSE
   fit_clearance = KL_HULL_PAINTING_HANDLE_TOP_FIT_CLEARANCE, debug_colors = false, disable_chamfer = false, anchor = BOTTOM, spin = 0, orient = UP) {
 
   assert(is_num(inner_length) && is_num(inner_width), "inner_length and inner_width must be measured numbers");
-  _size = [inner_length, inner_width] - [fit_clearance, fit_clearance];
+  _disc = hull_painting_handle_top_disc(inner_length, inner_width, fit_clearance);
   _positions = hull_magnet_positions(inner_length, inner_width, magnet_diameter, magnet_ring_fraction);
   if (recess >= KL_PAINTING_HANDLE_TOP_DISC_THICKNESS)
     echo(str("WARNING: a ", recess, "mm recess swallows the ", KL_PAINTING_HANDLE_TOP_DISC_THICKNESS, "mm disc, so its ribs reach into the hull"));
 
   _painting_handle_top(
-    function (inset) rect(_size - 2 * [inset, inset], rounding = KL_HULL_INSERT_ROUNDING - inset, $fn = 64),
-    function (angle) min([for (side = [[_size.x, abs(cos(angle))], [_size.y, abs(sin(angle))]]) if (side[1] > 0) side[0] / 2 / side[1]]),
+    function (inset) rect(2 * (_disc[0] - [inset, inset]), rounding = KL_HULL_INSERT_ROUNDING - inset, $fn = 64),
+    function (angle) superellipse_radius(_disc[0], _disc[1], angle),
     _positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient
   ) children();
 }

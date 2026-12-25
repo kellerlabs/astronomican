@@ -2,7 +2,7 @@
 //
 // Test file for painting_handle_top_bin module, its pocket layout and width choice.
 
-include <../lib/painting_handle_top_bin.scad>
+include <../lib/hull_painting_handle_top_bin.scad>
 
 $fn = 32;
 
@@ -43,8 +43,15 @@ _magnet_order = ["perimeter", "front_back", "sides", "corners", "none"];
 // Every base in data/bases.json measured enough for a handle top disc
 _measured_bases = [for (base = KL_BASES.bases) if (is_num(base.inner_opening_diameter) || is_num(base.inner_opening_length)) base_name(base)];
 assert(len(_measured_bases) >= 4, "data/bases.json lost measured bases");
-for (_name = _measured_bases, _units_y = [1:8], _units_x = [1:8]) let(
-  _disc = painting_handle_top_disc(base_by_name(_name)),
+// Hull discs follow the same rules
+_hull_names = [for (hull = KL_HULLS.hulls) hull.name];
+_names = concat(_measured_bases, _hull_names);
+
+function _test_disc(name) =
+  in_list(name, _hull_names) ? let(_hull = hull_by_name(name)) hull_painting_handle_top_disc(_hull.inner_length, _hull.inner_width) : painting_handle_top_disc(base_by_name(name));
+
+for (_name = _names, _units_y = [1:8], _units_x = [1:8]) let(
+  _disc = _test_disc(_name),
   _layout = painting_handle_top_bin_layout(_disc[0], _units_x, _units_y, _disc[1]),
   _inside = bin_outline(_units_x, _units_y) - 2 * [KL_GRIDFINITY_BIN_WALL_THICKNESS, KL_GRIDFINITY_BIN_WALL_THICKNESS],
   _counts = function (axes) let(_pitch = painting_handle_top_bin_pitch(axes))[for (i = [0, 1]) max(0, floor((_inside[i] + KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP) / _pitch[i]))],
@@ -72,10 +79,10 @@ function _test_hits(island, center, axes, exponent, disc) =
     _distance = [for (a = [0, 1]) abs(island[0][a] - center[a])],
     _arm = _distance.x < KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 + _half.x + KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP && _distance.y < KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 + _half.y + KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP,
     _corner = [for (a = [0, 1]) max(0, _distance[a] - _half[a]) / (axes[a] + KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE + KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP)]
-  ) _arm || (disc && pow(_corner.x, exponent) + pow(_corner.y, exponent) < 1);
+  ) _arm || (disc && (exponent == INF ? max(_corner) : pow(_corner.x, exponent) + pow(_corner.y, exponent)) < 1);
 
-for (_name = _measured_bases, _units_y = [1:8], _units_x = [1:8]) let(
-  _disc = painting_handle_top_disc(base_by_name(_name)),
+for (_name = _names, _units_y = [1:8], _units_x = [1:8]) let(
+  _disc = _test_disc(_name),
   _layout = painting_handle_top_bin_layout(_disc[0], _units_x, _units_y, _disc[1]),
   _inside = bin_outline(_units_x, _units_y) - 2 * [KL_GRIDFINITY_BIN_WALL_THICKNESS, KL_GRIDFINITY_BIN_WALL_THICKNESS],
   _counts = function (axes) let(_pitch = painting_handle_top_bin_pitch(axes))[for (i = [0, 1]) max(0, floor((_inside[i] + KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP) / _pitch[i]))],
@@ -97,7 +104,7 @@ for (_name = _measured_bases, _units_y = [1:8], _units_x = [1:8]) let(
 // Pockets sit as deep as the disc, so a stored top lies flush
 assert(KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH == KL_PAINTING_HANDLE_TOP_DISC_THICKNESS);
 // Every measured base gets a pocket cutter with outward faces, both ways round
-for (_name = _measured_bases, _rotated = [false, true]) let(_disc = painting_handle_top_disc(base_by_name(_name)), _axes = _rotated ? [_disc[0].y, _disc[0].x] : _disc[0])
+for (_name = _names, _rotated = [false, true]) let(_disc = _test_disc(_name), _axes = _rotated ? [_disc[0].y, _disc[0].x] : _disc[0])
   assert(vnf_volume(_painting_handle_top_bin_pocket_vnf(_axes, _disc[1])) > 0, str(_name, " pocket faces inward"));
 // Fine $fs and $fa tessellation keeps the pocket profiles paired
 let($fn = 0, $fs = 0.5, $fa = 1) assert(vnf_volume(_painting_handle_top_bin_pocket_vnf(_25[0], _25[1])) > 0);
@@ -109,8 +116,8 @@ assert(painting_handle_top_bin_width(_60[0], 5) == 2);
 assert(painting_handle_top_bin_width(_oval[0], 5, _oval[1]) == 1);
 assert(painting_handle_top_bin_width(_oval[0], 1, _oval[1]) == 3);
 // Every measured base at every depth: the narrowest width holding a top, or one more when its columns leave less width unused
-for (_name = _measured_bases, _units_y = [1:8]) let(
-  _disc = painting_handle_top_disc(base_by_name(_name)),
+for (_name = _names, _units_y = [1:8]) let(
+  _disc = _test_disc(_name),
   _tops = function (units_x) let(_layout = painting_handle_top_bin_layout(_disc[0], units_x, _units_y, _disc[1])) _layout[0] * _layout[1],
   _unused = function (units_x) let(
     _layout = painting_handle_top_bin_layout(_disc[0], units_x, _units_y, _disc[1]),
@@ -127,10 +134,10 @@ assert(painting_handle_top_bin_min_size(_60[0], 1, 1) == [2, 2]);
 assert(painting_handle_top_bin_min_size(_25[0], 1, 1) == [1, 1]);
 
 // Every measured base fits 4 height units; a fixed height overrides it
-for (_name = _measured_bases) assert(painting_handle_top_bin_height(painting_handle_top_disc(base_by_name(_name))[0]) == 4, str(_name, " needs another height"));
+for (_name = _names) assert(painting_handle_top_bin_height(_test_disc(_name)[0], _test_disc(_name)[1]) == 4, str(_name, " needs another height"));
 
 // Every measured base renders with its auto width
-for (i = idx(_measured_bases)) let(_name = _measured_bases[i], _disc = painting_handle_top_disc(base_by_name(_name)))
+for (i = idx(_measured_bases)) let(_name = _measured_bases[i], _disc = _test_disc(_name))
   right(220 * i) painting_handle_top_bin(_disc[0], _disc[1], label = _name, debug_colors = i == 0);
 // A 60mm bin set to 1x1 grows to 2x2, with warnings; a 3 wide 32mm bin gets perimeter magnets
 back(240) painting_handle_top_bin(_60[0], label = "60", units_x = 1, units_y = 1);

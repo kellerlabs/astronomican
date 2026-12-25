@@ -68,6 +68,7 @@ module lockpin_hole(depth, chamfer_top = true, chamfer_bottom = true,
   }
 }
 function superellipse_radius(semi_axes, exponent, angle) =
+  exponent == INF ? 1 / max(abs(cos(angle)) / semi_axes.x, abs(sin(angle)) / semi_axes.y) :
   1 / pow(pow(abs(cos(angle)) / semi_axes.x, exponent) + pow(abs(sin(angle)) / semi_axes.y, exponent), 1 / exponent);
 function painting_handle_top_socket_radius(angle) =
   let(_half = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, _cos = abs(cos(angle)), _sin = abs(sin(angle)))

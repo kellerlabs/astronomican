@@ -137,6 +137,12 @@ The Martian hover tank and its recessed underside:
 |---|---|---|
 | ![Martian hover tank](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank.jpg) | ![Underside of the Martian hover tank](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank_underside.jpg) | ![Recess of the Martian hover tank](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank_recess.jpg) |
 
+The insert printed in Bambu TPU for AMS slides in smoothly, its tray side 2.24 to 2.26 mm above the rim at every corner:
+
+| Fitted in the hull, arrow to the deep end | Tray side | Model side with the magnet shafts | Wedge from the side |
+|---|---|---|---|
+| ![Hull insert fitted in the hull](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank_fitted.jpg) | ![Tray side of the hull insert](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank_tray_side.jpg) | ![Model side of the hull insert](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank_model_side.jpg) | ![Hull insert from the side](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank_wedge_side_view.jpg) |
+
 Test prints in Bambu TPU for AMS for 60, 32 and 25 mm bases:
 
 | Underside markings | Magnet pockets | Fitted in the bases |

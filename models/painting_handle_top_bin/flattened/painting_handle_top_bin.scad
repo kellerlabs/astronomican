@@ -525,6 +525,7 @@ function superellipse(semi_axes, exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT) 
   [for (i = [0:_segments - 1]) let(_angle = 360 * i / _segments, _cos = cos(_angle), _sin = sin(_angle))
     [semi_axes.x * sign(_cos) * pow(abs(_cos), 2 / exponent), semi_axes.y * sign(_sin) * pow(abs(_sin), 2 / exponent)]];
 function superellipse_radius(semi_axes, exponent, angle) =
+  exponent == INF ? 1 / max(abs(cos(angle)) / semi_axes.x, abs(sin(angle)) / semi_axes.y) :
   1 / pow(pow(abs(cos(angle)) / semi_axes.x, exponent) + pow(abs(sin(angle)) / semi_axes.y, exponent), 1 / exponent);
 function painting_handle_top_socket_radius(angle) =
   let(_half = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, _cos = abs(cos(angle)), _sin = abs(sin(angle)))
@@ -631,13 +632,13 @@ function _painting_handle_top_bin_unused_x(semi_axes, units_x, units_y, exponent
 function painting_handle_top_bin_height(semi_axes, exponent = 2) =
   let(_room = painting_handle_top_height(semi_axes, exponent) - KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_GRIDFINITY_STACKING_CLEARANCE)
   ceil((BB_HEIGHT + KL_PAINTING_HANDLE_TOP_BIN_FLOOR_THICKNESS + _room) / KL_GRIDFINITY_HEIGHT_UNIT);
-function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
+function painting_handle_top_bin_min_size(semi_axes, units_x, units_y, exponent = 2) =
   let(_fits = [for (depth = [units_y:max(units_y, 10)], width = [units_x:max(units_x, 10)])
-    let(_layout = painting_handle_top_bin_layout(semi_axes, width, depth)) if (_layout[0] * _layout[1] >= 1)[width, depth]])
+    let(_layout = painting_handle_top_bin_layout(semi_axes, width, depth, exponent)) if (_layout[0] * _layout[1] >= 1)[width, depth]])
   len(_fits) > 0 ? _fits[0] : undef;
-module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, units_y = 5, units_z = 0, wall_label = true, debug_colors = false, anchor = BOTTOM, spin = 0, orient = UP) {
+module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, units_y = 5, units_z = 0, wall_label = true, corner_rounding = 0, debug_colors = false, anchor = BOTTOM, spin = 0, orient = UP) {
   assert(is_string(label), "label names the base size, such as 25 or 60x35.5");
-  _min_size = painting_handle_top_bin_min_size(semi_axes, max(units_x, 1), units_y);
+  _min_size = painting_handle_top_bin_min_size(semi_axes, max(units_x, 1), units_y, exponent);
   assert(!is_undef(_min_size), str("A ", label, " handle top doesn't fit a bin up to 10x10 units"));
   _units_y = _min_size.y;
   _units_x = units_x > 0 ? _min_size.x : painting_handle_top_bin_width(semi_axes, _units_y, exponent);
@@ -669,7 +670,7 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
       debug_colors = debug_colors, anchor = anchor, spin = spin, orient = orient) {
       position("inside_bottom") up(KL_EPSILON)
         tag("remove") recolor(_cut_color)
-          _painting_handle_top_bin_pockets([_layout[0], _layout[1]], _pitch, _pocket_axes, exponent, label, _layout[2], anchor = TOP);
+          _painting_handle_top_bin_pockets([_layout[0], _layout[1]], _pitch, _pocket_axes, exponent, corner_rounding, label, _layout[2], anchor = TOP);
       if (wall_label)
         position(BACK) tag("remove") recolor(_cut_color)
           text3d(label, h = KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH + KL_EPSILON, size = KL_PAINTING_HANDLE_TOP_BIN_LABEL_SIZE, atype = "ycenter", anchor = TOP, spin = 180,
@@ -677,18 +678,20 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
       children();
     }
 }
-function _painting_handle_top_bin_pocket_vnf(pocket_axes, exponent) =
+function _painting_handle_top_bin_pocket_vnf(pocket_axes, exponent, corner_rounding = 0) =
   let(
     _depth = KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_EPSILON,
 
     $fn = segs(max(pocket_axes) + KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER),
-    _outline = superellipse(pocket_axes, exponent),
-    _mouth = superellipse(pocket_axes + [KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER, KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER], exponent)
+    _path = function (outset) let(_axes = pocket_axes + [outset, outset])
+    exponent == INF ? ccw_polygon(rect(2 * _axes, rounding = corner_rounding + KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE + outset)) : superellipse(_axes, exponent),
+    _outline = _path(0),
+    _mouth = _path(KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER)
   )
   vnf_vertex_array([path3d(_outline, -_depth / 2), path3d(_outline, _depth / 2 - KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER), path3d(_mouth, _depth / 2)], caps = true, col_wrap = true, reverse = true);
-module _painting_handle_top_bin_pockets(counts, pitch, pocket_axes, exponent, label, rotated, anchor = CENTER, spin = 0, orient = UP) {
+module _painting_handle_top_bin_pockets(counts, pitch, pocket_axes, exponent, corner_rounding, label, rotated, anchor = CENTER, spin = 0, orient = UP) {
   _depth = KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_EPSILON;
-  _pocket = _painting_handle_top_bin_pocket_vnf(pocket_axes, exponent);
+  _pocket = _painting_handle_top_bin_pocket_vnf(pocket_axes, exponent, corner_rounding);
   _centers = [for (x = [0:counts.x - 1], y = [0:counts.y - 1])[(x - (counts.x - 1) / 2) * pitch.x, (y - (counts.y - 1) / 2) * pitch.y, 0]];
   attachable(anchor, spin, orient, size = [(counts.x - 1) * pitch.x + 2 * pocket_axes.x, (counts.y - 1) * pitch.y + 2 * pocket_axes.y, _depth]) {
     vnf_polyhedron(_painting_handle_vnf_copies(_pocket, _centers)) {

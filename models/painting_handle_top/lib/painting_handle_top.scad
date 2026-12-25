@@ -226,10 +226,9 @@ module oval_painting_handle_top(inner_length, inner_width, inner_opening_length 
 }
 
 // Round and oval tops: the shared body on a superellipse disc
-module _superellipse_painting_handle_top(semi_axes, exponent, positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) {
+module _superellipse_painting_handle_top(semi_axes, exponent, positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient)
   _painting_handle_top(function (inset) superellipse(semi_axes - [inset, inset], exponent), function (angle) superellipse_radius(semi_axes, exponent, angle),
     positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
-}
 
 // Shared body: a disc with pockets at the given positions, a transition where needed, and the socket arm
 // outline(inset) returns the disc's path, radius_at(angle) its distance from the centre
