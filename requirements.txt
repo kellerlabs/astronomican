@@ -1,4 +1,4 @@
 kellerlab-pre-commit-hooks==0.3.19
 pre-commit==4.7.0
 scadfmt==0.3.1
-scadm==0.13.0
+scadm==0.13.1

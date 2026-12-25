@@ -1,0 +1,13 @@
+{
+  "hulls": [
+    {
+      "name": "Martian hover tank 65x54",
+      "measurement_note": "kit 59-20; the length leaves a gap at the shallow end, where the hull narrows; the walls are 54.1 apart at the narrowest",
+      "inner_length": 65,
+      "inner_width": 54,
+      "inner_height_deep": 11.6,
+      "inner_height_shallow": 9.6,
+      "default_floor_thickness": 0.6
+    }
+  ]
+}

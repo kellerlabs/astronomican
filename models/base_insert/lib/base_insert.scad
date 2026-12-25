@@ -224,14 +224,26 @@ function superellipse(semi_axes, exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT) 
  *
  * Parameters:
  *   semi_axes ([number, number]): semi-length a and semi-width b.
- *   exponent (number): n; 2 is a true ellipse.
+ *   exponent (number): n; 2 is a true ellipse, INF a rectangle.
  *   angle (number): angle in degrees from the X axis.
+ *   corner_rounding (number, default=0): corner radius of a rectangle; other outlines ignore it.
  *
  * Usage:
  *   superellipse_radius([20, 10], 2, 90)  // 10
  */
-function superellipse_radius(semi_axes, exponent, angle) =
+function superellipse_radius(semi_axes, exponent, angle, corner_rounding = 0) =
+  exponent == INF ? _rounded_rect_radius(semi_axes, [abs(cos(angle)), abs(sin(angle))], corner_rounding) :
   1 / pow(pow(abs(cos(angle)) / semi_axes.x, exponent) + pow(abs(sin(angle)) / semi_axes.y, exponent), 1 / exponent);
+
+// Distance from the centre to a rounded rectangle along a direction in the first quadrant, on the corner arc where the sharp corner would lie outside it
+function _rounded_rect_radius(semi_axes, direction, corner_rounding) =
+  let(
+    _sharp = 1 / max(direction.x / semi_axes.x, direction.y / semi_axes.y),
+    _arc_center = semi_axes - [corner_rounding, corner_rounding],
+    _along = direction * _arc_center
+  )
+  _sharp * direction.x > _arc_center.x && _sharp * direction.y > _arc_center.y
+  ? _along + sqrt(corner_rounding ^ 2 - _arc_center * _arc_center + _along ^ 2) : _sharp;
 
 /**
  * 🧲 oval_magnet_layout function

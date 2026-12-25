@@ -2,7 +2,7 @@
 
 ## 📌 What
 
-A Gridfinity bin for [painting handle tops](../painting_handle_top/README.md) of one base size. Each top lies flat, arm up, in a pocket shaped like its disc. Bins of one depth stack with the [painting handle stand](../painting_handle_stand/README.md) on top.
+A Gridfinity bin for [painting handle tops](../painting_handle_top/README.md) of one base size, or of one vehicle hull. Each top lies flat, arm up, in a pocket shaped like its disc. Bins of one depth stack with the [painting handle stand](../painting_handle_stand/README.md) on top.
 
 ## 🔧 How
 
@@ -28,6 +28,18 @@ Top magnets follow the layout. A row or column whose arms would hit a top magnet
 | One column, several rows | front and back | Holds a long bin at both ends |
 | One row, several columns | left and right | The front and back stay free, so tops slide in |
 | One | none | No room beside a single top |
+
+### 🚜 Hull handle top bin
+
+`parts/hull_painting_handle_top_bin.scad` stores [hull handle tops](../painting_handle_top/README.md#-hull-handle-top) in rectangular pockets.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `hull` | `"Martian hover tank 65x54"` | Same as the handle top; a hull from `hulls.json` |
+| `inner_length`, `inner_width` | `0` | Same as the handle top; `0` takes the value from `hulls.json` |
+| `fit_clearance` | `0.6` | Same as the handle top |
+
+The grid, label and debug parameters work as above, and so do the top magnet and auto width rules. For the Martian hover tank the smallest bin is 2x2 with one top. Five units deep, set `units_x` to `2` for three tops; the auto width is 3 and holds six. In a 3x5 bin the tops reach up to 8 mm under the top magnets: lower a top beside them, then slide it outward into its pocket.
 
 ### 📏 Auto width
 
@@ -75,6 +87,12 @@ _disc = painting_handle_top_disc(round_base(25));
 painting_handle_top_bin(_disc[0], _disc[1], label = "25");
 ```
 
+```scad
+include <painting_handle_top_bin/lib/hull_painting_handle_top_bin.scad>
+
+hull_painting_handle_top_bin(inner_length = 65, inner_width = 54);
+```
+
 ## 📸 Catalog
 
 | Part | Preview |
@@ -83,6 +101,8 @@ painting_handle_top_bin(_disc[0], _disc[1], label = "25");
 | 25 mm, 1x1, no top magnets | ![One top, no top magnets](parts/renders/painting_handle_top_bin_magnets_none.png) |
 | 25 mm, 2x1, magnets left and right | ![One row, magnets left and right](parts/renders/painting_handle_top_bin_magnets_sides.png) |
 | 60x35.5 oval, 1x5, magnets front and back | ![One column, magnets front and back](parts/renders/painting_handle_top_bin_magnets_front_back.png) |
+| Martian hover tank hull, 2x5, magnets along every wall | ![Hull Painting Handle Top Bin](parts/renders/hull_painting_handle_top_bin.png) |
+| Martian hover tank hull, auto width 3x5 | ![Hull Painting Handle Top Bin, auto width](parts/renders/hull_painting_handle_top_bin_width_auto.png) |
 
 | **60x35.5 in 2x1, corner magnets** | **Next to a 60x35.5 top** | **Top stored, arm up** |
 |---|---|---|
@@ -98,10 +118,13 @@ scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.sc
 scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.scad -D units_x=2 --camera 0,0,0,50,0,25,480 --output models/painting_handle_top_bin/parts/renders/painting_handle_top_bin_width_25_2x5.png
 scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.scad -D 'base="60"' --camera 0,0,0,50,0,25,480 --output models/painting_handle_top_bin/parts/renders/painting_handle_top_bin_width_60.png
 scadm export-png models/painting_handle_top_bin/parts/painting_handle_top_bin.scad -D 'base="60x35.5"' -D units_y=1 --camera 0,0,0,50,0,25,260 --output models/painting_handle_top_bin/parts/renders/painting_handle_top_bin_width_oval_1_deep.png
+scadm export-png models/painting_handle_top_bin/parts/hull_painting_handle_top_bin.scad -D units_x=2 --camera 0,0,0,50,0,25,480 --output models/painting_handle_top_bin/parts/renders/hull_painting_handle_top_bin.png
+scadm export-png models/painting_handle_top_bin/parts/hull_painting_handle_top_bin.scad --camera 0,0,0,50,0,25,480 --output models/painting_handle_top_bin/parts/renders/hull_painting_handle_top_bin_width_auto.png
 ```
 
 ## 📚 References
 
 - [Painting handle stand](../painting_handle_stand/README.md): stacks on top
 - [painting-handle-storage](../../docs/decisions/painting-handle-storage.md)
+- [hull-inserts](../../docs/decisions/hull-inserts.md)
 - [HomeRacker Gridfinity](https://github.com/kellerlabs/homeracker/blob/main/models/gridfinity/README.md): the bin

@@ -2,7 +2,7 @@
 
 ## 📌 What
 
-A round or oval insert that fills the hollow underside of a miniature base and holds 6x2 mm magnets, so the model sticks to a magnetized transport plate or other accessories.
+A round or oval insert that fills the hollow underside of a miniature base and holds 6x2 mm magnets, so the model sticks to a magnetized transport plate or other accessories. Vehicles without a base get a [hull insert](#-hull-insert) in their recessed underside.
 
 ## 🔧 How
 
@@ -69,6 +69,34 @@ Print one insert with `material` set to `"none"` and `disable_chamfer` ticked, t
 
 An unmeasured base stops with an error naming the missing value.
 
+### 🚜 Hull insert
+
+`parts/hull_insert.scad` prints a wedge for a vehicle with a recessed underside. Its model side follows the hull floor, which may tilt; its tray side stays parallel to the ground, 2 mm above the rim. Mating parts reach into that recess, which stops the vehicle from sliding off its magnets. The heights in the drawing are an example, measured on a Martian hover tank:
+
+```text
+        shallow end                       deep end
+   hull floor ______________________________
+             |  [6x2]   hull insert  [6x2]  |   9.6 mm to 11.6 mm above the rim
+             |______________________________|   tray side
+             |       2 mm for mating parts  |
+   ==========+==============================+== rim, on the ground
+```
+
+1. Turn the vehicle upside down and measure the recess: width, the length to cover, and the depth from the rim to the hull floor at both ends. Measure the width at its narrowest, between ledges on the walls. Enter the values in the Customizer or add the hull to [data/hulls.json](../../data/hulls.json).
+2. Print tray side down. Drop the magnets **North pole up** to the bottom of their shafts and glue them with CA gel.
+3. Dry-fit with the arrow on the tray side pointing to the deep end, then glue the insert to the hull floor.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `hull` | `"Martian hover tank 65x54"` | A hull from `hulls.json` (kit 59-20) |
+| `inner_length`, `inner_width` | `0` | Measured recess size; `0` takes the value from `hulls.json` |
+| `inner_height_deep`, `inner_height_shallow` | `0` | Measured depth from the rim to the hull floor at each end; `0` takes the value from `hulls.json` |
+| `recess` | `2` | Distance from the rim up to the tray side. One that leaves too little height for floor and magnet shrinks with a warning |
+| `floor_thickness` | `0` | Material between magnet and tray; `0` takes the hull default from `hulls.json`, 0.6 mm |
+| `material` | `"none"` | Filament shrink as on the base insert. The first print came out at 54.40 mm from a 54.55 mm model, 0.3 % under size, so the hull insert prints at size by default |
+
+`shrink_percent`, the magnet and the debug parameters work as on the base insert. The vertical edges are rounded by 2 mm, so the corners don't bulge in print. The four magnets sit in a rectangle at 2/3 of the inner length and width; mating parts take their positions from `hull_magnet_positions()`, like the [hull handle top](../painting_handle_top/README.md#-hull-handle-top). See [hull-inserts](../../docs/decisions/hull-inserts.md).
+
 ### Geometry
 
 - The insert tapers from the opening to the deep end, each measured diameter minus `KL_TOLERANCE` (0.2 mm), scaled up by the material's shrink. Both edges and the pocket openings carry a two-layer (0.4 mm) chamfer: the top eases the insert into the base, the bottom counters elephant foot, the pockets guide the magnets in.
@@ -101,6 +129,19 @@ echo(oval_magnet_layout(54.62, 30.16, 2));  // [2, [18.21, 9.73]]: magnet count 
 | Base Insert (60x35.5 oval) | ![Base Insert oval](parts/renders/base_insert_60x35.png) |
 | Base Insert (105x70 oval, model side with grid grooves) | ![Base Insert 105x70](parts/renders/base_insert_105x70.png) |
 | Oval Fit Gauge (60x35.5, tray side) | ![Oval Fit Gauge](parts/renders/oval_fit_gauge.png) |
+| Hull Insert (Martian hover tank) | ![Hull Insert](parts/renders/hull_insert.png) |
+
+The Martian hover tank and its recessed underside:
+
+| Martian hover tank | Underside, deep end at the bottom | Recess with the tilted hull floor |
+|---|---|---|
+| ![Martian hover tank](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank.jpg) | ![Underside of the Martian hover tank](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank_underside.jpg) | ![Recess of the Martian hover tank](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank_recess.jpg) |
+
+The insert printed in Bambu TPU for AMS slides in smoothly, its tray side 2.24 to 2.26 mm above the rim at every corner:
+
+| Fitted in the hull, arrow to the deep end | Tray side | Model side with the magnet shafts | Wedge from the side |
+|---|---|---|---|
+| ![Hull insert fitted in the hull](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank_fitted.jpg) | ![Tray side of the hull insert](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank_tray_side.jpg) | ![Model side of the hull insert](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank_model_side.jpg) | ![Hull insert from the side](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/base_insert/hull_insert_hover_tank_wedge_side_view.jpg) |
 
 Test prints in Bambu TPU for AMS for 60, 32 and 25 mm bases:
 
@@ -123,14 +164,17 @@ scadm export-png models/base_insert/parts/base_insert.scad --colorscheme Metalli
 scadm export-png models/base_insert/parts/base_insert.scad --colorscheme Metallic -D 'base="60x35.5"' --camera 0,0,0,55,0,25,110 --output models/base_insert/parts/renders/base_insert_60x35.png
 scadm export-png models/base_insert/parts/base_insert.scad --colorscheme Metallic -D 'base="105x70"' --camera 0,0,0,0,0,0,130 --output models/base_insert/parts/renders/base_insert_105x70.png
 scadm export-png models/base_insert/parts/oval_fit_gauge.scad --colorscheme Metallic --camera 0,0,0,180,0,0,260
+scadm export-png models/base_insert/parts/hull_insert.scad --colorscheme Metallic --camera 0,0,4,60,0,20,220
 ```
 
 ## 📚 References
 
 - [bases.json](../../data/bases.json): base sizes from the Warhammer Event Companion's Base Size Guide, plus measured inner dimensions
+- [hulls.json](../../data/hulls.json): measured vehicle hulls
 - [materials.json](../../data/materials.json): measured filament shrink
 - [read-base-sizes-from-json](../../docs/decisions/read-base-sizes-from-json.md)
 - [magnet-interface-for-painting-handles](../../docs/decisions/magnet-interface-for-painting-handles.md)
 - [oval-base-inserts](../../docs/decisions/oval-base-inserts.md)
+- [hull-inserts](../../docs/decisions/hull-inserts.md)
 
 Citadel is a trademark of Games Workshop Limited. Not affiliated with Games Workshop.

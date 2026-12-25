@@ -21,6 +21,7 @@
 // AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
 
 include <BOSL2/std.scad>
 include <homeracker/models/gridfinity/lib/bin.scad>
@@ -195,14 +196,6 @@ function _painting_handle_top_bin_unused_x(semi_axes, units_x, units_y, exponent
   bin_outline(units_x, units_y).x - 2 * KL_GRIDFINITY_BIN_WALL_THICKNESS - max(0, _layout[0] * _pitch.x - KL_PAINTING_HANDLE_TOP_BIN_POCKET_GAP);
 
 /**
- * 📐 painting_handle_top_bin_min_size function
- *
- * Returns the smallest [units_x, units_y] from the given ones up that holds at least one top: the shallowest depth, then the narrowest width; undef when none up to 10 does.
- *
- * Usage:
- *   painting_handle_top_bin_min_size([30.665, 30.665], 1, 1)  // [2, 2]
- */
-/**
  * 📐 painting_handle_top_bin_height function
  *
  * Returns the height units of a bin for handle tops with this disc: the arms stay below the wall top, where a stacked bin's feet sink in.
@@ -210,13 +203,21 @@ function _painting_handle_top_bin_unused_x(semi_axes, units_x, units_y, exponent
  * Usage:
  *   painting_handle_top_bin_height(painting_handle_top_disc(round_base(25))[0])  // 4
  */
-function painting_handle_top_bin_height(semi_axes, exponent = 2) =
-  let(_room = painting_handle_top_height(semi_axes, exponent) - KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_GRIDFINITY_STACKING_CLEARANCE)
+function painting_handle_top_bin_height(semi_axes, exponent = 2, corner_rounding = 0) =
+  let(_room = painting_handle_top_height(semi_axes, exponent, corner_rounding) - KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_GRIDFINITY_STACKING_CLEARANCE)
   ceil((BB_HEIGHT + KL_PAINTING_HANDLE_TOP_BIN_FLOOR_THICKNESS + _room) / KL_GRIDFINITY_HEIGHT_UNIT);
 
-function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
+/**
+ * 📐 painting_handle_top_bin_min_size function
+ *
+ * Returns the smallest [units_x, units_y] from the given ones up that holds at least one top: the shallowest depth, then the narrowest width; undef when none up to 10 does.
+ *
+ * Usage:
+ *   painting_handle_top_bin_min_size([30.665, 30.665], 1, 1)  // [2, 2]
+ */
+function painting_handle_top_bin_min_size(semi_axes, units_x, units_y, exponent = 2) =
   let(_fits = [for (depth = [units_y:max(units_y, 10)], width = [units_x:max(units_x, 10)])
-    let(_layout = painting_handle_top_bin_layout(semi_axes, width, depth)) if (_layout[0] * _layout[1] >= 1)[width, depth]])
+    let(_layout = painting_handle_top_bin_layout(semi_axes, width, depth, exponent)) if (_layout[0] * _layout[1] >= 1)[width, depth]])
   len(_fits) > 0 ? _fits[0] : undef;
 
 /**
@@ -229,12 +230,13 @@ function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
  *
  * Parameters:
  *   semi_axes ([number, number]): semi-length and semi-width of the handle top disc, from painting_handle_top_disc().
- *   exponent (number, default=2): superellipse exponent of the disc outline.
+ *   exponent (number, default=2): superellipse exponent of the disc outline; INF for a rectangle.
  *   label (string): base size text, such as "25" or "60x35.5".
  *   units_x (int, default=0): grid units along X; 0 picks it with painting_handle_top_bin_width(), a width too narrow for one top widens with a warning.
  *   units_y (int, default=5): grid units along Y, the same for every bin in a stack; a depth too shallow for one top deepens with a warning.
  *   units_z (int, default=0): height units; 0 picks painting_handle_top_bin_height(), a lower bin warns that a stacked bin rests on the arms, one too low for its floor rises to 2 with a warning.
  *   wall_label (bool, default=true): press the size label into the back wall.
+ *   corner_rounding (number, default=0): corner radius of a rectangular disc; other outlines ignore it.
  *   debug_colors (bool, default=false): color the bin parts as homeracker's bin() does and the pockets KL_MARTIAN_RED.
  *   anchor (vector, default=BOTTOM): BOSL2 anchor point.
  *   spin (number, default=0): BOSL2 spin rotation.
@@ -246,9 +248,9 @@ function painting_handle_top_bin_min_size(semi_axes, units_x, units_y) =
  * Usage:
  *   painting_handle_top_bin(painting_handle_top_disc(round_base(25))[0], label = "25");
  */
-module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, units_y = 5, units_z = 0, wall_label = true, debug_colors = false, anchor = BOTTOM, spin = 0, orient = UP) {
+module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, units_y = 5, units_z = 0, wall_label = true, corner_rounding = 0, debug_colors = false, anchor = BOTTOM, spin = 0, orient = UP) {
   assert(is_string(label), "label names the base size, such as 25 or 60x35.5");
-  _min_size = painting_handle_top_bin_min_size(semi_axes, max(units_x, 1), units_y);
+  _min_size = painting_handle_top_bin_min_size(semi_axes, max(units_x, 1), units_y, exponent);
   assert(!is_undef(_min_size), str("A ", label, " handle top doesn't fit a bin up to 10x10 units"));
   _units_y = _min_size.y;
   _units_x = units_x > 0 ? _min_size.x : painting_handle_top_bin_width(semi_axes, _units_y, exponent);
@@ -259,7 +261,7 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
   _layout = painting_handle_top_bin_layout(semi_axes, _units_x, _units_y, exponent);
   _pocket_axes = (_layout[2] ? [semi_axes.y, semi_axes.x] : semi_axes) + [KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE, KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE];
   _pitch = painting_handle_top_bin_pitch(_layout[2] ? [semi_axes.y, semi_axes.x] : semi_axes);
-  _min_units_z = painting_handle_top_bin_height(semi_axes, exponent);
+  _min_units_z = painting_handle_top_bin_height(semi_axes, exponent, corner_rounding);
   // The lowest bin whose walls rise above the floor
   _lowest_units_z = floor((BB_HEIGHT + KL_PAINTING_HANDLE_TOP_BIN_FLOOR_THICKNESS) / KL_GRIDFINITY_HEIGHT_UNIT) + 1;
   _units_z = max(units_z > 0 ? units_z : _min_units_z, _lowest_units_z);
@@ -280,7 +282,7 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
       debug_colors = debug_colors, anchor = anchor, spin = spin, orient = orient) {
       position("inside_bottom") up(KL_EPSILON)
         tag("remove") recolor(_cut_color)
-          _painting_handle_top_bin_pockets([_layout[0], _layout[1]], _pitch, _pocket_axes, exponent, label, _layout[2], anchor = TOP);
+          _painting_handle_top_bin_pockets([_layout[0], _layout[1]], _pitch, _pocket_axes, exponent, corner_rounding, label, _layout[2], anchor = TOP);
       if (wall_label)
         position(BACK) tag("remove") recolor(_cut_color)
           text3d(label, h = KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH + KL_EPSILON, size = KL_PAINTING_HANDLE_TOP_BIN_LABEL_SIZE, atype = "ycenter", anchor = TOP, spin = 180,
@@ -289,21 +291,23 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
     }
 }
 
-// One pocket cutter centred on the origin, chamfered at the top; superellipse() runs counterclockwise, so the faces need reversing
-function _painting_handle_top_bin_pocket_vnf(pocket_axes, exponent) =
+// One pocket cutter centred on the origin, chamfered at the top; both outlines run counterclockwise, so the faces need reversing
+function _painting_handle_top_bin_pocket_vnf(pocket_axes, exponent, corner_rounding = 0) =
   let(
     _depth = KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_EPSILON,
     // both profiles take the mouth's segment count, so they pair up point by point
     $fn = segs(max(pocket_axes) + KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER),
-    _outline = superellipse(pocket_axes, exponent),
-    _mouth = superellipse(pocket_axes + [KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER, KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER], exponent)
+    _path = function (outset) let(_axes = pocket_axes + [outset, outset])
+    exponent == INF ? ccw_polygon(rect(2 * _axes, rounding = corner_rounding + KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE + outset)) : superellipse(_axes, exponent),
+    _outline = _path(0),
+    _mouth = _path(KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER)
   )
   vnf_vertex_array([path3d(_outline, -_depth / 2), path3d(_outline, _depth / 2 - KL_PAINTING_HANDLE_TOP_BIN_POCKET_CHAMFER), path3d(_mouth, _depth / 2)], caps = true, col_wrap = true, reverse = true);
 
 // All pockets as one polyhedron and all floor labels as one solid: cheap to evaluate, and two elements the preview never expands per pocket
-module _painting_handle_top_bin_pockets(counts, pitch, pocket_axes, exponent, label, rotated, anchor = CENTER, spin = 0, orient = UP) {
+module _painting_handle_top_bin_pockets(counts, pitch, pocket_axes, exponent, corner_rounding, label, rotated, anchor = CENTER, spin = 0, orient = UP) {
   _depth = KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_EPSILON;
-  _pocket = _painting_handle_top_bin_pocket_vnf(pocket_axes, exponent);
+  _pocket = _painting_handle_top_bin_pocket_vnf(pocket_axes, exponent, corner_rounding);
   _centers = [for (x = [0:counts.x - 1], y = [0:counts.y - 1])[(x - (counts.x - 1) / 2) * pitch.x, (y - (counts.y - 1) / 2) * pitch.y, 0]];
   attachable(anchor, spin, orient, size = [(counts.x - 1) * pitch.x + 2 * pocket_axes.x, (counts.y - 1) * pitch.y + 2 * pocket_axes.y, _depth]) {
     vnf_polyhedron(_painting_handle_vnf_copies(_pocket, _centers)) {
