@@ -69,12 +69,13 @@ function painting_handle_top_socket_radius(angle) =
  * Parameters:
  *   semi_axes ([number, number]): semi-length and semi-width of the disc; equal values for a round disc.
  *   exponent (number, default=2): superellipse exponent of the disc outline.
+ *   corner_rounding (number, default=0): corner radius of a rectangular disc.
  *
  * Usage:
  *   painting_handle_top_transition_height([11.08, 11.08])  // 1.81
  */
-function painting_handle_top_transition_height(semi_axes, exponent = 2) =
-  _painting_handle_top_transition_height(function (angle) superellipse_radius(semi_axes, exponent, angle));
+function painting_handle_top_transition_height(semi_axes, exponent = 2, corner_rounding = 0) =
+  _painting_handle_top_transition_height(function (angle) superellipse_radius(semi_axes, exponent, angle, corner_rounding));
 
 // The same for any disc outline, given as its distance from the centre at an angle
 function _painting_handle_top_transition_height(radius_at) =
@@ -104,12 +105,13 @@ function painting_handle_top_disc(base) =
  * Parameters:
  *   semi_axes ([number, number]): semi-length and semi-width of the disc.
  *   exponent (number, default=2): superellipse exponent of the disc outline.
+ *   corner_rounding (number, default=0): corner radius of a rectangular disc.
  *
  * Usage:
  *   painting_handle_top_height([11.08, 11.08])  // 21.01
  */
-function painting_handle_top_height(semi_axes, exponent = 2) =
-  KL_PAINTING_HANDLE_TOP_DISC_THICKNESS + painting_handle_top_transition_height(semi_axes, exponent) + BASE_UNIT;
+function painting_handle_top_height(semi_axes, exponent = 2, corner_rounding = 0) =
+  KL_PAINTING_HANDLE_TOP_DISC_THICKNESS + painting_handle_top_transition_height(semi_axes, exponent, corner_rounding) + BASE_UNIT;
 
 /**
  * 🧩 _painting_handle_vnf_copies function

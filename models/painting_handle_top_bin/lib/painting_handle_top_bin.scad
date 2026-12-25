@@ -202,8 +202,8 @@ function _painting_handle_top_bin_unused_x(semi_axes, units_x, units_y, exponent
  * Usage:
  *   painting_handle_top_bin_height(painting_handle_top_disc(round_base(25))[0])  // 4
  */
-function painting_handle_top_bin_height(semi_axes, exponent = 2) =
-  let(_room = painting_handle_top_height(semi_axes, exponent) - KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_GRIDFINITY_STACKING_CLEARANCE)
+function painting_handle_top_bin_height(semi_axes, exponent = 2, corner_rounding = 0) =
+  let(_room = painting_handle_top_height(semi_axes, exponent, corner_rounding) - KL_PAINTING_HANDLE_TOP_BIN_POCKET_DEPTH + KL_GRIDFINITY_STACKING_CLEARANCE)
   ceil((BB_HEIGHT + KL_PAINTING_HANDLE_TOP_BIN_FLOOR_THICKNESS + _room) / KL_GRIDFINITY_HEIGHT_UNIT);
 
 /**
@@ -260,7 +260,7 @@ module painting_handle_top_bin(semi_axes, exponent = 2, label, units_x = 0, unit
   _layout = painting_handle_top_bin_layout(semi_axes, _units_x, _units_y, exponent);
   _pocket_axes = (_layout[2] ? [semi_axes.y, semi_axes.x] : semi_axes) + [KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE, KL_PAINTING_HANDLE_TOP_BIN_POCKET_CLEARANCE];
   _pitch = painting_handle_top_bin_pitch(_layout[2] ? [semi_axes.y, semi_axes.x] : semi_axes);
-  _min_units_z = painting_handle_top_bin_height(semi_axes, exponent);
+  _min_units_z = painting_handle_top_bin_height(semi_axes, exponent, corner_rounding);
   // The lowest bin whose walls rise above the floor
   _lowest_units_z = floor((BB_HEIGHT + KL_PAINTING_HANDLE_TOP_BIN_FLOOR_THICKNESS) / KL_GRIDFINITY_HEIGHT_UNIT) + 1;
   _units_z = max(units_z > 0 ? units_z : _min_units_z, _lowest_units_z);

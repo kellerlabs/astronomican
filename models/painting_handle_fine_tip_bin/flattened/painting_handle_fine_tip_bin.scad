@@ -609,14 +609,22 @@ module bin(units_x = 1, units_y = 1, units_z = 3,
     children();
   }
 }
-function superellipse_radius(semi_axes, exponent, angle) =
-  exponent == INF ? 1 / max(abs(cos(angle)) / semi_axes.x, abs(sin(angle)) / semi_axes.y) :
+function superellipse_radius(semi_axes, exponent, angle, corner_rounding = 0) =
+  exponent == INF ? _rounded_rect_radius(semi_axes, [abs(cos(angle)), abs(sin(angle))], corner_rounding) :
   1 / pow(pow(abs(cos(angle)) / semi_axes.x, exponent) + pow(abs(sin(angle)) / semi_axes.y, exponent), 1 / exponent);
+function _rounded_rect_radius(semi_axes, direction, corner_rounding) =
+  let(
+    _sharp = 1 / max(direction.x / semi_axes.x, direction.y / semi_axes.y),
+    _arc_center = semi_axes - [corner_rounding, corner_rounding],
+    _along = direction * _arc_center
+  )
+  _sharp * direction.x > _arc_center.x && _sharp * direction.y > _arc_center.y
+  ? _along + sqrt(corner_rounding ^ 2 - _arc_center * _arc_center + _along ^ 2) : _sharp;
 function painting_handle_top_socket_radius(angle) =
   let(_half = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, _cos = abs(cos(angle)), _sin = abs(sin(angle)))
   min(_cos > 0 ? _half / _cos : _half / _sin, _sin > 0 ? _half / _sin : _half / _cos, (2 * _half - KL_BASE_CHAMFER) / (_cos + _sin));
-function painting_handle_top_transition_height(semi_axes, exponent = 2) =
-  _painting_handle_top_transition_height(function (angle) superellipse_radius(semi_axes, exponent, angle));
+function painting_handle_top_transition_height(semi_axes, exponent = 2, corner_rounding = 0) =
+  _painting_handle_top_transition_height(function (angle) superellipse_radius(semi_axes, exponent, angle, corner_rounding));
 function _painting_handle_top_transition_height(radius_at) =
   max(0, max([for (angle = KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES) painting_handle_top_socket_radius(angle) - radius_at(angle)]));
 function painting_handle_fine_tip_radius(magnet_diameter) = (magnet_diameter + KL_TOLERANCE) / 2 + KL_PAINTING_HANDLE_FINE_TIP_NECK_RIM;

@@ -22,6 +22,14 @@ right(90) hull_painting_handle_top(_hull.inner_length, _hull.inner_width, debug_
 back(80) hull_painting_handle_top(_hull.inner_length, _hull.inner_width, magnet_ring_fraction = 1);
 back(80) right(90) hull_painting_handle_top(_hull.inner_length, _hull.inner_width, magnet_ring_fraction = 0.05, disable_chamfer = true);
 
-// The smallest hull needs a transition under the arm; a recess deeper than the disc warns
-back(160) hull_painting_handle_top(19.3, 19.3, debug_colors = true);
+// The disc radius follows the outline round its corners, so the transition starts on the disc
+for (_size = [[19.3, 19.3], [19.3, 60], [_hull.inner_length, _hull.inner_width]]) let(_disc = hull_painting_handle_top_disc(_size.x, _size.y), _outline = rect(2 * _disc[0], rounding = KL_HULL_INSERT_ROUNDING, $fn = 720))
+  for (_angle = KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES) let(_point = superellipse_radius(_disc[0], _disc[1], _angle, KL_HULL_INSERT_ROUNDING) * [cos(_angle), sin(_angle)])
+    assert(norm(_point - path_closest_point(_outline, _point, closed = true)[1]) < 0.001, str(_size, " leaves the outline at ", _angle));
+
+// The smallest hull needs a transition as high as the arm's corners reach past the rounded disc; a recess deeper than the disc warns
+_small_disc = hull_painting_handle_top_disc(19.3, 19.3);
+_small_transition = painting_handle_top_transition_height(_small_disc[0], _small_disc[1], KL_HULL_INSERT_ROUNDING);
+assert(_small_transition > painting_handle_top_transition_height(_small_disc[0], _small_disc[1]));
+back(160) hull_painting_handle_top(19.3, 19.3, debug_colors = true) assert(approx($parent_size.z, 4.2 + _small_transition + 15));
 back(160) right(90) hull_painting_handle_top(_hull.inner_length, _hull.inner_width, recess = 5);

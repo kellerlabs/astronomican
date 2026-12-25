@@ -193,9 +193,17 @@ module kl_cuboid(size, rounding = 0, rounding_edges, chamfer = 0, chamfer_edges,
     children();
   }
 }
-function superellipse_radius(semi_axes, exponent, angle) =
-  exponent == INF ? 1 / max(abs(cos(angle)) / semi_axes.x, abs(sin(angle)) / semi_axes.y) :
+function superellipse_radius(semi_axes, exponent, angle, corner_rounding = 0) =
+  exponent == INF ? _rounded_rect_radius(semi_axes, [abs(cos(angle)), abs(sin(angle))], corner_rounding) :
   1 / pow(pow(abs(cos(angle)) / semi_axes.x, exponent) + pow(abs(sin(angle)) / semi_axes.y, exponent), 1 / exponent);
+function _rounded_rect_radius(semi_axes, direction, corner_rounding) =
+  let(
+    _sharp = 1 / max(direction.x / semi_axes.x, direction.y / semi_axes.y),
+    _arc_center = semi_axes - [corner_rounding, corner_rounding],
+    _along = direction * _arc_center
+  )
+  _sharp * direction.x > _arc_center.x && _sharp * direction.y > _arc_center.y
+  ? _along + sqrt(corner_rounding ^ 2 - _arc_center * _arc_center + _along ^ 2) : _sharp;
 function painting_handle_top_socket_radius(angle) =
   let(_half = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, _cos = abs(cos(angle)), _sin = abs(sin(angle)))
   min(_cos > 0 ? _half / _cos : _half / _sin, _sin > 0 ? _half / _sin : _half / _cos, (2 * _half - KL_BASE_CHAMFER) / (_cos + _sin));
@@ -291,7 +299,7 @@ module hull_painting_handle_top(inner_length, inner_width, recess = KL_HULL_INSE
 
   _painting_handle_top(
     function (inset) rect(2 * (_disc[0] - [inset, inset]), rounding = KL_HULL_INSERT_ROUNDING - inset, $fn = 64),
-    function (angle) superellipse_radius(_disc[0], _disc[1], angle),
+    function (angle) superellipse_radius(_disc[0], _disc[1], angle, KL_HULL_INSERT_ROUNDING),
     _positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient
   ) children();
 }

@@ -84,7 +84,7 @@ module hull_painting_handle_top(inner_length, inner_width, recess = KL_HULL_INSE
 
   _painting_handle_top(
     function (inset) rect(2 * (_disc[0] - [inset, inset]), rounding = KL_HULL_INSERT_ROUNDING - inset, $fn = 64),
-    function (angle) superellipse_radius(_disc[0], _disc[1], angle),
+    function (angle) superellipse_radius(_disc[0], _disc[1], angle, KL_HULL_INSERT_ROUNDING),
     _positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient
   ) children();
 }
