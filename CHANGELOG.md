@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.2](https://github.com/kellerlabs/astronomican/compare/v1.1.1...v1.1.2) (2026-12-26)
+
+
+### 📦 Dependencies
+
+* update actions/create-github-app-token action to v3.5.0 ([#30](https://github.com/kellerlabs/astronomican/issues/30)) ([264e77f](https://github.com/kellerlabs/astronomican/commit/264e77ffeff93ee7955fb3edb9c13d7a094bad04))
+* update dependency belfryscad/bosl2 to v2.0.794 ([#29](https://github.com/kellerlabs/astronomican/issues/29)) ([e57b222](https://github.com/kellerlabs/astronomican/commit/e57b222530f165fd3e2f4e0201d1aa0e86178f52))
+* update dependency camunda/infra-global-github-actions/pull-request to v1.1.6 ([#31](https://github.com/kellerlabs/astronomican/issues/31)) ([fdb7c75](https://github.com/kellerlabs/astronomican/commit/fdb7c758f0ea19aab55105cd10b3eef59abf39fa))
+* update dependency kellerlab-pre-commit-hooks to v0.3.20 ([#33](https://github.com/kellerlabs/astronomican/issues/33)) ([f5a4ef8](https://github.com/kellerlabs/astronomican/commit/f5a4ef857985be95e62a3ab253e1fed3d70cd973))
+* update dependency kellerlabs/homeracker to homeracker-v3.25.2 ([#34](https://github.com/kellerlabs/astronomican/issues/34)) ([36167d6](https://github.com/kellerlabs/astronomican/commit/36167d6789c0946fb9651da09123733d79f9180a))
+* update dependency openscad to v2026.12.26 ([#27](https://github.com/kellerlabs/astronomican/issues/27)) ([2f33d97](https://github.com/kellerlabs/astronomican/commit/2f33d978c358c089bea81a4958802d1fb6355b35))
+
 ## [1.1.1](https://github.com/kellerlabs/astronomican/compare/v1.1.0...v1.1.1) (2026-12-19)
 
 
