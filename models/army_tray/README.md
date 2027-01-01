@@ -101,7 +101,7 @@ A [HomeRacker sleeve](https://github.com/kellerlabs/homeracker/blob/main/models/
 `parts/hull_tray.scad` carries one vehicle with a [hull insert](../base_insert/README.md#-hull-insert) and its magnetized weapons. A plate with four magnets reaches into the hull and keeps it from sliding. It is 2.6 mm high and carries the vehicle by its insert, so the rim hangs about 0.3 mm above the tray and doesn't rub. Walls, handle, lock pins and label are those of the army tray.
 
 > [!NOTE]
-> Not test-printed yet.
+> Test-printed for the hover tank. With the tank and both cannons aboard, it fits into a 5x7 crate next to a 1x7 army tray.
 
 1. Pick the hull in the Customizer. Its size comes from [hulls.json](../../data/hulls.json) and sets the tray's: the hover tank takes 3x5 units and 17 height units.
 2. Print and assemble it like the army tray. Glue 6x2 mm magnets, **North pole up**, into the plate, the weapon pockets and the four corner pockets of the feet.
@@ -188,6 +188,10 @@ scadm export-png models/army_tray/parts/hull_tray.scad -D 'label_text="Hover Tan
 | **In a 5x7 crate** | **From above** |
 |---|---|
 | ![Army tray in a 5x7 crate](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_in_crate_5x7.jpg) | ![Army tray in a 5x7 crate from above](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_in_crate_5x7_top_view.jpg) |
+
+| **Hover tank and cannons on a 3x5 hull tray** | **Next to an army tray in a 5x7 crate** |
+|---|---|
+| ![Hover tank and cannons on a 3x5 hull tray](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/hull_tray_3x5_hover_tank_aboard.jpg) | ![Hull tray next to an army tray in a 5x7 crate](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/hull_tray_next_to_army_tray_in_crate_5x7.jpg) |
 
 | **Hover tank next to its magnetized cannons** | **Magnets in the cannons** |
 |---|---|
