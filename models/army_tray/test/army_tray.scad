@@ -65,6 +65,8 @@ assert(len(army_tray_magnet_positions(round_base(60))) == 6);
 assert(len(army_tray_magnet_positions(round_base(25))) == 1);
 assert(len(army_tray_magnet_positions(oval_base(60, 35.5))) == 2);
 
+assert(approx(KL_ARMY_TRAY_GRID_MAGNET_DEPTH, 2.4));
+
 // One wall fits every depth: support, the two holes and the play add up to the space between the walls
 for (y = [1:20]) {
   _holes = army_tray_handle_holes(y);

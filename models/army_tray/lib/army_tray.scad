@@ -40,7 +40,8 @@ KL_ARMY_TRAY_RECESS_CLEARANCE = 0.25;  // around a base, it drops in and lifts o
 KL_ARMY_TRAY_RECESS_DEPTH = 1.6;       // default, holds a base sideways
 KL_ARMY_TRAY_RECESS_WALL = 1.2;        // from a recess to the tray's side
 KL_ARMY_TRAY_MAGNET_DEPTH = KL_BASE_INSERT_MAGNET_HEIGHT + KL_PRINTING_LAYER_HEIGHT;
-KL_ARMY_TRAY_DECK = KL_PRINTING_LAYER_HEIGHT * 3;  // closes the gaps between the Gridfinity feet, below the magnets and the walls
+KL_ARMY_TRAY_GRID_MAGNET_DEPTH = 2 + KL_PRINTING_LAYER_HEIGHT * 2;  // in the feet, keeps 2mm magnets flush when the pocket's ceiling sags in TPU
+KL_ARMY_TRAY_DECK = KL_PRINTING_LAYER_HEIGHT * 3;                   // closes the gaps between the Gridfinity feet, below the magnets and the walls
 
 KL_ARMY_TRAY_WALL_STRENGTH = 1.2;
 KL_ARMY_TRAY_WALL_GAP = 0.1;      // between wall and tray
@@ -294,6 +295,12 @@ function _army_tray_base_path(group, turned, extra) =
   let(_axes = _army_tray_shape(group, turned)[0] + [extra, extra])
   [for (angle = [0:360 / $fn:359.99])[for (axis = [0, 1]) let(_direction = axis == 0 ? cos(angle) : sin(angle)) _axes[axis] * sign(_direction) * abs(_direction) ^ (2 / group.exponent)]];
 
+// Magnet pockets in the four corners of a grid of feet
+module _army_tray_grid_magnets(units) {
+  grid_copies(n = 2, spacing = add_scalar(units * GRIDFINITY_BASE_UNIT, KL_GRIDFINITY_MAGNET_HOLE_SPACING - GRIDFINITY_BASE_UNIT))
+    down(KL_EPSILON) cyl(d = KL_GRIDFINITY_MAGNET_HOLE_DIAMETER, h = KL_ARMY_TRAY_GRID_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
+}
+
 /**
  * 🧲 army_tray module
  *
@@ -324,12 +331,16 @@ module army_tray(groups, layout, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_
 
   attachable(anchor, spin, orient, size = [_size.x, _size.y, _height], anchors = _anchors) {
     down(_height / 2) color(debug_colors ? HR_BLUE : KL_ARMY_TRAY_PRIMARY_COLOR) {
-      difference() {
-        binbase(_units.x, _units.y, magnet_holes = grid_magnets == "all", anchor = BOTTOM);
-        if (grid_magnets == "corners")
-          grid_copies(n = 2, spacing = add_scalar(_size, BINBASE_SUBTRACTOR - GRIDFINITY_BASE_UNIT + KL_GRIDFINITY_MAGNET_HOLE_SPACING))
-            down(KL_EPSILON) cyl(d = KL_GRIDFINITY_MAGNET_HOLE_DIAMETER, h = KL_GRIDFINITY_BB_MAGNET_HOLE_DEPTH + KL_EPSILON, anchor = BOTTOM);
-      }
+      if (grid_magnets == "all")
+        grid_copies(n = _units, spacing = GRIDFINITY_BASE_UNIT) difference() {
+          binbase_cell();
+          _army_tray_grid_magnets([1, 1]);
+        }
+      else
+        difference() {
+          binbase(_units.x, _units.y, anchor = BOTTOM);
+          if (grid_magnets == "corners") _army_tray_grid_magnets(_units);
+        }
       up(BB_HEIGHT - KL_EPSILON) linear_extrude(KL_ARMY_TRAY_DECK + KL_EPSILON) rect(_size, rounding = BB_TOP_PART_ROUNDING);
       up(BB_HEIGHT - KL_EPSILON) difference() {
         kl_cuboid([_size.x, _size.y - 2 * KL_ARMY_TRAY_ANCHOR_DEPTH, _floor + KL_EPSILON], rounding = KL_ARMY_TRAY_EDGE_ROUNDING, chamfer = _chamfer, chamfer_edges = [TOP], anchor = BOTTOM);

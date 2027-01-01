@@ -74,6 +74,7 @@ The outer face of each wall shows this table: `GF` is the tray's depth in Gridfi
 ### Geometry
 
 - Base sizes with a section in the Customizer have a measured outer size in [bases.json](../../data/bases.json). A recess is 0.5 mm wider than the base.
+- The magnet pockets in the feet are 2.4 mm deep, so 2 mm magnets stay flush when the pocket's ceiling sags, as it does in TPU.
 - Magnets per base follow the [base insert](../base_insert/README.md) defaults. ⚠️ Inserts with another `magnet_count` don't match.
 - Tray and handle together are a multiple of 7 mm high, rounded up. The console's height units are the lowest crate that takes them. In a crate of exactly that height, the handle sockets touch the crate or lid above, which keeps the tray down.
 - Each wall holds the tray with two lock pins, on trays of one unit width with one in the middle. All walls narrow toward the pins, so a finger gets to the grips outside a crate.
