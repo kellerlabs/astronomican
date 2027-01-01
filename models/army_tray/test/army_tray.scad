@@ -16,6 +16,11 @@ function outline(group, place, extra = 0) = [for (point = _army_tray_base_path(g
 
 function gap(points, other) = min([for (p = points, q = other) norm(p - q)]);
 
+// Does a base reach into another one? Bases that touch don't.
+function reaches_into(group, place, other, other_place) =
+  let(_axes = _army_tray_shape(other, other_place[2])[0] - [LAYOUT_TOLERANCE, LAYOUT_TOLERANCE])
+  len([for (point = [place[1], each outline(group, place)]) let(_way = point - other_place[1]) if ((abs(_way.x) / _axes.x) ^ other.exponent + (abs(_way.y) / _axes.y) ^ other.exponent < 1) 1]) > 0;
+
 // Every model is there, keeps its clearance to the others and stays off sides, walls and pin anchors
 module check_layout(groups, units_y_max) {
   _layout = army_tray_layout(groups, units_y_max);
@@ -36,11 +41,18 @@ module check_layout(groups, units_y_max) {
     for (j = [i + 1:1:len(_outlines) - 1]) {
       _other = groups[_layout.placements[j][0]];
       _needed = _group.clearance + _other.clearance;
-      if (norm(_layout.placements[i][1] - _layout.placements[j][1]) < max(_group.semi_axes) + max(_other.semi_axes) + _needed + 1)
+      if (norm(_layout.placements[i][1] - _layout.placements[j][1]) < max(_group.semi_axes) + max(_other.semi_axes) + _needed + 1) {
         assert(gap(_outlines[i], _outlines[j]) >= _needed - LAYOUT_TOLERANCE, str(_name, " puts bases too close"));
+        assert(!reaches_into(_group, _layout.placements[i], _other, _layout.placements[j]) && !reaches_into(_other, _layout.placements[j], _group, _layout.placements[i]), str(_name, " overlaps bases"));
+      }
     }
   }
 }
+
+// The overlap check finds the same spot and a slight overlap, and lets bases touch
+touching = 2 * rounds(25, 1).semi_axes.x;
+for (distance = [0, touching - 0.5, touching])
+  assert(reaches_into(rounds(25, 1), [0, [0, 0], false], rounds(25, 1), [0, [distance, 0], false]) == (distance < touching), str(distance, "mm apart"));
 
 for (depth = [5, 7, 9]) {
   for (diameter = [25, 32, 60], count = [1, 2, 5, 9], clearance = [0, 1, 5, 12]) if (diameter < 60 || count < 9) check_layout([rounds(diameter, count, clearance)], depth);
