@@ -10,7 +10,7 @@ part = "assembly";  // [assembly, print, tray, wall, support, lockpins, label]
 // Tallest model of the unit in mm, base included
 model_height = 50;  // [20:1:250]
 // Room between the tallest model and the handle in mm, for fingers and for lifting a model off its magnets
-height_clearance = 30;  // [15:1:80]
+height_clearance = 20;  // [15:1:80]
 // Largest depth in 42mm units, crates end at 7. The tray gets wider when the models need more.
 units_y_max = 5;  // [2:1:9]
 

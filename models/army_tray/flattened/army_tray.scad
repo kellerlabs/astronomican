@@ -6,7 +6,7 @@ part = "assembly";  // [assembly, print, tray, wall, support, lockpins, label]
 // Tallest model of the unit in mm, base included
 model_height = 50;  // [20:1:250]
 // Room between the tallest model and the handle in mm, for fingers and for lifting a model off its magnets
-height_clearance = 30;  // [15:1:80]
+height_clearance = 20;  // [15:1:80]
 // Largest depth in 42mm units, crates end at 7. The tray gets wider when the models need more.
 units_y_max = 5;  // [2:1:9]
 
@@ -157,7 +157,7 @@ KL_ARMY_TRAY_PRIMARY_COLOR = KL_SCORCHED_EARTH;
 KL_ARMY_TRAY_WALL_COLOR = KL_MARTIAN_RED;
 KL_ARMY_TRAY_PIN_COLOR = KL_IVORY_WHITE;
 KL_ARMY_TRAY_CLEARANCE = 1;
-KL_ARMY_TRAY_HEIGHT_CLEARANCE = 30;
+KL_ARMY_TRAY_HEIGHT_CLEARANCE = 20;
 KL_ARMY_TRAY_RECESS_CLEARANCE = 0.25;
 KL_ARMY_TRAY_RECESS_DEPTH = 1.6;
 KL_ARMY_TRAY_RECESS_WALL = 1.2;

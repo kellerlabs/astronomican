@@ -19,7 +19,7 @@ A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker cr
 |-----------|---------|-------------|
 | `part` | `assembly` | `assembly`, `print` (all parts laid out), `tray`, `wall`, `support`, `lockpins` or `label` |
 | `model_height` | `50` | Tallest model of the unit, base included |
-| `height_clearance` | `30` | Room between the tallest model and the handle, for fingers and for lifting a model off its magnets |
+| `height_clearance` | `20` | Room between the tallest model and the handle, for fingers and for lifting a model off its magnets |
 | `units_y_max` | `5` | Largest depth in 42 mm units. A 256 mm bed prints crates up to 5 units, larger ones up to 7. Trays of 8 and 9 stand on a baseplate, crates end at 7 |
 | `count_<size>` | `0` | Number of models on this base size |
 | `clearance_<size>` | `1` | Space around each base of this size; `0` puts them base to base |

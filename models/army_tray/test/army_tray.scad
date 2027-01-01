@@ -54,7 +54,7 @@ for (depth = [5, 7, 9]) {
 unit = [rounds(25, 9, 1), ovals(1, 1)];
 assert(army_tray_layout(unit, 7).units == [1, 7]);
 assert(army_tray_layout(unit, 5).units == [2, 4]);
-assert(army_tray_height(50) == 16);
+assert(army_tray_height(50) == 14);
 assert(army_tray_layout([rounds(25, 8, 1)], 5).units == [1, 5]);
 assert(army_tray_layout([rounds(60, 4, 1)], 7).units == [2, 7]);
 assert(army_tray_layout([rounds(25, 0)], 5) == object(units = [1, 5], placements = []));
@@ -78,7 +78,7 @@ assert([for (y = [2:9]) army_tray_support_units(y)] == [5, 8, 11, 13, 16, 19, 22
 assert(KL_ARMY_TRAY_HANDLE_PLAY > 0 && KL_ARMY_TRAY_HANDLE_PLAY <= KL_TOLERANCE / 2);
 
 // Every wall slopes at 45 degrees, starts above the models and ends at the handle's socket or in a flat top
-for (x = [1:KL_ARMY_TRAY_UNITS_X_MAX], model = [20, 35, 50, 100, 250], clearance = [0, 30, 60]) {
+for (x = [1:KL_ARMY_TRAY_UNITS_X_MAX], model = [20, 35, 50, 100, 250], clearance = [0, 20, 30, 60]) {
   _height = army_tray_wall_height(army_tray_height(model, clearance));
   _side = _army_tray_wall_side(x, _height, model);
   _slope = _side[4] - _side[3];
@@ -120,9 +120,9 @@ left(120) army_tray_print_pins([2, 4], army_tray_label_fit("Infantry", 7), ancho
 left(160) army_tray_support(7, anchor = BOTTOM);
 left(180) army_tray_support(6, anchor = BOTTOM);
 
-army_tray_assembly(unit, army_tray_layout(unit, 7), 16, 50, label = army_tray_label_fit("Martian Infantry", army_tray_label_units_max(7)));
+army_tray_assembly(unit, army_tray_layout(unit, 7), 14, 50, label = army_tray_label_fit("Martian Infantry", army_tray_label_units_max(7)));
 left(60) army_tray_label(army_tray_label_fit("I", 2, font = KL_FONT_BODY), KL_FONT_BODY, debug_colors = true, disable_chamfer = true);
-right(120) army_tray_assembly([rounds(25, 11)], army_tray_layout([rounds(25, 11)], 5), 16, 50, debug_colors = true);
+right(120) army_tray_assembly([rounds(25, 11)], army_tray_layout([rounds(25, 11)], 5), 14, 50, debug_colors = true);
 right(220) army_tray([rounds(25, 0)], army_tray_layout([rounds(25, 0)], 5), grid_magnets = "none");
 right(300) army_tray([rounds(60, 2), rounds(32, 1)], army_tray_layout([rounds(60, 2), rounds(32, 1)], 5), grid_magnets = "all", disable_chamfer = true);
 right(400) army_tray_wall(2, 20, 80, disable_chamfer = true);

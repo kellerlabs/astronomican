@@ -36,7 +36,7 @@ KL_ARMY_TRAY_WALL_COLOR = KL_MARTIAN_RED;
 KL_ARMY_TRAY_PIN_COLOR = KL_IVORY_WHITE;
 
 KL_ARMY_TRAY_CLEARANCE = 1;            // default space around a base, models also stand base to base in a game
-KL_ARMY_TRAY_HEIGHT_CLEARANCE = 30;    // default room between model and handle, for fingers and for lifting a model off its magnets
+KL_ARMY_TRAY_HEIGHT_CLEARANCE = 20;    // default room between model and handle, for fingers and for lifting a model off its magnets
 KL_ARMY_TRAY_RECESS_CLEARANCE = 0.25;  // around a base, it drops in and lifts out freely
 KL_ARMY_TRAY_RECESS_DEPTH = 1.6;       // default, holds a base sideways
 KL_ARMY_TRAY_RECESS_WALL = 1.2;        // from a recess to the tray's side
@@ -234,7 +234,7 @@ function _army_tray_free(blocked, start) =
  * Returns the height of tray and handle in Gridfinity units of 7mm. A crate needs at least as many.
  *
  * Usage:
- *   army_tray_height(50)  // 16
+ *   army_tray_height(50)  // 14
  */
 function army_tray_height(model_height, height_clearance = KL_ARMY_TRAY_HEIGHT_CLEARANCE) =
   ceil((BB_HEIGHT + KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH + model_height + height_clearance + KL_ARMY_TRAY_SOCKET_SIZE) / KL_GRIDFINITY_HEIGHT_UNIT);
