@@ -41,7 +41,7 @@ KL_ARMY_TRAY_RECESS_CLEARANCE = 0.25;  // around a base, it drops in and lifts o
 KL_ARMY_TRAY_RECESS_DEPTH = 1.6;       // default, holds a base sideways
 KL_ARMY_TRAY_RECESS_WALL = 1.2;        // from a recess to the tray's side
 KL_ARMY_TRAY_MAGNET_DEPTH = KL_BASE_INSERT_MAGNET_HEIGHT + KL_PRINTING_LAYER_HEIGHT;
-KL_ARMY_TRAY_GRID_MAGNET_DEPTH = 2 + KL_PRINTING_LAYER_HEIGHT * 2;  // in the feet, keeps 2mm magnets flush when the pocket's ceiling sags in TPU
+KL_ARMY_TRAY_GRID_MAGNET_DEPTH = 2 + KL_PRINTING_LAYER_HEIGHT * 2;  // in the feet, keeps 2mm magnets flush when the pocket's ceiling sags
 KL_ARMY_TRAY_DECK = KL_PRINTING_LAYER_HEIGHT * 3;                   // closes the gaps between the Gridfinity feet, below the magnets and the walls
 
 KL_ARMY_TRAY_WALL_STRENGTH = 1.2;

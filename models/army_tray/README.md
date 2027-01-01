@@ -5,12 +5,12 @@
 A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker crate](https://github.com/kellerlabs/homeracker/blob/main/models/crates/README.md), on round and oval bases of mixed sizes. Two end walls hold a HomeRacker support as the handle, so the whole unit comes out without touching a model.
 
 > [!NOTE]
-> The tray is test-printed in TPU, and walls, handle and label are test-printed on a 1x7 tray. Lifting a full unit out of a crate by the handle is not tested yet.
+> Test-printed as a 1x7 tray, the tray itself in TPU. With ten models aboard it stands firmly on its magnets in a 5x7 crate and lifts out by the handle. A crate stacked on top of it is not tested yet.
 
 ## 🔧 How
 
 1. Open `parts/army_tray.scad` in OpenSCAD. In the **Customizer**, enter the tallest model and the number of models per base size. The console shows the tray's size, the support and the lock pins it needs.
-2. Set `part` to `print` before you export. It lays out everything you need: tray, walls, handle support, lock pins and label. The tray prints feet down, the walls lie on their outer face. If you have HomeRacker supports and lock pins, export `tray`, `wall` and `label` on their own.
+2. Set `part` to `print` before you export. It lays out everything you need: tray, walls, handle support, lock pins and label. The tray prints feet down, the walls lie on their outer face. If you have HomeRacker supports and lock pins, export `tray`, `wall` and `label` on their own. Use a rigid filament such as PLA or PETG, a tray in TPU bends too much.
 3. Glue 6x2 mm magnets with CA glue, **North pole up**, into the recesses and into the four corner pockets of the feet.
 4. Put a wall on one end of the tray and push the lock pins in from the sides until they stop.
 5. Slide the support into the wall's socket, put the second wall on and secure the support with a lock pin at each end. The console and the table on the walls show the hole for each end, see [handle holes](#-handle-holes). Push a pin into B from below.
@@ -99,7 +99,7 @@ A [HomeRacker sleeve](https://github.com/kellerlabs/homeracker/blob/main/models/
 ### Geometry
 
 - Base sizes with a section in the Customizer have a measured outer size in [bases.json](../../data/bases.json). A recess is 0.5 mm wider than the base.
-- The magnet pockets in the feet are 2.4 mm deep, so 2 mm magnets stay flush when the pocket's ceiling sags, as it does in TPU.
+- The magnet pockets in the feet are 2.4 mm deep, so 2 mm magnets stay flush when the pocket's ceiling sags.
 - Magnets per base follow the [base insert](../base_insert/README.md) defaults. ⚠️ Inserts with another `magnet_count` don't match.
 - Tray and handle together are a multiple of 7 mm high, rounded up. The console's height units are the lowest crate that takes them. In a crate of exactly that height, the handle sockets touch the crate or lid above, which keeps the tray down.
 - Each wall holds the tray with two lock pins, on trays of one unit width with one in the middle. All walls narrow toward the pins, so a finger gets to the grips outside a crate.
@@ -136,6 +136,10 @@ scadm export-png models/army_tray/parts/army_tray.scad -D count_25=9 -D count_60
 | **With handle and label** | **Side view with the lock pins** |
 |---|---|
 | ![With handle and label](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_martian_infantry_with_label.jpg) | ![Side view with the lock pins](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_martian_infantry_handle_side_view.jpg) |
+
+| **In a 5x7 crate** | **From above** |
+|---|---|
+| ![Army tray in a 5x7 crate](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_in_crate_5x7.jpg) | ![Army tray in a 5x7 crate from above](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_in_crate_5x7_top_view.jpg) |
 
 ## 🗺️ Planned
 
