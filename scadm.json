@@ -13,8 +13,25 @@
     {
       "name": "homeracker",
       "repository": "kellerlabs/homeracker",
-      "version": "homeracker-v3.25.2",
+      "version": "homeracker-v3.26.0",
       "source": "github"
+    }
+  ],
+  "fonts": [
+    {
+      "name": "Orbitron Black",
+      "repository": "theleagueof/orbitron",
+      "version": "13e6a5222aa6818d81c9acd27edd701a2d744152",
+      "path": "Orbitron Black.ttf",
+      "license": "Open Font License.markdown"
+    },
+    {
+      "name": "Source Code Pro Medium",
+      "repository": "adobe-fonts/source-code-pro",
+      "version": "803b7e23ec97ae58b6232ea76519a76d428ba268",
+      "path": "TTF/SourceCodePro-Medium.ttf",
+      "license": "LICENSE.md",
+      "branch": "release"
     }
   ],
   "flatten": [
@@ -23,6 +40,7 @@
     {"src": "models/painting_handle_fine_tip_bin/parts", "dest": "models/painting_handle_fine_tip_bin/flattened"},
     {"src": "models/painting_handle_stand/parts", "dest": "models/painting_handle_stand/flattened"},
     {"src": "models/painting_handle_top/parts", "dest": "models/painting_handle_top/flattened"},
-    {"src": "models/painting_handle_top_bin/parts", "dest": "models/painting_handle_top_bin/flattened"}
+    {"src": "models/painting_handle_top_bin/parts", "dest": "models/painting_handle_top_bin/flattened"},
+    {"src": "models/army_tray/parts", "dest": "models/army_tray/flattened"}
   ]
 }
