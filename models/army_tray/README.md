@@ -5,7 +5,7 @@
 A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker crate](https://github.com/kellerlabs/homeracker/blob/main/models/crates/README.md), on round and oval bases of mixed sizes. Two end walls hold a HomeRacker support as the handle, so the whole unit comes out without touching a model.
 
 > [!NOTE]
-> Not test-printed yet.
+> The tray is test-printed in TPU. Lifting a full unit out of a crate by the handle is not tested yet.
 
 ## 🔧 How
 
@@ -103,6 +103,10 @@ To refresh the preview:
 ```sh
 scadm export-png models/army_tray/parts/army_tray.scad -D count_25=9 -D count_60x35=1 -D units_y_max=7 --colorscheme Metallic --camera 0,0,45,60,0,35,650
 ```
+
+| **Ten Martian infantry models on a 1x7 tray** | **Turned so that weapons point into gaps** |
+|---|---|
+| ![Ten Martian infantry models on a 1x7 tray](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_martian_infantry_aboard.jpg) | ![Turned so that weapons point into gaps](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_martian_infantry_top_view.jpg) |
 
 ## 🗺️ Planned
 
