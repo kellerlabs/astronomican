@@ -16,7 +16,7 @@
 - Each entry carries `default_magnet_count` and `default_floor_thickness`: 1 magnet on 0.4 mm up to 32 mm, 1 on 0.6 mm at 40 mm, 2 on 0.6 mm at 50 mm, 3 on 0.6 mm from 60 mm, 2 on 0.6 mm for ovals. Larger bases carry heavier models and take the thicker floor.
 - Inner diameter is the smallest value of the tapered wall.
 - OpenSCAD libraries read it via `import()`; the web configurator will read the same file.
-- Flying, hull and unique bases stay out, they have no hollow to fill.
+- Flying and unique bases stay out, they have no hollow to fill. Vehicle hulls live in `data/hulls.json`, see [hull-inserts](hull-inserts.md).
 - Rejected: a SCAD constants table (duplicate data or a generator step).
 
 ## 📊 Consequences

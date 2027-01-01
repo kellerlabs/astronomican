@@ -11,6 +11,7 @@ Lightweight records capturing the **why** behind architecture, tooling and workf
 | [painting-handle-fine-tip](painting-handle-fine-tip.md) | 2026-12-13 | A single-line magnet tip on a neck, one height for every magnet size, widening into a hollow HomeRacker socket printed socket down; South toward the body on parts, North up on tips |
 | [painting-handle-storage](painting-handle-storage.md) | 2026-12-09 | A Gridfinity stand for drying handles, one-size bins for handle tops lying flat and a bin for fine tips on pegs, stacked on one grid depth |
 | [oval-base-inserts](oval-base-inserts.md) | 2026-12-08 | Ovals as superellipses with a per-base exponent from a fit gauge; 2 magnets on the long axis or 4 in a cross at ⅔ size, or listed per base; nub recess, grid grooves, mark recesses |
+| [hull-inserts](hull-inserts.md) | 2026-12-25 | Vehicles without a base get a wedge in their recessed underside, 2 mm above the rim so mating parts reach in; hulls measured in `data/hulls.json` |
 | [match-colors-to-bambu-lab-pla](match-colors-to-bambu-lab-pla.md) | 2026-12-07 | Shared `KL_` colors use Bambu Lab PLA hex codes; charcoal renders as `#333333` |
 | [name-without-gw-trademarks](name-without-gw-trademarks.md) | 2026-12-07 | Names stay free of GW trademarks and faction names; descriptions only state fit and carry a disclaimer |
 | [read-material-shrink-from-json](read-material-shrink-from-json.md) | 2026-12-14 | `data/materials.json` holds each filament's measured shrink as a fraction; libs default to none, parts pick a material |

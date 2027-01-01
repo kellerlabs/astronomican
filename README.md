@@ -6,7 +6,7 @@ Open-source tools, models and notes for tabletop wargaming: magnetized base inse
 
 | Model | What it is |
 |---|---|
-| [Base Insert](models/base_insert/README.md) | Round magnet insert for the hollow underside of a miniature base |
+| [Base Insert](models/base_insert/README.md) | Magnet insert for the hollow underside of a round or oval miniature base, or of a vehicle hull |
 
 See [models/README.md](models/README.md) for the catalog and [data/bases.json](data/bases.json) for the base sizes the models know.
 

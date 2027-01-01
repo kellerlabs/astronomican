@@ -12,7 +12,7 @@ See [essentials/README.md](essentials/README.md) for details.
 
 ### 🧲 Base Insert
 
-Round or oval magnet insert glued into the hollow underside of a miniature base, with one centred magnet, several on a ring, or a pair or cross on ovals.
+Round or oval magnet insert glued into the hollow underside of a miniature base, with one centred magnet, several on a ring, or a pair or cross on ovals. A wedge-shaped hull insert does the same for vehicles without a base.
 
 ![Base Insert](./base_insert/parts/renders/base_insert.png)
 
@@ -20,7 +20,7 @@ See [base_insert/README.md](base_insert/README.md) for details.
 
 ### 🎨 Painting Handle Top
 
-Magnetic handle top for round and oval bases that holds a based model by its insert while painting, with a HomeRacker support plugged in as the handle.
+Magnetic handle top for round and oval bases and vehicle hulls that holds a model by its insert while painting, with a HomeRacker support plugged in as the handle.
 
 ![Painting Handle Top](./painting_handle_top/parts/renders/painting_handle_top_25.png) ![Painting Handle Top magnet side](./painting_handle_top/parts/renders/painting_handle_top_60_bottom.png)
 
@@ -52,7 +52,7 @@ See [painting_handle_stand/README.md](painting_handle_stand/README.md) for detai
 
 ### 🗃️ Painting Handle Top Bin
 
-Gridfinity bin for handle tops of one base size, lying flat in labelled pockets; bins stack under the stand.
+Gridfinity bin for handle tops of one base size or vehicle hull, lying flat in labelled pockets; bins stack under the stand.
 
 ![Painting Handle Top Bin](./painting_handle_top_bin/parts/renders/painting_handle_top_bin.png)
 

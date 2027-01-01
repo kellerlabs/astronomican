@@ -231,8 +231,17 @@ function superellipse(semi_axes, exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT) 
   let(_segments = segs(max(semi_axes)))
   [for (i = [0:_segments - 1]) let(_angle = 360 * i / _segments, _cos = cos(_angle), _sin = sin(_angle))
     [semi_axes.x * sign(_cos) * pow(abs(_cos), 2 / exponent), semi_axes.y * sign(_sin) * pow(abs(_sin), 2 / exponent)]];
-function superellipse_radius(semi_axes, exponent, angle) =
+function superellipse_radius(semi_axes, exponent, angle, corner_rounding = 0) =
+  exponent == INF ? _rounded_rect_radius(semi_axes, [abs(cos(angle)), abs(sin(angle))], corner_rounding) :
   1 / pow(pow(abs(cos(angle)) / semi_axes.x, exponent) + pow(abs(sin(angle)) / semi_axes.y, exponent), 1 / exponent);
+function _rounded_rect_radius(semi_axes, direction, corner_rounding) =
+  let(
+    _sharp = 1 / max(direction.x / semi_axes.x, direction.y / semi_axes.y),
+    _arc_center = semi_axes - [corner_rounding, corner_rounding],
+    _along = direction * _arc_center
+  )
+  _sharp * direction.x > _arc_center.x && _sharp * direction.y > _arc_center.y
+  ? _along + sqrt(corner_rounding ^ 2 - _arc_center * _arc_center + _along ^ 2) : _sharp;
 function oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER,
   ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, inner_nub_diameter = undef) =
   let(
@@ -281,10 +290,8 @@ function oval_base_magnet_positions(inner_length, inner_width, magnet_count, mag
 function painting_handle_top_socket_radius(angle) =
   let(_half = KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2, _cos = abs(cos(angle)), _sin = abs(sin(angle)))
   min(_cos > 0 ? _half / _cos : _half / _sin, _sin > 0 ? _half / _sin : _half / _cos, (2 * _half - KL_BASE_CHAMFER) / (_cos + _sin));
-function painting_handle_top_transition_height(semi_axes, exponent = 2) =
-  max(0, max([for (angle = KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES) painting_handle_top_socket_radius(angle) - superellipse_radius(semi_axes, exponent, angle)]));
-function painting_handle_top_height(semi_axes, exponent = 2) =
-  KL_PAINTING_HANDLE_TOP_DISC_THICKNESS + painting_handle_top_transition_height(semi_axes, exponent) + BASE_UNIT;
+function _painting_handle_top_transition_height(radius_at) =
+  max(0, max([for (angle = KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES) painting_handle_top_socket_radius(angle) - radius_at(angle)]));
 module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magnet_count = 1,
   magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER, magnet_height = KL_BASE_INSERT_MAGNET_HEIGHT,
   magnet_ring_radius = undef, magnet_ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, inner_nub_diameter = undef,
@@ -303,7 +310,7 @@ module painting_handle_top(inner_diameter, inner_opening_diameter = undef, magne
   if (_requested_count > _layout[0])
     echo(str("WARNING: a ", inner_diameter, "mm hollow fits at most ", _layout[0], " magnets of ", magnet_diameter, "mm on a ", _layout[1], "mm ring, rendering ", _layout[0], " instead of ", _requested_count));
 
-  _painting_handle_top([_radius, _radius], 2, magnet_positions(_layout[0], _layout[1]), magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
+  _superellipse_painting_handle_top([_radius, _radius], 2, magnet_positions(_layout[0], _layout[1]), magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
 }
 module oval_painting_handle_top(inner_length, inner_width, inner_opening_length = undef, inner_opening_width = undef,
   shape_exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT, magnet_count = 2,
@@ -315,16 +322,19 @@ module oval_painting_handle_top(inner_length, inner_width, inner_opening_length 
   assert(_opening.x >= inner_length && _opening.y >= inner_width, "The opening must not be smaller than the deep end");
 
   _positions = oval_base_magnet_positions(inner_length, inner_width, magnet_count, magnet_diameter, magnet_ring_fraction, magnet_positions, inner_nub_diameter);
-  _painting_handle_top((_opening - [KL_TOLERANCE, KL_TOLERANCE]) / 2, shape_exponent, _positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
+  _superellipse_painting_handle_top((_opening - [KL_TOLERANCE, KL_TOLERANCE]) / 2, shape_exponent, _positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
 }
-module _painting_handle_top(semi_axes, exponent, positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) {
+module _superellipse_painting_handle_top(semi_axes, exponent, positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient)
+  _painting_handle_top(function (inset) superellipse(semi_axes - [inset, inset], exponent), function (angle) superellipse_radius(semi_axes, exponent, angle),
+    positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) children();
+module _painting_handle_top(outline, radius_at, positions, magnet_diameter, magnet_height, debug_colors, disable_chamfer, anchor, spin, orient) {
   _pocket_depth = magnet_height + KL_PAINTING_HANDLE_TOP_POCKET_SAG;
   _thickness = KL_PAINTING_HANDLE_TOP_DISC_THICKNESS;
   assert(_pocket_depth <= _thickness - BASE_STRENGTH, str("A ", magnet_height, "mm magnet doesn't fit the ", _thickness, "mm disc, use magnets up to ", KL_BASE_INSERT_MAGNET_HEIGHT, "mm high"));
   _transition_angles = KL_PAINTING_HANDLE_TOP_TRANSITION_ANGLES;
-  _disc_radii = [for (angle = _transition_angles) superellipse_radius(semi_axes, exponent, angle)];
-  _transition_height = painting_handle_top_transition_height(semi_axes, exponent);
-  _height = painting_handle_top_height(semi_axes, exponent);
+  _disc_radii = [for (angle = _transition_angles) radius_at(angle)];
+  _transition_height = _painting_handle_top_transition_height(radius_at);
+  _height = _thickness + _transition_height + BASE_UNIT;
   _hole_diameter = magnet_diameter + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE;
   _chamfer = disable_chamfer ? 0 : KL_PAINTING_HANDLE_TOP_CHAMFER;
   _top_chamfer = _transition_height > 0 ? 0 : _chamfer;
@@ -332,21 +342,22 @@ module _painting_handle_top(semi_axes, exponent, positions, magnet_diameter, mag
   _socket_profile = rect(KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH, chamfer = KL_BASE_CHAMFER);
   _transition_disc = [for (i = idx(_transition_angles)) _disc_radii[i] * [cos(_transition_angles[i]), sin(_transition_angles[i])]];
   _transition_socket = [for (angle = _transition_angles) painting_handle_top_socket_radius(angle) * [cos(angle), sin(angle)]];
+
   _levels = [
-    [0, semi_axes - [_chamfer, _chamfer]],
-    if (_chamfer > 0)[_chamfer, semi_axes],
-    if (_top_chamfer > 0)[_thickness - _top_chamfer, semi_axes],
-    [_thickness, semi_axes - [_top_chamfer, _top_chamfer]],
+    [0, _chamfer],
+    if (_chamfer > 0)[_chamfer, 0],
+    if (_top_chamfer > 0)[_thickness - _top_chamfer, 0],
+    [_thickness, _top_chamfer],
   ];
 
-  attachable(anchor = anchor, spin = spin, orient = orient, region = union(superellipse(semi_axes, exponent), _socket_profile), h = _height, extent = false) {
+  attachable(anchor = anchor, spin = spin, orient = orient, region = union(outline(0), _socket_profile), h = _height, extent = false) {
     recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR)
       diff()
         down(_height / 2)
           recolor(debug_colors ? KL_INFANTRY_GREEN : KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR)
-            skin([for (level = _levels) superellipse(level[1], exponent)], z = [for (level = _levels) level[0]], slices = 0) {
+            skin([for (level = _levels) outline(level[1])], z = [for (level = _levels) level[0]], slices = 0) {
               for (angle = [0:90:270])
-                let(_rib_length = superellipse_radius(semi_axes, exponent, angle) - _top_chamfer - KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2)
+                let(_rib_length = radius_at(angle) - _top_chamfer - KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2)
                   if (_rib_length >= KL_PAINTING_HANDLE_TOP_RIB_ROUNDING)
                     position(TOP) zrot(angle) right(KL_PAINTING_HANDLE_TOP_SOCKET_SIDE_LENGTH / 2 + _rib_length / 2)
                       recolor(KL_PAINTING_HANDLE_TOP_PRIMARY_COLOR)
