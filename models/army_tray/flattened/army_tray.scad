@@ -2,7 +2,7 @@ include <BOSL2/std.scad>
 
 /* [General] */
 // assembly shows everything put together. Switch to print before you export.
-part = "assembly";  // [assembly, print, tray, wall]
+part = "assembly";  // [assembly, print, tray, wall, support, lockpins, label]
 // Tallest model of the unit in mm, base included
 model_height = 50;  // [20:1:250]
 // Room between the tallest model and the handle in mm, for fingers and for lifting a model off its magnets
@@ -40,6 +40,13 @@ recess_depth = 1.6;  // [0.4:0.2:2.4]
 // Pockets for 6x2mm magnets in the feet. Four in the corners let go easily when you lift the tray.
 grid_magnets = "corners";  // [corners, all, none]
 
+/* [Label] */
+// Name of the unit, on a sleeve on top of the handle. Leave it empty for a handle without a label.
+label_text = "";
+label_font = "Orbitron";  // [Orbitron, Source Code Pro]
+// Shrinks to 5 when the text is too long for the handle. Letters that still don't fit are cut off, see the console.
+label_text_size = 8;  // [5:0.5:9.5]
+
 /* [Debug Parameters] */
 // Color tray, walls and pins
 debug_colors = false;  // [false,true]
@@ -73,6 +80,7 @@ HR_BLUE = "#0056b3";
 HR_RED = "#c41e3a";
 HR_GREEN = "#2d7a2e";
 HR_CHARCOAL = "#333333";
+HR_WHITE = "#f0f0f0";
 // --- from kl_cuboid.scad ---
 KL_CUBOID_SIDES = [FRONT, RIGHT, BACK, LEFT];
 KL_CUBOID_VERTICAL_EDGES = [FRONT + RIGHT, RIGHT + BACK, BACK + LEFT, LEFT + FRONT];
@@ -118,7 +126,7 @@ KL_PRINTING_LAYER_HEIGHT = 0.2;
 KL_PRINTING_LAYER_WIDTH = 0.4;
 KL_MARTIAN_RED = "#DE4343";
 KL_SCORCHED_EARTH = "#333333";
-KL_PRAETORIAN_GOLD = "#CEA629";
+KL_IVORY_WHITE = "#FFFFFF";
 // --- from base_insert.scad ---
 KL_BASE_INSERT_MAGNET_DIAMETER = 6;
 KL_BASE_INSERT_MAGNET_HEIGHT = 2;
@@ -128,10 +136,26 @@ KL_BASE_INSERT_MIN_WALL = KL_PRINTING_LAYER_WIDTH * 3;
 KL_BASE_INSERT_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
 KL_BASE_INSERT_NUB_CLEARANCE = KL_TOLERANCE;
 KL_BASES = object([["source", "Warhammer Event Companion v1.2, Base Size Guide (last updated June 2026)"], ["bases", [object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 25], ["outer_diameter", 24.8], ["inner_diameter", 21.38], ["inner_opening_diameter", 22.36], ["inner_height", 2.5], ["default_magnet_count", 1], ["default_floor_thickness", 0.4]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 28.5], ["outer_diameter", undef], ["inner_diameter", undef], ["inner_opening_diameter", undef], ["inner_height", undef], ["default_magnet_count", 1], ["default_floor_thickness", 0.4]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 32], ["outer_diameter", 32], ["inner_diameter", 27.26], ["inner_opening_diameter", 28.88], ["inner_height", 2.8], ["default_magnet_count", 1], ["default_floor_thickness", 0.4]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 40], ["outer_diameter", undef], ["inner_diameter", 35.25], ["inner_opening_diameter", 36.9], ["inner_height", 3.05], ["default_magnet_count", 1], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 50], ["outer_diameter", undef], ["inner_diameter", 45.2], ["inner_opening_diameter", 47.11], ["inner_height", 3.05], ["default_magnet_count", 2], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 60], ["outer_diameter", 64.4], ["inner_diameter", 59.85], ["inner_opening_diameter", 61.53], ["inner_height", 2.8], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 80], ["outer_diameter", undef], ["inner_diameter", 74.1], ["inner_opening_diameter", 76], ["inner_height", 2.75], ["inner_nub_diameter", 6], ["inner_nub_height", 0.75], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 90], ["outer_diameter", undef], ["inner_diameter", undef], ["inner_opening_diameter", undef], ["inner_height", undef], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 100], ["outer_diameter", undef], ["inner_diameter", undef], ["inner_opening_diameter", undef], ["inner_height", undef], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 120], ["outer_diameter", undef], ["inner_diameter", undef], ["inner_opening_diameter", undef], ["inner_height", undef], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 130], ["outer_diameter", undef], ["inner_diameter", undef], ["inner_opening_diameter", undef], ["inner_height", undef], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 160], ["outer_diameter", undef], ["inner_diameter", undef], ["inner_opening_diameter", undef], ["inner_height", undef], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 60], ["width", 35.5], ["outer_length", 59.5], ["outer_width", 34.6], ["inner_length", 54.62], ["inner_width", 30.16], ["inner_opening_length", 56.89], ["inner_opening_width", 31.75], ["inner_shape_exponent", 2.2], ["inner_shape_exponent_note", "fit gauge on the 60x35.5"], ["inner_height", 2.83], ["inner_nub_diameter", 5.44], ["inner_nub_height", 0.82], ["inner_grid", undef], ["inner_marks", undef], ["magnet_positions", undef], ["default_magnet_count", 2], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 75], ["width", 42], ["outer_length", undef], ["outer_width", undef], ["inner_length", undef], ["inner_width", undef], ["inner_opening_length", undef], ["inner_opening_width", undef], ["inner_shape_exponent", 2.2], ["inner_shape_exponent_note", "assumed from the 60x35.5, unverified"], ["inner_height", undef], ["inner_nub_diameter", undef], ["inner_nub_height", undef], ["inner_grid", undef], ["inner_marks", undef], ["magnet_positions", undef], ["default_magnet_count", 2], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 90], ["width", 52.5], ["outer_length", undef], ["outer_width", undef], ["inner_length", undef], ["inner_width", undef], ["inner_opening_length", undef], ["inner_opening_width", undef], ["inner_shape_exponent", 2.2], ["inner_shape_exponent_note", "assumed from the 60x35.5, unverified"], ["inner_height", undef], ["inner_nub_diameter", undef], ["inner_nub_height", undef], ["inner_grid", undef], ["inner_marks", undef], ["magnet_positions", undef], ["default_magnet_count", 4], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 105], ["width", 70], ["outer_length", undef], ["outer_width", undef], ["measurement_note", "measured 105.2x70.1 outside on the base of a supreme Martian leader, kit 99120116032, whose build guide labels it 120 mm round"], ["inner_length", 99.61], ["inner_width", 64.74], ["inner_opening_length", 101.36], ["inner_opening_width", 66.43], ["inner_shape_exponent", 2.1], ["inner_shape_exponent_note", "fit gauge on the 105x70"], ["inner_height", 2.7], ["inner_nub_diameter", 5.4], ["inner_nub_height", 1.3], ["inner_nub_height_note", "assumed, unmeasured; deep enough for any nub seen so far"], ["inner_grid", object([["opening_length", 44.2], ["opening_width", 40.4], ["rib_width", 1.3], ["rib_height", 1.0]])], ["inner_marks", [object([["diameter", 8.5], ["positions", [[0, 14.7], [0, -14.7]]]]), object([["diameter", 6], ["positions", [[28.9, 14.7], [-28.9, 14.7], [-28.9, -14.7], [28.9, -14.7]]]])]], ["magnet_positions", [[28.9, 14.7], [-28.9, 14.7], [-28.9, -14.7], [28.9, -14.7]]], ["magnet_positions_note", "on the 6 mm moulded marks beside the grid"], ["default_magnet_count", 4], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 120], ["width", 92], ["outer_length", undef], ["outer_width", undef], ["inner_length", undef], ["inner_width", undef], ["inner_opening_length", undef], ["inner_opening_width", undef], ["inner_shape_exponent", 2.2], ["inner_shape_exponent_note", "assumed from the 60x35.5, unverified"], ["inner_height", undef], ["inner_nub_diameter", undef], ["inner_nub_height", undef], ["inner_grid", undef], ["inner_marks", undef], ["magnet_positions", undef], ["default_magnet_count", 4], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 150], ["width", 95], ["outer_length", undef], ["outer_width", undef], ["inner_length", undef], ["inner_width", undef], ["inner_opening_length", undef], ["inner_opening_width", undef], ["inner_shape_exponent", 2.2], ["inner_shape_exponent_note", "assumed from the 60x35.5, unverified"], ["inner_height", undef], ["inner_nub_diameter", undef], ["inner_nub_height", undef], ["inner_grid", undef], ["inner_marks", undef], ["magnet_positions", undef], ["default_magnet_count", 4], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 170], ["width", 109], ["outer_length", undef], ["outer_width", undef], ["inner_length", undef], ["inner_width", undef], ["inner_opening_length", undef], ["inner_opening_width", undef], ["inner_shape_exponent", 2.2], ["inner_shape_exponent_note", "assumed from the 60x35.5, unverified"], ["inner_height", undef], ["inner_nub_diameter", undef], ["inner_nub_height", undef], ["inner_grid", undef], ["inner_marks", undef], ["magnet_positions", undef], ["default_magnet_count", 4], ["default_floor_thickness", 0.6]])]]]);
+// --- from kl_fonts.scad ---
+KL_FONT_HEADING = "Orbitron:style=Black";
+KL_FONT_BODY = "Source Code Pro:style=Medium";
+// --- from sleeve.scad ---
+HR_SLEEVE_PRIMARY_COLOR = HR_YELLOW;
+HR_SLEEVE_WIDTH = BASE_UNIT + 2 * BASE_STRENGTH + KL_TOLERANCE;
+HR_SLEEVE_DEPTH = BASE_UNIT + BASE_STRENGTH + KL_TOLERANCE / 2;
+// --- from label.scad ---
+KL_ARMY_TRAY_LABEL_COLOR = KL_MARTIAN_RED;
+KL_ARMY_TRAY_LABEL_TEXT_COLOR = KL_IVORY_WHITE;
+KL_ARMY_TRAY_LABEL_TEXT_SIZE = 8;
+KL_ARMY_TRAY_LABEL_TEXT_SIZE_MIN = 5;
+KL_ARMY_TRAY_LABEL_TEXT_SIZE_MAX = 9.5;
+KL_ARMY_TRAY_LABEL_TEXT_DEPTH = KL_PRINTING_LAYER_HEIGHT * 5;
+KL_ARMY_TRAY_LABEL_MARGIN = KL_BASE_CHAMFER + 1;
+KL_ARMY_TRAY_LABEL_FN = 24;
 // --- from army_tray.scad ---
 KL_ARMY_TRAY_PRIMARY_COLOR = KL_SCORCHED_EARTH;
 KL_ARMY_TRAY_WALL_COLOR = KL_MARTIAN_RED;
-KL_ARMY_TRAY_PIN_COLOR = KL_PRAETORIAN_GOLD;
+KL_ARMY_TRAY_PIN_COLOR = KL_IVORY_WHITE;
 KL_ARMY_TRAY_CLEARANCE = 1;
 KL_ARMY_TRAY_HEIGHT_CLEARANCE = 30;
 KL_ARMY_TRAY_RECESS_CLEARANCE = 0.25;
@@ -179,6 +203,7 @@ KL_ARMY_TRAY_LETTER_SIZE = 3.5;
 KL_ARMY_TRAY_TABLE_TEXT_SIZE = 4;
 KL_ARMY_TRAY_TABLE_SIZE = [31, 51];
 KL_ARMY_TRAY_TABLE_DEPTH_MAX = 9;
+KL_ARMY_TRAY_PRINT_PIN_SPACING = [12, 28];
 KL_ARMY_TRAY_UNITS_X_MAX = 7;
 KL_ARMY_TRAY_UNITS_Y_MIN = 2;
 $fn = 100;
@@ -195,6 +220,8 @@ units = layout.units;
 units_z = army_tray_height(model_height, height_clearance);
 handle_holes = [for (hole = army_tray_handle_holes(units.y)) KL_ARMY_TRAY_HANDLE_HOLES[hole]];
 wall_length = army_tray_wall_height(units_z);
+
+label_font_name = label_font == "Orbitron" ? KL_FONT_HEADING : KL_FONT_BODY;
 function kl_rounded_level(p1, p2, z, rounding = 0) = [[abs(p2.x - p1.x), abs(p2.y - p1.y)], rounding, z, (p1 + p2) / 2];
 module kl_rounded_stack(levels) {
   assert(len(levels) >= 2, "kl_rounded_stack: needs at least two levels");
@@ -589,6 +616,68 @@ function oval_base_magnet_positions(inner_length, inner_width, magnet_count, mag
   assert(_semi_axes.x > 0 && _semi_axes.y > 0 && max([for (position = listed_positions) pow(position.x / _semi_axes.x, 2) + pow(position.y / _semi_axes.y, 2)]) <= 1,
     str("Listed magnet pockets of ", magnet_diameter, "mm magnets reach the base wall"))
   listed_positions;
+module sleeve(
+  length, color = HR_SLEEVE_PRIMARY_COLOR,
+  debug_colors = false, disable_chamfer = false,
+  anchor = CENTER, orient = UP, spin = 0) {
+  assert(is_int(length) && length > 0, "Length must be a positive integer");
+
+  attachable_width = HR_SLEEVE_WIDTH;
+  attachable_depth = HR_SLEEVE_DEPTH;
+  attachable_height = length * BASE_UNIT - KL_TOLERANCE;
+  inner_back_y = -attachable_depth / 2 + BASE_STRENGTH;
+
+  override = function (anchor)
+    anchor != [0, 1, 0] ? undef
+    : [[0, inner_back_y, 0]];
+  tag_scope("sleeve")
+    attachable(anchor = anchor, orient = orient, spin = spin, size = [attachable_width, attachable_depth, attachable_height], override = override) {
+      color_this(debug_colors ? HR_GREEN : color)
+        diff()
+          cuboid([attachable_width, attachable_depth, attachable_height], chamfer = disable_chamfer ? 0 : KL_BASE_CHAMFER) {
+            align(BACK, inside = true, overlap = HR_EPSILON) tag("remove")
+              color_this(debug_colors ? HR_WHITE : color)
+                cuboid([BASE_UNIT + KL_TOLERANCE + HR_EPSILON, BASE_UNIT + KL_TOLERANCE / 2, attachable_height + HR_EPSILON]);
+            zcopies(BASE_UNIT, n = length) tag("remove") back((BASE_STRENGTH + KL_TOLERANCE / 2) / 2)
+              color(debug_colors ? HR_RED : color) rotate([0, 90, 0])
+                lockpin_hole(depth = attachable_width + HR_EPSILON, chamfer_top = !disable_chamfer, chamfer_bottom = !disable_chamfer);
+          }
+      children();
+    }
+}
+function army_tray_label_fit(text, units_max, size = KL_ARMY_TRAY_LABEL_TEXT_SIZE, font = KL_FONT_HEADING) =
+  assert(size >= KL_ARMY_TRAY_LABEL_TEXT_SIZE_MIN && size <= KL_ARMY_TRAY_LABEL_TEXT_SIZE_MAX, str("The label's text size must be between ", KL_ARMY_TRAY_LABEL_TEXT_SIZE_MIN, " and ", KL_ARMY_TRAY_LABEL_TEXT_SIZE_MAX))
+  let(
+    _width = function (letters, size) letters == "" ? 0 : textmetrics(letters, size = size, font = font).size.x,
+    _room = _army_tray_label_length(units_max) - 2 * KL_ARMY_TRAY_LABEL_MARGIN,
+    _sizes = [for (shrunk = [size:-0.5:KL_ARMY_TRAY_LABEL_TEXT_SIZE_MIN]) if (_width(text, shrunk) <= _room) shrunk],
+    _size = len(_sizes) > 0 ? _sizes[0] : KL_ARMY_TRAY_LABEL_TEXT_SIZE_MIN,
+    _text = len(_sizes) > 0 ? text : _army_tray_label_cut(text, function (letters) _width(letters, _size) <= _room)
+  )
+  object(text = _text, size = _size, units = max(1, ceil((_width(_text, _size) + 2 * KL_ARMY_TRAY_LABEL_MARGIN + KL_TOLERANCE) / BASE_UNIT)));
+function _army_tray_label_cut(text, fits) = text == "" || (fits(text) && text[len(text) - 1] != " ") ? text : _army_tray_label_cut(substr(text, 0, len(text) - 1), fits);
+function _army_tray_label_length(units) = units * BASE_UNIT - KL_TOLERANCE;
+function army_tray_label_pins(units) = units == 1 ? [0] : [-1, 1] * (units - 1) * BASE_UNIT / 2;
+module army_tray_label(fit, font = KL_FONT_HEADING, debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
+  _size = [HR_SLEEVE_WIDTH, _army_tray_label_length(fit.units), HR_SLEEVE_DEPTH];
+  _support = named_anchor("support", [0, 0, (HR_SLEEVE_DEPTH - HR_SLEEVE_WIDTH) / 2], UP, 0);
+
+  attachable(anchor, spin, orient, size = _size, anchors = [_support]) {
+    union() {
+      color(debug_colors ? HR_YELLOW : KL_ARMY_TRAY_LABEL_COLOR) difference() {
+        xrot(-90) let($align_msg = false) sleeve(fit.units, disable_chamfer = disable_chamfer);
+        up(_size.z / 2 - KL_ARMY_TRAY_LABEL_TEXT_DEPTH) _army_tray_label_text(fit, font, KL_ARMY_TRAY_LABEL_TEXT_DEPTH + KL_EPSILON);
+      }
+      color(debug_colors ? HR_RED : KL_ARMY_TRAY_LABEL_TEXT_COLOR)
+        up(_size.z / 2 - KL_ARMY_TRAY_LABEL_TEXT_DEPTH) _army_tray_label_text(fit, font, KL_ARMY_TRAY_LABEL_TEXT_DEPTH);
+    }
+    children();
+  }
+}
+function _army_tray_label_cap_height(size, font) = textmetrics("H", size = size, font = font).ascent;
+module _army_tray_label_text(fit, font, height) {
+  linear_extrude(height) zrot(90) fwd(_army_tray_label_cap_height(fit.size, font) / 2) text(fit.text, size = fit.size, font = font, halign = "center", valign = "baseline", $fn = KL_ARMY_TRAY_LABEL_FN);
+}
 function army_tray_size(units) = [for (count = units) count * GRIDFINITY_BASE_UNIT - BINBASE_SUBTRACTOR];
 function army_tray_group(base, count, clearance = KL_ARMY_TRAY_CLEARANCE) =
   let(_outer = base.shape == "round" ? [base.outer_diameter, base.outer_diameter] : [base.outer_width, base.outer_length])
@@ -632,7 +721,7 @@ function _army_tray_narrowest(items, variants, units_y_max, units_x) =
     _smallest = min([for (variant = variants, item = items) _army_tray_side_inset(variant[1][item])]),
     _columns_max = max(1, 2 * floor(_width / (2 * _smallest)) + 1),
     _results = [for (variant = variants) if (max([for (item = items) _army_tray_side_inset(variant[1][item])]) <= _width / 2 + KL_EPSILON)
-      for (columns = [1:_columns_max]) let(_placed = _army_tray_place(items, variant, _width, columns, _depth_max)) if (!is_undef(_placed))
+      for (columns = [1:_columns_max]) let(_placed = _army_tray_place(items, variant[1], _army_tray_columns(items, variant, _width, columns), _depth_max)) if (!is_undef(_placed))
       [max([for (place = _placed) place[1].y + _army_tray_end_inset(variant[1][place[0]])]), _placed, variant]],
     _best = len(_results) == 0 ? undef : _results[min_index([for (result = _results) result[0]])]
   )
@@ -648,21 +737,21 @@ function _army_tray_narrowest(items, variants, units_y_max, units_x) =
   )
   object(units = _units, placements = [for (place = _best[1]) let(_oval = _shapes[place[0]][0].x != _shapes[place[0]][0].y)
     [place[0], [place[1].x, _rows ? place[1].y * _stretch + _shift - _depth / 2 : 0], _oval && _best[2][0]]]);
-function _army_tray_place(items, variant, width, columns, depth_max, placed = []) =
-  len(placed) == len(items) ? placed
+function _army_tray_columns(items, variant, width, columns) =
+  let(_xs = [for (i = idx(variant[1])) in_list(i, items) ? let(_room = max(0, width / 2 - _army_tray_side_inset(variant[1][i]))) columns == 1 ? [0] : [for (c = [0:columns - 1]) _room * (2 * c / (columns - 1) - 1)] : []])
+  [for (i = idx(_xs))[_xs[i], [for (j = idx(_xs)) let(_table = variant[2][i][j])
+    [for (x = _xs[i])[for (other = _xs[j]) let(_distance = abs(x - other)) _distance < last(_table).x - KL_EPSILON ? lookup(_distance, _table) : 0]]]]];
+function _army_tray_place(items, shapes, columns, depth_max, placed = []) =
+  len(placed) == len(items) ? [for (place = placed)[place[0], [columns[place[0]][0][place[1]], place[2]]]]
   : let(
     _item = items[len(placed)],
-    _shape = variant[1][_item],
-    _room = max(0, width / 2 - _army_tray_side_inset(_shape)),
-    _start = _army_tray_end_inset(_shape),
-    _spots = [for (x = columns == 1 ? [0] : [for (i = [0:columns - 1]) _room * (2 * i / (columns - 1) - 1)])
-      let(_blocked = [for (place = placed) let(_table = variant[2][_item][place[0]], _distance = abs(x - place[1].x))
-        if (_distance < last(_table).x - KL_EPSILON) let(_reach = lookup(_distance, _table))[place[1].y - _reach, place[1].y + _reach]])
-      [x, _army_tray_free(_blocked, _start)]],
-    _spot = _spots[min_index([for (spot = _spots) spot.y])]
+    _start = _army_tray_end_inset(shapes[_item]),
+    _reaches = columns[_item][1],
+    _ys = [for (c = idx(columns[_item][0])) _army_tray_free([for (place = placed) let(_reach = _reaches[place[0]][c][place[1]]) if (_reach > 0)[place[2] - _reach, place[2] + _reach]], _start)],
+    _column = min_index(_ys)
   )
-  _spot.y + _start > depth_max + KL_EPSILON ? undef
-  : _army_tray_place(items, variant, width, columns, depth_max, concat(placed, [[_item, _spot]]));
+  _ys[_column] + _start > depth_max + KL_EPSILON ? undef
+  : _army_tray_place(items, shapes, columns, depth_max, concat(placed, [[_item, _column, _ys[_column]]]));
 function _army_tray_free(blocked, start) =
   let(_ends = [for (range = blocked) if (range[0] < start - KL_EPSILON / 10 && range[1] > start + KL_EPSILON / 10) range[1]])
   len(_ends) == 0 ? start : _army_tray_free(blocked, max(_ends));
@@ -867,7 +956,20 @@ module army_tray_wall(units_x, units_z, model_height, debug_colors = false, disa
     children();
   }
 }
-module army_tray_assembly(groups, layout, units_z, model_height, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_magnets = "corners",
+function _army_tray_label_slots(units_y) =
+  let(
+    _count = army_tray_support_units(units_y),
+    _reach = army_tray_size([1, units_y]).y / 2 - KL_ARMY_TRAY_SOCKET_DEPTH - BASE_UNIT / 2
+  )
+  [for (i = [0:_count - 1]) let(_y = _army_tray_handle_shift(units_y) + (i - (_count - 1) / 2) * BASE_UNIT) if (abs(_y) <= _reach) _y];
+function army_tray_label_units_max(units_y) = len(_army_tray_label_slots(units_y));
+function _army_tray_label_y(units_y, units) =
+  let(
+    _slots = _army_tray_label_slots(units_y),
+    _middles = [for (i = [0:len(_slots) - units])(_slots[i] + _slots[i + units - 1]) / 2]
+  )
+  _middles[min_index([for (middle = _middles) abs(middle)])];
+module army_tray_assembly(groups, layout, units_z, model_height, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_magnets = "corners", label = undef, label_font = KL_FONT_HEADING,
   debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
   _size = army_tray_size(layout.units);
   _height = units_z * KL_GRIDFINITY_HEIGHT_UNIT;
@@ -877,9 +979,30 @@ module army_tray_assembly(groups, layout, units_z, model_height, recess_depth = 
       army_tray(groups, layout, recess_depth, grid_magnets, debug_colors, disable_chamfer, anchor = BOTTOM)
         for (side = [["front_wall", 0], ["back_wall", 180]]) position(side[0])
           army_tray_wall(layout.units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = BOTTOM + FRONT, spin = side[1]);
-      translate([0, _army_tray_handle_shift(layout.units.y), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) support(army_tray_support_units(layout.units.y), x_holes = true, debug_colors = debug_colors);
+      translate([0, _army_tray_handle_shift(layout.units.y), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) yrot(90) army_tray_support(layout.units.y, debug_colors, disable_chamfer);
       army_tray_pins(layout.units, units_z, debug_colors);
+      if (!is_undef(label)) translate([0, _army_tray_label_y(layout.units.y, label.units), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) {
+        army_tray_label(label, label_font, debug_colors, disable_chamfer, anchor = "support");
+        color(debug_colors ? HR_GREEN : KL_ARMY_TRAY_PIN_COLOR) for (y = army_tray_label_pins(label.units)) back(y) _army_tray_pin(1, LP_GRIP_NO_GRIP);
+      }
     }
+    children();
+  }
+}
+module army_tray_support(units_y, debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
+  support(army_tray_support_units(units_y), x_holes = in_list(1, army_tray_handle_holes(units_y)), debug_colors = debug_colors, disable_chamfer = disable_chamfer, anchor = anchor, spin = spin, orient = orient)
+    children();
+}
+function army_tray_pin_types(units, label = undef) = [
+  each repeat(LP_GRIP_STANDARD, 2 * len(army_tray_wall_pins(units.x)) + 2),
+  if (!is_undef(label)) each repeat(LP_GRIP_NO_GRIP, len(army_tray_label_pins(label.units)))
+];
+module army_tray_print_pins(units, label = undef, debug_colors = false, anchor = CENTER, spin = 0, orient = UP) {
+  _types = army_tray_pin_types(units, label);
+  _rows = ceil(len(_types) / 2);
+  attachable(anchor, spin, orient, size = [KL_ARMY_TRAY_PRINT_PIN_SPACING.x * 2, KL_ARMY_TRAY_PRINT_PIN_SPACING.y * _rows, LOCKPIN_HOLE_SIDE_LENGTH - KL_TOLERANCE]) {
+    color(debug_colors ? HR_GREEN : KL_ARMY_TRAY_PIN_COLOR) for (i = idx(_types))
+      translate([(i % 2 - 0.5) * KL_ARMY_TRAY_PRINT_PIN_SPACING.x, ((_rows - 1) / 2 - floor(i / 2)) * KL_ARMY_TRAY_PRINT_PIN_SPACING.y, 0]) lockpin(_types[i]);
     children();
   }
 }
@@ -897,14 +1020,25 @@ module army_tray_pins(units, units_z, debug_colors = false) {
         else _army_tray_pin(1);
   }
 }
-module _army_tray_pin(side) {
-  zrot(side > 0 ? -90 : 90) yrot(90) lockpin();
+module _army_tray_pin(side, grip_type = LP_GRIP_STANDARD) {
+  zrot(side > 0 ? -90 : 90) yrot(90) lockpin(grip_type);
 }
 
+function fit_label(units_y) = army_tray_label_fit(label_text, army_tray_label_units_max(units_y), label_text_size, label_font_name);
+
+label = label_text == "" ? undef : fit_label(units.y);
+
 echo(str("Tray of ", units.x, "x", units.y, " units, ", units_z, " height units with the handle. Needs a HomeRacker support of ", army_tray_support_units(units.y), " units and ", 2 * len(army_tray_wall_pins(units.x)) + 2, " lock pins. The handle's pins go into hole ", handle_holes[0], " of one wall and ", handle_holes[1], " of the other."));
+if (!is_undef(label)) {
+  echo(str("Label of ", label.units, " units with text size ", label.size, ". Needs ", len(army_tray_label_pins(label.units)), " headless lock pins."));
+  if (label.text != label_text) {
+    _depths = [for (depth = [units.y + 1:1:KL_ARMY_TRAY_TABLE_DEPTH_MAX]) if (fit_label(depth).text == label_text) depth];
+    echo(str("WARNING: The label's text is too long and got cut off after \"", label.text, "\". ", len(_depths) > 0 ? str("It fits trays from ", _depths[0], " units deep.") : "It fits no tray."));
+  }
+}
 
 if (part == "assembly")
-  army_tray_assembly(groups, layout, units_z, model_height, recess_depth, grid_magnets, debug_colors, disable_chamfer, anchor = BOTTOM) {
+  army_tray_assembly(groups, layout, units_z, model_height, recess_depth, grid_magnets, label, label_font_name, debug_colors, disable_chamfer, anchor = BOTTOM) {
     if (debug_anchors) show_anchors();
   }
 if (part == "tray" || part == "print")
@@ -914,5 +1048,23 @@ if (part == "tray" || part == "print")
 if (part == "wall" || part == "print")
   for (side = part == "print" ? [-1, 1] : [0]) translate(side == 0 ? [0, 0, 0] : [army_tray_size(units).x + PRINT_GAP, side * (wall_length + PRINT_GAP) / 2, 0])
     army_tray_wall(units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = FRONT, orient = FRONT) {
+      if (debug_anchors) show_anchors();
+    }
+
+// left of the tray: support, label, lock pins
+print_support_x = -(army_tray_size(units).x + BASE_UNIT) / 2 - PRINT_GAP;
+print_label_x = print_support_x - (BASE_UNIT + HR_SLEEVE_WIDTH) / 2 - PRINT_GAP;
+print_pins_x = (is_undef(label) ? print_support_x - BASE_UNIT / 2 : print_label_x - HR_SLEEVE_WIDTH / 2) - KL_ARMY_TRAY_PRINT_PIN_SPACING.x - PRINT_GAP;
+if (part == "support" || part == "print")
+  right(part == "print" ? print_support_x : 0) army_tray_support(units.y, debug_colors, disable_chamfer, anchor = BOTTOM) {
+    if (debug_anchors) show_anchors();
+  }
+if (part == "lockpins" || part == "print")
+  right(part == "print" ? print_pins_x : 0) army_tray_print_pins(units, label, debug_colors, anchor = BOTTOM) {
+    if (debug_anchors) show_anchors();
+  }
+if (!is_undef(label) && (part == "label" || part == "print"))
+  right(part == "print" ? print_label_x : 0)
+    army_tray_label(label, label_font_name, debug_colors, disable_chamfer, anchor = TOP, orient = DOWN) {
       if (debug_anchors) show_anchors();
     }

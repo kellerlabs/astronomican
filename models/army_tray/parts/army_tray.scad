@@ -6,7 +6,7 @@ include <../lib/army_tray.scad>
 
 /* [General] */
 // assembly shows everything put together. Switch to print before you export.
-part = "assembly";  // [assembly, print, tray, wall]
+part = "assembly";  // [assembly, print, tray, wall, support, lockpins, label]
 // Tallest model of the unit in mm, base included
 model_height = 50;  // [20:1:250]
 // Room between the tallest model and the handle in mm, for fingers and for lifting a model off its magnets
@@ -44,6 +44,13 @@ recess_depth = 1.6;  // [0.4:0.2:2.4]
 // Pockets for 6x2mm magnets in the feet. Four in the corners let go easily when you lift the tray.
 grid_magnets = "corners";  // [corners, all, none]
 
+/* [Label] */
+// Name of the unit, on a sleeve on top of the handle. Leave it empty for a handle without a label.
+label_text = "";
+label_font = "Orbitron";  // [Orbitron, Source Code Pro]
+// Shrinks to 5 when the text is too long for the handle. Letters that still don't fit are cut off, see the console.
+label_text_size = 8;  // [5:0.5:9.5]
+
 /* [Debug Parameters] */
 // Color tray, walls and pins
 debug_colors = false;  // [false,true]
@@ -68,10 +75,23 @@ units_z = army_tray_height(model_height, height_clearance);
 handle_holes = [for (hole = army_tray_handle_holes(units.y)) KL_ARMY_TRAY_HANDLE_HOLES[hole]];
 wall_length = army_tray_wall_height(units_z);
 
+label_font_name = label_font == "Orbitron" ? KL_FONT_HEADING : KL_FONT_BODY;
+
+function fit_label(units_y) = army_tray_label_fit(label_text, army_tray_label_units_max(units_y), label_text_size, label_font_name);
+
+label = label_text == "" ? undef : fit_label(units.y);
+
 echo(str("Tray of ", units.x, "x", units.y, " units, ", units_z, " height units with the handle. Needs a HomeRacker support of ", army_tray_support_units(units.y), " units and ", 2 * len(army_tray_wall_pins(units.x)) + 2, " lock pins. The handle's pins go into hole ", handle_holes[0], " of one wall and ", handle_holes[1], " of the other."));
+if (!is_undef(label)) {
+  echo(str("Label of ", label.units, " units with text size ", label.size, ". Needs ", len(army_tray_label_pins(label.units)), " headless lock pins."));
+  if (label.text != label_text) {
+    _depths = [for (depth = [units.y + 1:1:KL_ARMY_TRAY_TABLE_DEPTH_MAX]) if (fit_label(depth).text == label_text) depth];
+    echo(str("WARNING: The label's text is too long and got cut off after \"", label.text, "\". ", len(_depths) > 0 ? str("It fits trays from ", _depths[0], " units deep.") : "It fits no tray."));
+  }
+}
 
 if (part == "assembly")
-  army_tray_assembly(groups, layout, units_z, model_height, recess_depth, grid_magnets, debug_colors, disable_chamfer, anchor = BOTTOM) {
+  army_tray_assembly(groups, layout, units_z, model_height, recess_depth, grid_magnets, label, label_font_name, debug_colors, disable_chamfer, anchor = BOTTOM) {
     if (debug_anchors) show_anchors();
   }
 if (part == "tray" || part == "print")
@@ -81,5 +101,23 @@ if (part == "tray" || part == "print")
 if (part == "wall" || part == "print")
   for (side = part == "print" ? [-1, 1] : [0]) translate(side == 0 ? [0, 0, 0] : [army_tray_size(units).x + PRINT_GAP, side * (wall_length + PRINT_GAP) / 2, 0])
     army_tray_wall(units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = FRONT, orient = FRONT) {
+      if (debug_anchors) show_anchors();
+    }
+
+// left of the tray: support, label, lock pins
+print_support_x = -(army_tray_size(units).x + BASE_UNIT) / 2 - PRINT_GAP;
+print_label_x = print_support_x - (BASE_UNIT + HR_SLEEVE_WIDTH) / 2 - PRINT_GAP;
+print_pins_x = (is_undef(label) ? print_support_x - BASE_UNIT / 2 : print_label_x - HR_SLEEVE_WIDTH / 2) - KL_ARMY_TRAY_PRINT_PIN_SPACING.x - PRINT_GAP;
+if (part == "support" || part == "print")
+  right(part == "print" ? print_support_x : 0) army_tray_support(units.y, debug_colors, disable_chamfer, anchor = BOTTOM) {
+    if (debug_anchors) show_anchors();
+  }
+if (part == "lockpins" || part == "print")
+  right(part == "print" ? print_pins_x : 0) army_tray_print_pins(units, label, debug_colors, anchor = BOTTOM) {
+    if (debug_anchors) show_anchors();
+  }
+if (!is_undef(label) && (part == "label" || part == "print"))
+  right(part == "print" ? print_label_x : 0)
+    army_tray_label(label, label_font_name, debug_colors, disable_chamfer, anchor = TOP, orient = DOWN) {
       if (debug_anchors) show_anchors();
     }

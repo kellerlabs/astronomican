@@ -10,14 +10,14 @@ A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker cr
 ## 🔧 How
 
 1. Open `parts/army_tray.scad` in OpenSCAD. In the **Customizer**, enter the tallest model and the number of models per base size. The console shows the tray's size, the support and the lock pins it needs.
-2. Set `part` to `print` before you export. The tray prints feet down, the walls lie on their outer face. No supports needed.
+2. Set `part` to `print` before you export. It lays out everything you need: tray, walls, handle support, lock pins and label. The tray prints feet down, the walls lie on their outer face. If you have HomeRacker supports and lock pins, export `tray`, `wall` and `label` on their own.
 3. Glue 6x2 mm magnets with CA glue, **North pole up**, into the recesses and into the four corner pockets of the feet.
 4. Put a wall on one end of the tray and push the lock pins in from the sides until they stop.
 5. Slide the support into the wall's socket, put the second wall on and secure the support with a lock pin at each end. The console and the table on the walls show the hole for each end, see [handle holes](#-handle-holes). Push a pin into B from below.
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
-| `part` | `assembly` | `assembly`, `print` (tray and both walls laid out), `tray` or `wall` |
+| `part` | `assembly` | `assembly`, `print` (all parts laid out), `tray`, `wall`, `support`, `lockpins` or `label` |
 | `model_height` | `50` | Tallest model of the unit, base included |
 | `height_clearance` | `30` | Room between the tallest model and the handle, for fingers and for lifting a model off its magnets |
 | `units_y_max` | `5` | Largest depth in 42 mm units. A 256 mm bed prints crates up to 5 units, larger ones up to 7. Trays of 8 and 9 stand on a baseplate, crates end at 7 |
@@ -25,6 +25,9 @@ A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker cr
 | `clearance_<size>` | `1` | Space around each base of this size; `0` puts them base to base |
 | `recess_depth` | `1.6` | How deep a base sinks in |
 | `grid_magnets` | `corners` | Magnet pockets in the feet: `corners`, `all` or `none` |
+| `label_text` | empty | Name of the unit on a [label](#%EF%B8%8F-label) on the handle |
+| `label_font` | `Orbitron` | `Orbitron` or `Source Code Pro` |
+| `label_text_size` | `8` | Shrinks where the text is too long for the handle |
 | `debug_colors` | `false` | Color tray, walls and pins |
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
 | `disable_chamfer` | `false` | Drop the chamfers |
@@ -71,6 +74,26 @@ Both walls are the same part and fit trays of any depth. They depend on the tray
 
 The outer face of each wall shows this table: `GF` is the tray's depth in Gridfinity units, `HR` the support's length in HomeRacker units. Low walls have no room for it.
 
+The support needs holes in one direction, turned sideways in the handle. Depths 3, 6 and 8 use hole B, which takes its pin from below, so theirs has holes in both directions (`x_holes` in HomeRacker).
+
+### 🏷️ Label
+
+A [HomeRacker sleeve](https://github.com/kellerlabs/homeracker/blob/main/models/sleeve/README.md) with the unit's name clips onto the handle from above and ends flush with the sockets. Two headless lock pins hold it, one on a label of one unit.
+
+- It grows with the text in 15 mm steps, up to the space between the sockets:
+
+  | Depth | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+  |---|---|---|---|---|---|---|---|---|
+  | Longest label in support units | 2 | 4 | 7 | 11 | 13 | 16 | 18 | 21 |
+
+- Text that is too long shrinks down to size 5. ⚠️ Letters that still don't fit are cut off, and the console shows a warning.
+- The uppercase letters sit in the middle of its width.
+- It prints text down without supports.
+- Two ways to a second color:
+  - **3MF**: Bambu Studio asks for a filament per color. OpenSCAD exports the text as colored faces, and the slicer colors 3 layers of its 1 mm depth. ⚠️ Set walls and infill by hand.
+  - **STL**: the sleeve comes out blank, in the length the text needs. Add the text in the slicer, where you choose its depth.
+- `scadm install` downloads both fonts. OpenSCAD replaces a missing font without a warning.
+
 ### Geometry
 
 - Base sizes with a section in the Customizer have a measured outer size in [bases.json](../../data/bases.json). A recess is 0.5 mm wider than the base.
@@ -101,7 +124,7 @@ army_tray_assembly(groups, army_tray_layout(groups, units_y_max = 7), army_tray_
 To refresh the preview:
 
 ```sh
-scadm export-png models/army_tray/parts/army_tray.scad -D count_25=9 -D count_60x35=1 -D units_y_max=7 --colorscheme Metallic --camera 0,0,45,60,0,35,650
+scadm export-png models/army_tray/parts/army_tray.scad -D count_25=9 -D count_60x35=1 -D units_y_max=7 -D 'label_text="Martian Infantry"' --colorscheme Metallic --camera 0,0,45,60,0,35,650
 ```
 
 | **Ten Martian infantry models on a 1x7 tray** | **Turned so that weapons point into gaps** |

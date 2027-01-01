@@ -29,10 +29,11 @@ include <homeracker/models/core/lib/lockpin.scad>
 include <homeracker/models/essentials/lib/kl_cuboid.scad>
 include <homeracker/models/gridfinity/lib/binbase.scad>
 include <../../base_insert/lib/base_insert.scad>
+include <label.scad>
 
 KL_ARMY_TRAY_PRIMARY_COLOR = KL_SCORCHED_EARTH;
 KL_ARMY_TRAY_WALL_COLOR = KL_MARTIAN_RED;
-KL_ARMY_TRAY_PIN_COLOR = KL_PRAETORIAN_GOLD;
+KL_ARMY_TRAY_PIN_COLOR = KL_IVORY_WHITE;
 
 KL_ARMY_TRAY_CLEARANCE = 1;            // default space around a base, models also stand base to base in a game
 KL_ARMY_TRAY_HEIGHT_CLEARANCE = 30;    // default room between model and handle, for fingers and for lifting a model off its magnets
@@ -89,6 +90,8 @@ KL_ARMY_TRAY_LETTER_SIZE = 3.5;  // beside the handle holes
 KL_ARMY_TRAY_TABLE_TEXT_SIZE = 4;
 KL_ARMY_TRAY_TABLE_SIZE = [31, 51];
 KL_ARMY_TRAY_TABLE_DEPTH_MAX = 9;  // largest tray depth in the table
+
+KL_ARMY_TRAY_PRINT_PIN_SPACING = [12, 28];  // between the lock pins on the print bed
 
 KL_ARMY_TRAY_UNITS_X_MAX = 7;  // the largest crate
 KL_ARMY_TRAY_UNITS_Y_MIN = 2;  // leaves room for a hand between the handle's sockets
@@ -183,7 +186,7 @@ function _army_tray_narrowest(items, variants, units_y_max, units_x) =
     _smallest = min([for (variant = variants, item = items) _army_tray_side_inset(variant[1][item])]),
     _columns_max = max(1, 2 * floor(_width / (2 * _smallest)) + 1),
     _results = [for (variant = variants) if (max([for (item = items) _army_tray_side_inset(variant[1][item])]) <= _width / 2 + KL_EPSILON)
-      for (columns = [1:_columns_max]) let(_placed = _army_tray_place(items, variant, _width, columns, _depth_max)) if (!is_undef(_placed))
+      for (columns = [1:_columns_max]) let(_placed = _army_tray_place(items, variant[1], _army_tray_columns(items, variant, _width, columns), _depth_max)) if (!is_undef(_placed))
       [max([for (place = _placed) place[1].y + _army_tray_end_inset(variant[1][place[0]])]), _placed, variant]],
     _best = len(_results) == 0 ? undef : _results[min_index([for (result = _results) result[0]])]
   )
@@ -200,22 +203,25 @@ function _army_tray_narrowest(items, variants, units_y_max, units_x) =
   object(units = _units, placements = [for (place = _best[1]) let(_oval = _shapes[place[0]][0].x != _shapes[place[0]][0].y)
     [place[0], [place[1].x, _rows ? place[1].y * _stretch + _shift - _depth / 2 : 0], _oval && _best[2][0]]]);
 
-// Puts one item after the other at the frontmost free spot of evenly spaced columns; undef when one ends behind depth_max
-function _army_tray_place(items, variant, width, columns, depth_max, placed = []) =
-  len(placed) == len(items) ? placed
+// Evenly spaced columns for every shape as [x positions, reaches], where reaches[other shape][column][other column] is how far along Y a base there keeps this one away, 0 when it doesn't.
+// The search reads them for every base and column, so they are worked out once.
+function _army_tray_columns(items, variant, width, columns) =
+  let(_xs = [for (i = idx(variant[1])) in_list(i, items) ? let(_room = max(0, width / 2 - _army_tray_side_inset(variant[1][i]))) columns == 1 ? [0] : [for (c = [0:columns - 1]) _room * (2 * c / (columns - 1) - 1)] : []])
+  [for (i = idx(_xs))[_xs[i], [for (j = idx(_xs)) let(_table = variant[2][i][j])
+    [for (x = _xs[i])[for (other = _xs[j]) let(_distance = abs(x - other)) _distance < last(_table).x - KL_EPSILON ? lookup(_distance, _table) : 0]]]]];
+
+// Puts one item after the other at the frontmost free spot of its columns; undef when one ends behind depth_max
+function _army_tray_place(items, shapes, columns, depth_max, placed = []) =
+  len(placed) == len(items) ? [for (place = placed)[place[0], [columns[place[0]][0][place[1]], place[2]]]]
   : let(
     _item = items[len(placed)],
-    _shape = variant[1][_item],
-    _room = max(0, width / 2 - _army_tray_side_inset(_shape)),
-    _start = _army_tray_end_inset(_shape),
-    _spots = [for (x = columns == 1 ? [0] : [for (i = [0:columns - 1]) _room * (2 * i / (columns - 1) - 1)])
-      let(_blocked = [for (place = placed) let(_table = variant[2][_item][place[0]], _distance = abs(x - place[1].x))
-        if (_distance < last(_table).x - KL_EPSILON) let(_reach = lookup(_distance, _table))[place[1].y - _reach, place[1].y + _reach]])
-      [x, _army_tray_free(_blocked, _start)]],
-    _spot = _spots[min_index([for (spot = _spots) spot.y])]
+    _start = _army_tray_end_inset(shapes[_item]),
+    _reaches = columns[_item][1],
+    _ys = [for (c = idx(columns[_item][0])) _army_tray_free([for (place = placed) let(_reach = _reaches[place[0]][c][place[1]]) if (_reach > 0)[place[2] - _reach, place[2] + _reach]], _start)],
+    _column = min_index(_ys)
   )
-  _spot.y + _start > depth_max + KL_EPSILON ? undef
-  : _army_tray_place(items, variant, width, columns, depth_max, concat(placed, [[_item, _spot]]));
+  _ys[_column] + _start > depth_max + KL_EPSILON ? undef
+  : _army_tray_place(items, shapes, columns, depth_max, concat(placed, [[_item, _column, _ys[_column]]]));
 
 // First y from start on outside of all blocked ranges
 function _army_tray_free(blocked, start) =
@@ -525,13 +531,39 @@ module army_tray_wall(units_x, units_z, model_height, debug_colors = false, disa
   }
 }
 
+// Middles of the support's units that lie free between the handle's sockets, along Y
+function _army_tray_label_slots(units_y) =
+  let(
+    _count = army_tray_support_units(units_y),
+    _reach = army_tray_size([1, units_y]).y / 2 - KL_ARMY_TRAY_SOCKET_DEPTH - BASE_UNIT / 2
+  )
+  [for (i = [0:_count - 1]) let(_y = _army_tray_handle_shift(units_y) + (i - (_count - 1) / 2) * BASE_UNIT) if (abs(_y) <= _reach) _y];
+
+/**
+ * 🏷️ army_tray_label_units_max function
+ *
+ * Returns the longest label between the handle's sockets in HomeRacker units.
+ *
+ * Usage:
+ *   army_tray_label_units_max(7)  // 16
+ */
+function army_tray_label_units_max(units_y) = len(_army_tray_label_slots(units_y));
+
+// Middle of a label along Y, as close to the tray's middle as the support's holes allow
+function _army_tray_label_y(units_y, units) =
+  let(
+    _slots = _army_tray_label_slots(units_y),
+    _middles = [for (i = [0:len(_slots) - units])(_slots[i] + _slots[i + units - 1]) / 2]
+  )
+  _middles[min_index([for (middle = _middles) abs(middle)])];
+
 /**
  * 📦 army_tray_assembly module
  *
  * BOSL2 attachable. Tray with both walls, handle and lock pins, as it stands in a crate.
- * Takes the arguments of army_tray(), units_z and model_height.
+ * Takes the arguments of army_tray(), units_z and model_height. label comes from army_tray_label_fit(), undef leaves the handle bare.
  */
-module army_tray_assembly(groups, layout, units_z, model_height, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_magnets = "corners",
+module army_tray_assembly(groups, layout, units_z, model_height, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_magnets = "corners", label = undef, label_font = KL_FONT_HEADING,
   debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
   _size = army_tray_size(layout.units);
   _height = units_z * KL_GRIDFINITY_HEIGHT_UNIT;
@@ -541,9 +573,52 @@ module army_tray_assembly(groups, layout, units_z, model_height, recess_depth = 
       army_tray(groups, layout, recess_depth, grid_magnets, debug_colors, disable_chamfer, anchor = BOTTOM)
         for (side = [["front_wall", 0], ["back_wall", 180]]) position(side[0])
           army_tray_wall(layout.units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = BOTTOM + FRONT, spin = side[1]);
-      translate([0, _army_tray_handle_shift(layout.units.y), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) support(army_tray_support_units(layout.units.y), x_holes = true, debug_colors = debug_colors);
+      translate([0, _army_tray_handle_shift(layout.units.y), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) yrot(90) army_tray_support(layout.units.y, debug_colors, disable_chamfer);
       army_tray_pins(layout.units, units_z, debug_colors);
+      if (!is_undef(label)) translate([0, _army_tray_label_y(layout.units.y, label.units), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) {
+        army_tray_label(label, label_font, debug_colors, disable_chamfer, anchor = "support");
+        color(debug_colors ? HR_GREEN : KL_ARMY_TRAY_PIN_COLOR) for (y = army_tray_label_pins(label.units)) back(y) _army_tray_pin(1, LP_GRIP_NO_GRIP);
+      }
     }
+    children();
+  }
+}
+
+/**
+ * 🪵 army_tray_support module
+ *
+ * BOSL2 attachable. The HomeRacker support for a tray's handle as it prints, its holes upright. Turned by 90 degrees around Y in the handle.
+ * Depths that use hole B, which takes its pin from below, get holes in both directions.
+ */
+module army_tray_support(units_y, debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
+  support(army_tray_support_units(units_y), x_holes = in_list(1, army_tray_handle_holes(units_y)), debug_colors = debug_colors, disable_chamfer = disable_chamfer, anchor = anchor, spin = spin, orient = orient)
+    children();
+}
+
+/**
+ * 📌 army_tray_pin_types function
+ *
+ * Returns the grip type of every lock pin a tray needs. Pins in walls and handle have a grip, pins in the label don't.
+ *
+ * Usage:
+ *   army_tray_pin_types([1, 7], label)  // 4 with and 2 without a grip
+ */
+function army_tray_pin_types(units, label = undef) = [
+  each repeat(LP_GRIP_STANDARD, 2 * len(army_tray_wall_pins(units.x)) + 2),
+  if (!is_undef(label)) each repeat(LP_GRIP_NO_GRIP, len(army_tray_label_pins(label.units)))
+];
+
+/**
+ * 📌 army_tray_print_pins module
+ *
+ * BOSL2 attachable. All lock pins of a tray lying flat in two columns, ready to print.
+ */
+module army_tray_print_pins(units, label = undef, debug_colors = false, anchor = CENTER, spin = 0, orient = UP) {
+  _types = army_tray_pin_types(units, label);
+  _rows = ceil(len(_types) / 2);
+  attachable(anchor, spin, orient, size = [KL_ARMY_TRAY_PRINT_PIN_SPACING.x * 2, KL_ARMY_TRAY_PRINT_PIN_SPACING.y * _rows, LOCKPIN_HOLE_SIDE_LENGTH - KL_TOLERANCE]) {
+    color(debug_colors ? HR_GREEN : KL_ARMY_TRAY_PIN_COLOR) for (i = idx(_types))
+      translate([(i % 2 - 0.5) * KL_ARMY_TRAY_PRINT_PIN_SPACING.x, ((_rows - 1) / 2 - floor(i / 2)) * KL_ARMY_TRAY_PRINT_PIN_SPACING.y, 0]) lockpin(_types[i]);
     children();
   }
 }
@@ -567,6 +642,6 @@ module army_tray_pins(units, units_z, debug_colors = false) {
 }
 
 // Lock pin along X with its grip on the given side, standing on edge
-module _army_tray_pin(side) {
-  zrot(side > 0 ? -90 : 90) yrot(90) lockpin();
+module _army_tray_pin(side, grip_type = LP_GRIP_STANDARD) {
+  zrot(side > 0 ? -90 : 90) yrot(90) lockpin(grip_type);
 }
