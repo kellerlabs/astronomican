@@ -7,8 +7,8 @@ part = "assembly";  // [assembly, print, tray, wall]
 model_height = 50;  // [20:1:250]
 // Room between the tallest model and the handle in mm, for fingers and for lifting a model off its magnets
 height_clearance = 30;  // [15:1:80]
-// Largest depth in 42mm units. The tray gets wider when the models need more.
-units_y_max = 5;  // [2:1:7]
+// Largest depth in 42mm units, crates end at 7. The tray gets wider when the models need more.
+units_y_max = 5;  // [2:1:9]
 
 /* [Round bases, 25 mm] */
 // Number of models
@@ -164,6 +164,20 @@ KL_ARMY_TRAY_SIDE_MIN = 5;
 KL_ARMY_TRAY_HANDLE_RETURN = KL_ARMY_TRAY_WALL_STRENGTH + (BASE_UNIT - LOCKPIN_HOLE_SIDE_LENGTH) / 2 - 1;
 KL_ARMY_TRAY_END_MIN = KL_ARMY_TRAY_ANCHOR_DEPTH + KL_ARMY_TRAY_RECESS_CLEARANCE + 0.1;
 KL_ARMY_TRAY_END_SPARE = 1;
+KL_ARMY_TRAY_HANDLE_STEP = 3;
+KL_ARMY_TRAY_HANDLE_HOLES = ["A", "B", "C"];
+KL_ARMY_TRAY_HANDLE_PAIRS = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]];
+KL_ARMY_TRAY_HANDLE_PLAY = (_army_tray_inside(1) % KL_ARMY_TRAY_HANDLE_STEP) / 2;
+KL_ARMY_TRAY_HANDLE_Y = KL_ARMY_TRAY_WALL_STRENGTH + KL_ARMY_TRAY_HANDLE_PLAY + BASE_UNIT / 2;
+KL_ARMY_TRAY_SOCKET_END = 4;
+KL_ARMY_TRAY_SOCKET_DEPTH = KL_ARMY_TRAY_HANDLE_Y + 2 * KL_ARMY_TRAY_HANDLE_STEP + LOCKPIN_HOLE_SIDE_LENGTH / 2 + KL_ARMY_TRAY_SOCKET_END;
+KL_ARMY_TRAY_FONT = "Liberation Sans:style=Bold";
+KL_ARMY_TRAY_TEXT_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;
+KL_ARMY_TRAY_TEXT_FN = 24;
+KL_ARMY_TRAY_LETTER_SIZE = 3.5;
+KL_ARMY_TRAY_TABLE_TEXT_SIZE = 4;
+KL_ARMY_TRAY_TABLE_SIZE = [31, 51];
+KL_ARMY_TRAY_TABLE_DEPTH_MAX = 9;
 KL_ARMY_TRAY_UNITS_X_MAX = 7;
 KL_ARMY_TRAY_UNITS_Y_MIN = 2;
 $fn = 100;
@@ -178,6 +192,7 @@ groups = [
 layout = army_tray_layout(groups, units_y_max);
 units = layout.units;
 units_z = army_tray_height(model_height, height_clearance);
+handle_holes = [for (hole = army_tray_handle_holes(units.y)) KL_ARMY_TRAY_HANDLE_HOLES[hole]];
 wall_length = army_tray_wall_height(units_z);
 function kl_rounded_level(p1, p2, z, rounding = 0) = [[abs(p2.x - p1.x), abs(p2.y - p1.y)], rounding, z, (p1 + p2) / 2];
 module kl_rounded_stack(levels) {
@@ -655,7 +670,8 @@ function army_tray_height(model_height, height_clearance = KL_ARMY_TRAY_HEIGHT_C
 function army_tray_wall_height(units_z) = units_z * KL_GRIDFINITY_HEIGHT_UNIT - BB_HEIGHT - KL_ARMY_TRAY_DECK;
 function army_tray_support_units(units_y) = floor(_army_tray_inside(units_y) / BASE_UNIT);
 function _army_tray_inside(units_y) = army_tray_size([1, units_y]).y - 2 * KL_ARMY_TRAY_WALL_STRENGTH;
-function _army_tray_support_gap(units_y) = (_army_tray_inside(units_y) - army_tray_support_units(units_y) * BASE_UNIT) / 2;
+function army_tray_handle_holes(units_y) =
+  KL_ARMY_TRAY_HANDLE_PAIRS[floor((_army_tray_inside(units_y) - army_tray_support_units(units_y) * BASE_UNIT) / KL_ARMY_TRAY_HANDLE_STEP)];
 function army_tray_wall_pins(units_x) =
   units_x == 1 ? [[0, 1]] : [for (side = [-1, 1])[side * (army_tray_size([units_x, 1]).x / 2 - KL_ARMY_TRAY_PIN_INSET), side]];
 function army_tray_magnet_positions(base) =
@@ -757,11 +773,33 @@ module _army_tray_opening(depth, height, extra, lead_in) {
 module _army_tray_stiffener_end() {
   back(KL_ARMY_TRAY_WALL_STRENGTH / 2) cuboid([KL_ARMY_TRAY_STIFFENER, KL_ARMY_TRAY_WALL_STRENGTH / 2 + KL_ARMY_TRAY_STIFFENER, KL_ARMY_TRAY_STIFFENER], anchor = FRONT);
 }
-module army_tray_wall(units, units_z, model_height, debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
-  _width = army_tray_size(units).x;
+module _army_tray_handle_cuts(disable_chamfer) {
+  _surface = KL_ARMY_TRAY_SOCKET_SIZE / 2 - KL_ARMY_TRAY_TEXT_DEPTH;
+  _beside = LOCKPIN_HOLE_SIDE_LENGTH / 2 + LOCKPIN_HOLE_CHAMFER + 0.6 + KL_ARMY_TRAY_LETTER_SIZE / 2;
+  for (i = idx(KL_ARMY_TRAY_HANDLE_HOLES)) back(KL_ARMY_TRAY_HANDLE_Y + i * KL_ARMY_TRAY_HANDLE_STEP) {
+    yrot(i == 1 ? 0 : 90) lockpin_hole(depth = KL_ARMY_TRAY_SOCKET_SIZE, chamfer_top = !disable_chamfer, chamfer_bottom = !disable_chamfer);
+
+    if (i == 1) xrot(180) translate([_beside, 0, _surface]) _army_tray_letter(KL_ARMY_TRAY_HANDLE_HOLES[i]);
+    else for (side = [-90, 90]) up(_beside) rot([90, 0, side]) up(_surface) _army_tray_letter(KL_ARMY_TRAY_HANDLE_HOLES[i]);
+  }
+}
+module _army_tray_letter(letter) {
+  linear_extrude(KL_ARMY_TRAY_TEXT_DEPTH + KL_EPSILON) text(letter, size = KL_ARMY_TRAY_LETTER_SIZE, font = KL_ARMY_TRAY_FONT, halign = "center", valign = "center", $fn = KL_ARMY_TRAY_TEXT_FN);
+}
+module _army_tray_hole_table() {
+  _rows = concat([["GF", "HR", "PINS"]], [for (depth = [KL_ARMY_TRAY_UNITS_Y_MIN:KL_ARMY_TRAY_TABLE_DEPTH_MAX])
+    [str(depth), str(army_tray_support_units(depth)), str_join([for (hole = army_tray_handle_holes(depth)) KL_ARMY_TRAY_HANDLE_HOLES[hole]], "+")]]);
+  _pitch = KL_ARMY_TRAY_TABLE_SIZE.y / len(_rows);
+  _columns = [[-KL_ARMY_TRAY_TABLE_SIZE.x / 2, "left"], [-KL_ARMY_TRAY_TABLE_SIZE.x / 12, "center"], [KL_ARMY_TRAY_TABLE_SIZE.x / 2, "right"]];
+  back(KL_ARMY_TRAY_TEXT_DEPTH) xrot(90) linear_extrude(KL_ARMY_TRAY_TEXT_DEPTH + KL_EPSILON) for (row = idx(_rows), column = idx(_columns))
+    translate([_columns[column][0], ((len(_rows) - 1) / 2 - row) * _pitch])
+      text(_rows[row][column], size = KL_ARMY_TRAY_TABLE_TEXT_SIZE, font = KL_ARMY_TRAY_FONT, halign = _columns[column][1], valign = "center", $fn = KL_ARMY_TRAY_TEXT_FN);
+}
+module army_tray_wall(units_x, units_z, model_height, debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
+  _width = army_tray_size([units_x, 1]).x;
   _height = army_tray_wall_height(units_z);
-  _depth = KL_ARMY_TRAY_WALL_STRENGTH + _army_tray_support_gap(units.y) + BASE_UNIT;
-  _side = _army_tray_wall_side(units.x, _height, model_height);
+  _depth = KL_ARMY_TRAY_SOCKET_DEPTH;
+  _side = _army_tray_wall_side(units_x, _height, model_height);
   _half = _width / 2;
   _chamfer = disable_chamfer ? 0 : KL_BASE_CHAMFER;
   _end_chamfer = disable_chamfer ? 0 : KL_ARMY_TRAY_END_CHAMFER;
@@ -771,6 +809,7 @@ module army_tray_wall(units, units_z, model_height, debug_colors = false, disabl
   _inline = _army_tray_wall_outline(_side, KL_ARMY_TRAY_WALL_STRENGTH, 5);
   _bend = (2 - sqrt(2)) * KL_ARMY_TRAY_WALL_STRENGTH;
   _y_edges = [TOP + LEFT, TOP + RIGHT, BOTTOM + LEFT, BOTTOM + RIGHT];
+  _table_bottom = units_x == 1 ? _side[2].y : 0;
   _handle_bottom = _height - KL_ARMY_TRAY_SOCKET_SIZE;
   assert(_height >= _side[2].y + max(KL_ARMY_TRAY_SOCKET_SIZE, KL_ARMY_TRAY_SIDE_MIN), str(units_z, " height units leave no room for the handle"));
 
@@ -793,7 +832,7 @@ module army_tray_wall(units, units_z, model_height, debug_colors = false, disabl
             back(KL_ARMY_TRAY_WALL_STRENGTH)
               _army_tray_wall_solid(_inline, _half - KL_ARMY_TRAY_WALL_STRENGTH, _depth, max(_chamfer - _bend, 0), KL_ARMY_TRAY_WALL_CHAMFER - _bend);
           }
-          for (pin = army_tray_wall_pins(units.x)) right(pin[0])
+          for (pin = army_tray_wall_pins(units_x)) right(pin[0])
             kl_cuboid([KL_ARMY_TRAY_SOCKET_SIZE, KL_ARMY_TRAY_WALL_RETURN, KL_ARMY_TRAY_SLEEVE_INSIDE + BASE_STRENGTH], rounding = KL_ARMY_TRAY_EDGE_ROUNDING, rounding_edges = _y_edges,
               chamfer = _end_chamfer, chamfer_edges = [BACK], anchor = BOTTOM + FRONT);
 
@@ -805,14 +844,16 @@ module army_tray_wall(units, units_z, model_height, debug_colors = false, disabl
             chamfer = _end_chamfer, chamfer_edges = [BACK], anchor = TOP + FRONT);
         }
       }
-      for (pin = army_tray_wall_pins(units.x)) right(pin[0]) {
+      for (pin = army_tray_wall_pins(units_x)) right(pin[0]) {
         back(KL_ARMY_TRAY_WALL_RETURN) _army_tray_opening(KL_ARMY_TRAY_WALL_RETURN - KL_ARMY_TRAY_WALL_STRENGTH, KL_ARMY_TRAY_SLEEVE_INSIDE, 1, _lead_in);
         translate([0, KL_ARMY_TRAY_PIN_Y, KL_ARMY_TRAY_PIN_Z]) yrot(90) lockpin_hole(depth = KL_ARMY_TRAY_SOCKET_SIZE, chamfer_top = !disable_chamfer, chamfer_bottom = !disable_chamfer);
       }
       translate([0, _depth, _handle_bottom + BASE_STRENGTH]) {
-        _army_tray_opening(BASE_UNIT + KL_TOLERANCE / 4, KL_ARMY_TRAY_SOCKET_INSIDE, 0, _lead_in);
-        translate([0, -BASE_UNIT / 2, KL_ARMY_TRAY_SOCKET_INSIDE / 2]) yrot(90) lockpin_hole(depth = KL_ARMY_TRAY_SOCKET_SIZE, chamfer_top = !disable_chamfer, chamfer_bottom = !disable_chamfer);
+        _army_tray_opening(_depth - KL_ARMY_TRAY_WALL_STRENGTH, KL_ARMY_TRAY_SOCKET_INSIDE, 0, _lead_in);
       }
+      up(_height - KL_ARMY_TRAY_SOCKET_SIZE / 2) _army_tray_handle_cuts(disable_chamfer);
+
+      if (_side[3].y - _table_bottom >= KL_ARMY_TRAY_TABLE_SIZE.y) up((_table_bottom + _side[3].y) / 2) _army_tray_hole_table();
     }
     children();
   }
@@ -826,27 +867,32 @@ module army_tray_assembly(groups, layout, units_z, model_height, recess_depth = 
     down(_height / 2) {
       army_tray(groups, layout, recess_depth, grid_magnets, debug_colors, disable_chamfer, anchor = BOTTOM)
         for (side = [["front_wall", 0], ["back_wall", 180]]) position(side[0])
-          army_tray_wall(layout.units, units_z, model_height, debug_colors, disable_chamfer, anchor = BOTTOM + FRONT, spin = side[1]);
-      up(_height - KL_ARMY_TRAY_SOCKET_SIZE / 2) support(army_tray_support_units(layout.units.y), x_holes = true, debug_colors = debug_colors);
+          army_tray_wall(layout.units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = BOTTOM + FRONT, spin = side[1]);
+      translate([0, _army_tray_handle_shift(layout.units.y), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) support(army_tray_support_units(layout.units.y), x_holes = true, debug_colors = debug_colors);
       army_tray_pins(layout.units, units_z, debug_colors);
     }
     children();
   }
 }
+function _army_tray_handle_shift(units_y) = let(_holes = army_tray_handle_holes(units_y))(_holes[0] - _holes[1]) * KL_ARMY_TRAY_HANDLE_STEP / 2;
 module army_tray_pins(units, units_z, debug_colors = false) {
   _size = army_tray_size(units);
   _handle_z = units_z * KL_GRIDFINITY_HEIGHT_UNIT - KL_ARMY_TRAY_SOCKET_SIZE / 2;
   color(debug_colors ? HR_GREEN : KL_ARMY_TRAY_PIN_COLOR) for (end = [0, 180]) zrot(end) {
     for (pin = army_tray_wall_pins(units.x))
       translate([pin[0], -_size.y / 2 + KL_ARMY_TRAY_PIN_Y, BB_HEIGHT + KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_PIN_Z]) _army_tray_pin(pin[1]);
-    translate([0, -army_tray_support_units(units.y) * BASE_UNIT / 2 + BASE_UNIT / 2, _handle_z]) _army_tray_pin(1);
+    let(_hole = army_tray_handle_holes(units.y)[end / 180])
+      translate([0, -_size.y / 2 + KL_ARMY_TRAY_HANDLE_Y + _hole * KL_ARMY_TRAY_HANDLE_STEP, _handle_z])
+
+        if (_hole == 1) xrot(-90) lockpin();
+        else _army_tray_pin(1);
   }
 }
 module _army_tray_pin(side) {
   zrot(side > 0 ? -90 : 90) yrot(90) lockpin();
 }
 
-echo(str("Tray of ", units.x, "x", units.y, " units, ", units_z, " height units with the handle. Needs a HomeRacker support of ", army_tray_support_units(units.y), " units and ", 2 * len(army_tray_wall_pins(units.x)) + 2, " lock pins."));
+echo(str("Tray of ", units.x, "x", units.y, " units, ", units_z, " height units with the handle. Needs a HomeRacker support of ", army_tray_support_units(units.y), " units and ", 2 * len(army_tray_wall_pins(units.x)) + 2, " lock pins. The handle's pins go into hole ", handle_holes[0], " of one wall and ", handle_holes[1], " of the other."));
 
 if (part == "assembly")
   army_tray_assembly(groups, layout, units_z, model_height, recess_depth, grid_magnets, debug_colors, disable_chamfer, anchor = BOTTOM) {
@@ -858,6 +904,6 @@ if (part == "tray" || part == "print")
   }
 if (part == "wall" || part == "print")
   for (side = part == "print" ? [-1, 1] : [0]) translate(side == 0 ? [0, 0, 0] : [army_tray_size(units).x + PRINT_GAP, side * (wall_length + PRINT_GAP) / 2, 0])
-    army_tray_wall(units, units_z, model_height, debug_colors, disable_chamfer, anchor = FRONT, orient = FRONT) {
+    army_tray_wall(units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = FRONT, orient = FRONT) {
       if (debug_anchors) show_anchors();
     }

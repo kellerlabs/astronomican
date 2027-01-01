@@ -13,14 +13,14 @@ A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker cr
 2. Set `part` to `print` before you export. The tray prints feet down, the walls lie on their outer face. No supports needed.
 3. Glue 6x2 mm magnets with CA glue, **North pole up**, into the recesses and into the four corner pockets of the feet.
 4. Put a wall on one end of the tray and push the lock pins in from the sides until they stop.
-5. Slide the support into the wall's socket, put the second wall on and secure the support with a lock pin at each end.
+5. Slide the support into the wall's socket, put the second wall on and secure the support with a lock pin at each end. The console and the table on the walls show the hole for each end, see [handle holes](#-handle-holes). Push a pin into B from below.
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `part` | `assembly` | `assembly`, `print` (tray and both walls laid out), `tray` or `wall` |
 | `model_height` | `50` | Tallest model of the unit, base included |
 | `height_clearance` | `30` | Room between the tallest model and the handle, for fingers and for lifting a model off its magnets |
-| `units_y_max` | `5` | Largest depth in 42 mm units. A 256 mm bed prints crates up to 5 units, larger ones up to 7 |
+| `units_y_max` | `5` | Largest depth in 42 mm units. A 256 mm bed prints crates up to 5 units, larger ones up to 7. Trays of 8 and 9 stand on a baseplate, crates end at 7 |
 | `count_<size>` | `0` | Number of models on this base size |
 | `clearance_<size>` | `1` | Space around each base of this size; `0` puts them base to base |
 | `recess_depth` | `1.6` | How deep a base sinks in |
@@ -54,16 +54,33 @@ With 1 mm of clearance:
 
 The tray takes the fewest units along X, then the fewest along Y. All ovals lie along X or all along Y, whichever gives the smaller tray.
 
+### 📍 Handle holes
+
+Both walls are the same part and fit trays of any depth. They depend on the tray's width and height. Each socket has three lock pin holes, A, B and C:
+
+| Depth | Support units | One wall | Other wall |
+|---|---|---|---|
+| 2 | 5 | A | C |
+| 3 | 8 | A | B |
+| 4 | 11 | A | A |
+| 5 | 13 | C | C |
+| 6 | 16 | B | C |
+| 7 | 19 | A | C |
+| 8 | 22 | A | B |
+| 9 | 25 | A | A |
+
+The outer face of each wall shows this table: `GF` is the tray's depth in Gridfinity units, `HR` the support's length in HomeRacker units. Low walls have no room for it.
+
 ### Geometry
 
 - Base sizes with a section in the Customizer have a measured outer size in [bases.json](../../data/bases.json). A recess is 0.5 mm wider than the base.
 - Magnets per base follow the [base insert](../base_insert/README.md) defaults. ⚠️ Inserts with another `magnet_count` don't match.
-- Tray and handle together are a multiple of 7 mm high. The console's height units are the lowest crate that takes them.
+- Tray and handle together are a multiple of 7 mm high, rounded up. The console's height units are the lowest crate that takes them. In a crate of exactly that height, the handle sockets touch the crate or lid above, which keeps the tray down.
 - Each wall holds the tray with two lock pins, on trays of one unit width with one in the middle. All walls narrow toward the pins, so a finger gets to the grips outside a crate.
 - The walls slope at 45° from the handle's socket down to the sides, at most down to the height of the tallest model. Walls too wide for that end in a flat top.
 - Sleeves and sockets have a 0.8 mm lead-in for the blocks on the tray and for the support.
 - The holes are HomeRacker lock pin holes with 2 mm of material around them. Crossed ribs keep the 1.2 mm walls from twisting.
-- The support ends up to 6.1 mm before each wall, the sockets fill that gap.
+- The support ends up to 6.1 mm before each wall and sits at least 13.5 mm deep in the sockets. The handle is up to 3 mm off the middle.
 
 ### Usage
 

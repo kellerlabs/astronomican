@@ -42,7 +42,7 @@ module check_layout(groups, units_y_max) {
   }
 }
 
-for (depth = [5, 7]) {
+for (depth = [5, 7, 9]) {
   for (diameter = [25, 32, 60], count = [1, 2, 5, 9], clearance = [0, 1, 5, 12]) if (diameter < 60 || count < 9) check_layout([rounds(diameter, count, clearance)], depth);
   for (count = [1, 2, 4], clearance = [0, 1, 8]) check_layout([ovals(count, clearance)], depth);
   check_layout([rounds(25, 9), rounds(32, 0), ovals(1, 8)], depth);
@@ -65,8 +65,15 @@ assert(len(army_tray_magnet_positions(round_base(60))) == 6);
 assert(len(army_tray_magnet_positions(round_base(25))) == 1);
 assert(len(army_tray_magnet_positions(oval_base(60, 35.5))) == 2);
 
-// The support fits between the walls at every depth
-for (y = [KL_ARMY_TRAY_UNITS_Y_MIN:7]) assert(_army_tray_support_gap(y) >= 0 && _army_tray_support_gap(y) < BASE_UNIT / 2, str(y, " units"));
+// One wall fits every depth: support, the two holes and the play add up to the space between the walls
+for (y = [1:20]) {
+  _holes = army_tray_handle_holes(y);
+  _space = _army_tray_inside(y) - army_tray_support_units(y) * BASE_UNIT;
+  assert(approx(_space, sum(_holes) * KL_ARMY_TRAY_HANDLE_STEP + 2 * KL_ARMY_TRAY_HANDLE_PLAY), str(y, " units deep"));
+}
+assert([for (y = [2:9]) army_tray_handle_holes(y)] == [[0, 2], [0, 1], [0, 0], [2, 2], [1, 2], [0, 2], [0, 1], [0, 0]]);
+assert([for (y = [2:9]) army_tray_support_units(y)] == [5, 8, 11, 13, 16, 19, 22, 25]);
+assert(KL_ARMY_TRAY_HANDLE_PLAY > 0 && KL_ARMY_TRAY_HANDLE_PLAY <= KL_TOLERANCE / 2);
 
 // Every wall slopes at 45 degrees, starts above the models and ends at the handle's socket or in a flat top
 for (x = [1:KL_ARMY_TRAY_UNITS_X_MAX], model = [20, 35, 50, 100, 250], clearance = [0, 30, 60]) {
@@ -83,5 +90,5 @@ army_tray_assembly(unit, army_tray_layout(unit, 7), 16, 50);
 right(120) army_tray_assembly([rounds(25, 11)], army_tray_layout([rounds(25, 11)], 5), 16, 50, debug_colors = true);
 right(220) army_tray([rounds(25, 0)], army_tray_layout([rounds(25, 0)], 5), grid_magnets = "none");
 right(300) army_tray([rounds(60, 2), rounds(32, 1)], army_tray_layout([rounds(60, 2), rounds(32, 1)], 5), grid_magnets = "all", disable_chamfer = true);
-right(400) army_tray_wall([2, 4], 20, 80, disable_chamfer = true);
-right(700) army_tray_wall([KL_ARMY_TRAY_UNITS_X_MAX, 5], 16, 50);
+right(400) army_tray_wall(2, 20, 80, disable_chamfer = true);
+right(700) army_tray_wall(KL_ARMY_TRAY_UNITS_X_MAX, 16, 50);
