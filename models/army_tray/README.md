@@ -5,7 +5,7 @@
 A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker crate](https://github.com/kellerlabs/homeracker/blob/main/models/crates/README.md), on round and oval bases of mixed sizes. Two end walls hold a HomeRacker support as the handle, so the whole unit comes out without touching a model.
 
 > [!NOTE]
-> The tray is test-printed in TPU. Lifting a full unit out of a crate by the handle is not tested yet.
+> The tray is test-printed in TPU, and walls, handle and label are test-printed on a 1x7 tray. Lifting a full unit out of a crate by the handle is not tested yet.
 
 ## 🔧 How
 
@@ -74,6 +74,8 @@ Both walls are the same part and fit trays of any depth. They depend on the tray
 
 The outer face of each wall shows this table: `GF` is the tray's depth in Gridfinity units, `HR` the support's length in HomeRacker units. Low walls have no room for it.
 
+![Handle hole table on the outer face of a wall](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_wall_handle_hole_table.jpg)
+
 The support needs holes in one direction, turned sideways in the handle. Depths 3, 6 and 8 use hole B, which takes its pin from below, so theirs has holes in both directions (`x_holes` in HomeRacker).
 
 ### 🏷️ Label
@@ -130,6 +132,10 @@ scadm export-png models/army_tray/parts/army_tray.scad -D count_25=9 -D count_60
 | **Ten Martian infantry models on a 1x7 tray** | **Turned so that weapons point into gaps** |
 |---|---|
 | ![Ten Martian infantry models on a 1x7 tray](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_martian_infantry_aboard.jpg) | ![Turned so that weapons point into gaps](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_martian_infantry_top_view.jpg) |
+
+| **With handle and label** | **Side view with the lock pins** |
+|---|---|
+| ![With handle and label](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_martian_infantry_with_label.jpg) | ![Side view with the lock pins](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_martian_infantry_handle_side_view.jpg) |
 
 ## 🗺️ Planned
 
