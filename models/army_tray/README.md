@@ -54,6 +54,7 @@ With 1 mm of clearance:
 | 10 on 32 mm | 2x5 | 2x5 |
 | 2 on 60 mm and 1 on 32 mm | 2x5 | 2x5 |
 | 4 on 60 mm | 3x5 | 2x7 |
+| 1 on 105x70 mm | 2x3 | 2x3 |
 
 The tray takes the fewest units along X, then the fewest along Y. All ovals lie along X or all along Y, whichever gives the smaller tray.
 
