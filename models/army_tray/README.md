@@ -10,7 +10,7 @@ A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker cr
 ## 🔧 How
 
 1. Open `parts/army_tray.scad` in OpenSCAD. In the **Customizer**, enter the tallest model and the number of models per base size. The console shows the tray's size, the support and the lock pins it needs.
-2. Set `part` to `print` before you export. It lays out everything you need: tray, walls, handle support, lock pins and label. The tray prints feet down, the walls lie on their outer face. If you have HomeRacker supports and lock pins, export `tray`, `wall` and `label` on their own. Use a rigid filament such as PLA or PETG, a tray in TPU bends too much.
+2. Set `part` to `print` before you export. It lays out everything you need: tray, walls, handle support, lock pins and label. The tray prints feet down, the walls lie on their outer face. If you have HomeRacker supports and lock pins, export `tray`, `wall` (print it twice) and `label` on their own. Use a rigid filament such as PLA or PETG, a tray in TPU bends too much.
 3. Glue 6x2 mm magnets with CA glue, **North pole up**, into the recesses and into the four corner pockets of the feet.
 4. Put a wall on one end of the tray and push the lock pins in from the sides until they stop.
 5. Slide the support into the wall's socket, put the second wall on and secure the support with a lock pin at each end. The console and the table on the walls show the hole for each end, see [handle holes](#-handle-holes). Push a pin into B from below.
@@ -28,7 +28,7 @@ A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker cr
 | `label_text` | empty | Name of the unit on a [label](#%EF%B8%8F-label) on the handle |
 | `label_font` | `Orbitron` | `Orbitron` or `Source Code Pro` |
 | `label_text_size` | `8` | Shrinks where the text is too long for the handle |
-| `debug_colors` | `false` | Color tray, walls and pins |
+| `debug_colors` | `false` | Color the parts |
 | `debug_anchors` | `false` | Show the BOSL2 anchors |
 | `disable_chamfer` | `false` | Drop the chamfers |
 
@@ -72,7 +72,7 @@ Both walls are the same part and fit trays of any depth. They depend on the tray
 | 8 | 22 | A | B |
 | 9 | 25 | A | A |
 
-The outer face of each wall shows this table: `GF` is the tray's depth in Gridfinity units, `HR` the support's length in HomeRacker units. Low walls have no room for it.
+The outer face of each wall shows this table: `GF` is the tray's depth in Gridfinity units, `HR` the support's length in HomeRacker units. Walls with less than 51 mm of straight side have no room for it.
 
 ![Handle hole table on the outer face of a wall](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_wall_handle_hole_table.jpg)
 
@@ -143,7 +143,7 @@ scadm export-png models/army_tray/parts/army_tray.scad -D count_25=9 -D count_60
 
 ## 🗺️ Planned
 
-- A pedestal for vehicles with a [hull insert](https://github.com/kellerlabs/astronomican/pull/28)
+- A pedestal for vehicles with a [hull insert](../base_insert/README.md#-hull-insert)
 - Places for magnetized weapons and arms
 
 ### 💡 Ideas

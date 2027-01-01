@@ -73,8 +73,7 @@ KL_ARMY_TRAY_HANDLE_RETURN = KL_ARMY_TRAY_WALL_STRENGTH + (BASE_UNIT - LOCKPIN_H
 KL_ARMY_TRAY_END_MIN = KL_ARMY_TRAY_ANCHOR_DEPTH + KL_ARMY_TRAY_RECESS_CLEARANCE + 0.1;                    // tray end to a base
 KL_ARMY_TRAY_END_SPARE = 1;                                                                                // more distance to the tray's ends where there is room, thickens the rim of the recesses
 
-// Handle holes, so one wall fits every depth. The space a support of whole units leaves between the walls is 0, 3, 6, 9 or 12mm.
-// Two of three holes, one per wall, add up to each of them. A and C run sideways, B upright.
+// A support of whole units leaves 0, 3, 6, 9 or 12mm between the walls, and two of three handle holes, one per wall, add up to each of them. A and C run sideways, B upright.
 KL_ARMY_TRAY_HANDLE_STEP = 3;
 KL_ARMY_TRAY_HANDLE_HOLES = ["A", "B", "C"];                                                    // each one step further from the wall
 KL_ARMY_TRAY_HANDLE_PAIRS = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]];                           // by steps of space, sideways holes where possible
@@ -137,7 +136,7 @@ function army_tray_group(base, count, clearance = KL_ARMY_TRAY_CLEARANCE) =
  *   units_y_max (int): largest depth in grid units.
  *
  * Usage:
- *   army_tray_layout([army_tray_group(round_base(25), 9), army_tray_group(oval_base(60, 35.5), 1, 8)], 5).units  // [2, 5]
+ *   army_tray_layout([army_tray_group(round_base(25), 9), army_tray_group(oval_base(60, 35.5), 1, 8)], 5).units  // [2, 4]
  */
 function army_tray_layout(groups, units_y_max) =
   let(
@@ -195,16 +194,16 @@ function _army_tray_narrowest(items, variants, units_y_max, units_x) =
     _units = [units_x, max(KL_ARMY_TRAY_UNITS_Y_MIN, ceil((_best[0] + BINBASE_SUBTRACTOR - KL_EPSILON) / GRIDFINITY_BASE_UNIT))],
     _depth = army_tray_size(_units).y,
     _shapes = _best[2][1],
-    // a single row moves to the middle, otherwise the bases spread over the whole depth
+    // a single row moves to the middle as one, otherwise the bases spread over the whole depth
     _rows = max([for (place = _best[1]) place[1].y - _army_tray_end_inset(_shapes[place[0]])]) > KL_EPSILON,
-    _shift = min(KL_ARMY_TRAY_END_SPARE, (_depth - _best[0]) / 2),
+    _spare = (_depth - _best[0]) / 2,
+    _shift = _rows ? min(KL_ARMY_TRAY_END_SPARE, _spare) : _spare,
     _stretch = _rows ? min([for (place = _best[1])(_depth - _army_tray_end_inset(_shapes[place[0]]) - 2 * _shift) / place[1].y]) : 1
   )
   object(units = _units, placements = [for (place = _best[1]) let(_oval = _shapes[place[0]][0].x != _shapes[place[0]][0].y)
-    [place[0], [place[1].x, _rows ? place[1].y * _stretch + _shift - _depth / 2 : 0], _oval && _best[2][0]]]);
+    [place[0], [place[1].x, place[1].y * _stretch + _shift - _depth / 2], _oval && _best[2][0]]]);
 
-// Evenly spaced columns for every shape as [x positions, reaches], where reaches[other shape][column][other column] is how far along Y a base there keeps this one away, 0 when it doesn't.
-// The search reads them for every base and column, so they are worked out once.
+// Evenly spaced columns for every shape as [x positions, reaches], where reaches[other shape][column][other column] is how far along Y a base there keeps this one away, 0 when it doesn't
 function _army_tray_columns(items, variant, width, columns) =
   let(_xs = [for (i = idx(variant[1])) in_list(i, items) ? let(_room = max(0, width / 2 - _army_tray_side_inset(variant[1][i]))) columns == 1 ? [0] : [for (c = [0:columns - 1]) _room * (2 * c / (columns - 1) - 1)] : []])
   [for (i = idx(_xs))[_xs[i], [for (j = idx(_xs)) let(_table = variant[2][i][j])
@@ -297,9 +296,7 @@ function army_tray_magnet_positions(base) =
   magnet_positions(_layout[0] * (_double ? 2 : 1), _layout[1]);
 
 // Outline of a base with something added on all sides
-function _army_tray_base_path(group, turned, extra) =
-  let(_axes = _army_tray_shape(group, turned)[0] + [extra, extra])
-  [for (angle = [0:360 / $fn:359.99])[for (axis = [0, 1]) let(_direction = axis == 0 ? cos(angle) : sin(angle)) _axes[axis] * sign(_direction) * abs(_direction) ^ (2 / group.exponent)]];
+function _army_tray_base_path(group, turned, extra) = superellipse(_army_tray_shape(group, turned)[0] + [extra, extra], group.exponent);
 
 // Magnet pockets in the four corners of a grid of feet
 module _army_tray_grid_magnets(units) {
@@ -524,7 +521,7 @@ module army_tray_wall(units_x, units_z, model_height, debug_colors = false, disa
         _army_tray_opening(_depth - KL_ARMY_TRAY_WALL_STRENGTH, KL_ARMY_TRAY_SOCKET_INSIDE, 0, _lead_in);
       }
       up(_height - KL_ARMY_TRAY_SOCKET_SIZE / 2) _army_tray_handle_cuts(disable_chamfer);
-      // on the widest part, in the middle between grips and slope
+      // in the middle of the straight sides
       if (_side[3].y - _table_bottom >= KL_ARMY_TRAY_TABLE_SIZE.y) up((_table_bottom + _side[3].y) / 2) _army_tray_hole_table();
     }
     children();
@@ -574,7 +571,7 @@ module army_tray_assembly(groups, layout, units_z, model_height, recess_depth = 
         for (side = [["front_wall", 0], ["back_wall", 180]]) position(side[0])
           army_tray_wall(layout.units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = BOTTOM + FRONT, spin = side[1]);
       translate([0, _army_tray_handle_shift(layout.units.y), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) yrot(90) army_tray_support(layout.units.y, debug_colors, disable_chamfer);
-      army_tray_pins(layout.units, units_z, debug_colors);
+      _army_tray_pins(layout.units, units_z, debug_colors);
       if (!is_undef(label)) translate([0, _army_tray_label_y(layout.units.y, label.units), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) {
         army_tray_label(label, label_font, debug_colors, disable_chamfer, anchor = "support");
         color(debug_colors ? HR_GREEN : KL_ARMY_TRAY_PIN_COLOR) for (y = army_tray_label_pins(label.units)) back(y) _army_tray_pin(1, LP_GRIP_NO_GRIP);
@@ -627,7 +624,7 @@ module army_tray_print_pins(units, label = undef, debug_colors = false, anchor =
 function _army_tray_handle_shift(units_y) = let(_holes = army_tray_handle_holes(units_y))(_holes[0] - _holes[1]) * KL_ARMY_TRAY_HANDLE_STEP / 2;
 
 // Lock pins in walls and handle
-module army_tray_pins(units, units_z, debug_colors = false) {
+module _army_tray_pins(units, units_z, debug_colors = false) {
   _size = army_tray_size(units);
   _handle_z = units_z * KL_GRIDFINITY_HEIGHT_UNIT - KL_ARMY_TRAY_SOCKET_SIZE / 2;
   color(debug_colors ? HR_GREEN : KL_ARMY_TRAY_PIN_COLOR) for (end = [0, 180]) zrot(end) {

@@ -48,7 +48,7 @@ label_font = "Orbitron";  // [Orbitron, Source Code Pro]
 label_text_size = 8;  // [5:0.5:9.5]
 
 /* [Debug Parameters] */
-// Color tray, walls and pins
+// Color the parts
 debug_colors = false;  // [false,true]
 // Show the BOSL2 anchors
 debug_anchors = false;  // [false,true]
@@ -135,6 +135,7 @@ KL_BASE_INSERT_MAGNET_RING_FRACTION = 2 / 3;
 KL_BASE_INSERT_MIN_WALL = KL_PRINTING_LAYER_WIDTH * 3;
 KL_BASE_INSERT_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
 KL_BASE_INSERT_NUB_CLEARANCE = KL_TOLERANCE;
+KL_BASE_INSERT_OVAL_SHAPE_EXPONENT = 2;
 KL_BASES = object([["source", "Warhammer Event Companion v1.2, Base Size Guide (last updated June 2026)"], ["bases", [object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 25], ["outer_diameter", 24.8], ["inner_diameter", 21.38], ["inner_opening_diameter", 22.36], ["inner_height", 2.5], ["default_magnet_count", 1], ["default_floor_thickness", 0.4]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 28.5], ["outer_diameter", undef], ["inner_diameter", undef], ["inner_opening_diameter", undef], ["inner_height", undef], ["default_magnet_count", 1], ["default_floor_thickness", 0.4]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 32], ["outer_diameter", 32], ["inner_diameter", 27.26], ["inner_opening_diameter", 28.88], ["inner_height", 2.8], ["default_magnet_count", 1], ["default_floor_thickness", 0.4]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 40], ["outer_diameter", undef], ["inner_diameter", 35.25], ["inner_opening_diameter", 36.9], ["inner_height", 3.05], ["default_magnet_count", 1], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 50], ["outer_diameter", undef], ["inner_diameter", 45.2], ["inner_opening_diameter", 47.11], ["inner_height", 3.05], ["default_magnet_count", 2], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 60], ["outer_diameter", 64.4], ["inner_diameter", 59.85], ["inner_opening_diameter", 61.53], ["inner_height", 2.8], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 80], ["outer_diameter", undef], ["inner_diameter", 74.1], ["inner_opening_diameter", 76], ["inner_height", 2.75], ["inner_nub_diameter", 6], ["inner_nub_height", 0.75], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 90], ["outer_diameter", undef], ["inner_diameter", undef], ["inner_opening_diameter", undef], ["inner_height", undef], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 100], ["outer_diameter", undef], ["inner_diameter", undef], ["inner_opening_diameter", undef], ["inner_height", undef], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 120], ["outer_diameter", undef], ["inner_diameter", undef], ["inner_opening_diameter", undef], ["inner_height", undef], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 130], ["outer_diameter", undef], ["inner_diameter", undef], ["inner_opening_diameter", undef], ["inner_height", undef], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "round"], ["diameter", 160], ["outer_diameter", undef], ["inner_diameter", undef], ["inner_opening_diameter", undef], ["inner_height", undef], ["default_magnet_count", 3], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 60], ["width", 35.5], ["outer_length", 59.5], ["outer_width", 34.6], ["inner_length", 54.62], ["inner_width", 30.16], ["inner_opening_length", 56.89], ["inner_opening_width", 31.75], ["inner_shape_exponent", 2.2], ["inner_shape_exponent_note", "fit gauge on the 60x35.5"], ["inner_height", 2.83], ["inner_nub_diameter", 5.44], ["inner_nub_height", 0.82], ["inner_grid", undef], ["inner_marks", undef], ["magnet_positions", undef], ["default_magnet_count", 2], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 75], ["width", 42], ["outer_length", undef], ["outer_width", undef], ["inner_length", undef], ["inner_width", undef], ["inner_opening_length", undef], ["inner_opening_width", undef], ["inner_shape_exponent", 2.2], ["inner_shape_exponent_note", "assumed from the 60x35.5, unverified"], ["inner_height", undef], ["inner_nub_diameter", undef], ["inner_nub_height", undef], ["inner_grid", undef], ["inner_marks", undef], ["magnet_positions", undef], ["default_magnet_count", 2], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 90], ["width", 52.5], ["outer_length", undef], ["outer_width", undef], ["inner_length", undef], ["inner_width", undef], ["inner_opening_length", undef], ["inner_opening_width", undef], ["inner_shape_exponent", 2.2], ["inner_shape_exponent_note", "assumed from the 60x35.5, unverified"], ["inner_height", undef], ["inner_nub_diameter", undef], ["inner_nub_height", undef], ["inner_grid", undef], ["inner_marks", undef], ["magnet_positions", undef], ["default_magnet_count", 4], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 105], ["width", 70], ["outer_length", undef], ["outer_width", undef], ["measurement_note", "measured 105.2x70.1 outside on the base of a supreme Martian leader, kit 99120116032, whose build guide labels it 120 mm round"], ["inner_length", 99.61], ["inner_width", 64.74], ["inner_opening_length", 101.36], ["inner_opening_width", 66.43], ["inner_shape_exponent", 2.1], ["inner_shape_exponent_note", "fit gauge on the 105x70"], ["inner_height", 2.7], ["inner_nub_diameter", 5.4], ["inner_nub_height", 1.3], ["inner_nub_height_note", "assumed, unmeasured; deep enough for any nub seen so far"], ["inner_grid", object([["opening_length", 44.2], ["opening_width", 40.4], ["rib_width", 1.3], ["rib_height", 1.0]])], ["inner_marks", [object([["diameter", 8.5], ["positions", [[0, 14.7], [0, -14.7]]]]), object([["diameter", 6], ["positions", [[28.9, 14.7], [-28.9, 14.7], [-28.9, -14.7], [28.9, -14.7]]]])]], ["magnet_positions", [[28.9, 14.7], [-28.9, 14.7], [-28.9, -14.7], [28.9, -14.7]]], ["magnet_positions_note", "on the 6 mm moulded marks beside the grid"], ["default_magnet_count", 4], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 120], ["width", 92], ["outer_length", undef], ["outer_width", undef], ["inner_length", undef], ["inner_width", undef], ["inner_opening_length", undef], ["inner_opening_width", undef], ["inner_shape_exponent", 2.2], ["inner_shape_exponent_note", "assumed from the 60x35.5, unverified"], ["inner_height", undef], ["inner_nub_diameter", undef], ["inner_nub_height", undef], ["inner_grid", undef], ["inner_marks", undef], ["magnet_positions", undef], ["default_magnet_count", 4], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 150], ["width", 95], ["outer_length", undef], ["outer_width", undef], ["inner_length", undef], ["inner_width", undef], ["inner_opening_length", undef], ["inner_opening_width", undef], ["inner_shape_exponent", 2.2], ["inner_shape_exponent_note", "assumed from the 60x35.5, unverified"], ["inner_height", undef], ["inner_nub_diameter", undef], ["inner_nub_height", undef], ["inner_grid", undef], ["inner_marks", undef], ["magnet_positions", undef], ["default_magnet_count", 4], ["default_floor_thickness", 0.6]]), object([["type", "Citadel compatible"], ["shape", "oval"], ["length", 170], ["width", 109], ["outer_length", undef], ["outer_width", undef], ["inner_length", undef], ["inner_width", undef], ["inner_opening_length", undef], ["inner_opening_width", undef], ["inner_shape_exponent", 2.2], ["inner_shape_exponent_note", "assumed from the 60x35.5, unverified"], ["inner_height", undef], ["inner_nub_diameter", undef], ["inner_nub_height", undef], ["inner_grid", undef], ["inner_marks", undef], ["magnet_positions", undef], ["default_magnet_count", 4], ["default_floor_thickness", 0.6]])]]]);
 // --- from kl_fonts.scad ---
 KL_FONT_HEADING = "Orbitron:style=Black";
@@ -207,7 +208,7 @@ KL_ARMY_TRAY_PRINT_PIN_SPACING = [12, 28];
 KL_ARMY_TRAY_UNITS_X_MAX = 7;
 KL_ARMY_TRAY_UNITS_Y_MIN = 2;
 $fn = 100;
-PRINT_GAP = 5;
+KL_ARMY_TRAY_PRINT_GAP = 5;
 
 groups = [
   army_tray_group(round_base(25), count_25, clearance_25),
@@ -571,6 +572,10 @@ function magnet_layout(inner_diameter, magnet_count, magnet_diameter = KL_BASE_I
   assert(_count < 2 || _ring_radius <= _max_ring_radius, str("Magnet pockets don't fit on a ", _ring_radius, "mm ring inside a ", inner_diameter, "mm hollow"))
   assert(_count < 2 || 2 * _ring_radius * sin(180 / _count) >= _pocket_spacing, str(_count, " magnets overlap on a ", _ring_radius, "mm ring"))
   [_count, _count == 1 ? 0 : _ring_radius];
+function superellipse(semi_axes, exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT) =
+  let(_segments = segs(max(semi_axes)))
+  [for (i = [0:_segments - 1]) let(_angle = 360 * i / _segments, _cos = cos(_angle), _sin = sin(_angle))
+    [semi_axes.x * sign(_cos) * pow(abs(_cos), 2 / exponent), semi_axes.y * sign(_sin) * pow(abs(_sin), 2 / exponent)]];
 function oval_magnet_layout(inner_length, inner_width, magnet_count, magnet_diameter = KL_BASE_INSERT_MAGNET_DIAMETER,
   ring_fraction = KL_BASE_INSERT_MAGNET_RING_FRACTION, inner_nub_diameter = undef) =
   let(
@@ -732,11 +737,12 @@ function _army_tray_narrowest(items, variants, units_y_max, units_x) =
     _shapes = _best[2][1],
 
     _rows = max([for (place = _best[1]) place[1].y - _army_tray_end_inset(_shapes[place[0]])]) > KL_EPSILON,
-    _shift = min(KL_ARMY_TRAY_END_SPARE, (_depth - _best[0]) / 2),
+    _spare = (_depth - _best[0]) / 2,
+    _shift = _rows ? min(KL_ARMY_TRAY_END_SPARE, _spare) : _spare,
     _stretch = _rows ? min([for (place = _best[1])(_depth - _army_tray_end_inset(_shapes[place[0]]) - 2 * _shift) / place[1].y]) : 1
   )
   object(units = _units, placements = [for (place = _best[1]) let(_oval = _shapes[place[0]][0].x != _shapes[place[0]][0].y)
-    [place[0], [place[1].x, _rows ? place[1].y * _stretch + _shift - _depth / 2 : 0], _oval && _best[2][0]]]);
+    [place[0], [place[1].x, place[1].y * _stretch + _shift - _depth / 2], _oval && _best[2][0]]]);
 function _army_tray_columns(items, variant, width, columns) =
   let(_xs = [for (i = idx(variant[1])) in_list(i, items) ? let(_room = max(0, width / 2 - _army_tray_side_inset(variant[1][i]))) columns == 1 ? [0] : [for (c = [0:columns - 1]) _room * (2 * c / (columns - 1) - 1)] : []])
   [for (i = idx(_xs))[_xs[i], [for (j = idx(_xs)) let(_table = variant[2][i][j])
@@ -773,9 +779,7 @@ function army_tray_magnet_positions(base) =
     _double = _layout[0] > 1 && 2 * _layout[1] * sin(90 / _layout[0]) >= _spacing
   )
   magnet_positions(_layout[0] * (_double ? 2 : 1), _layout[1]);
-function _army_tray_base_path(group, turned, extra) =
-  let(_axes = _army_tray_shape(group, turned)[0] + [extra, extra])
-  [for (angle = [0:360 / $fn:359.99])[for (axis = [0, 1]) let(_direction = axis == 0 ? cos(angle) : sin(angle)) _axes[axis] * sign(_direction) * abs(_direction) ^ (2 / group.exponent)]];
+function _army_tray_base_path(group, turned, extra) = superellipse(_army_tray_shape(group, turned)[0] + [extra, extra], group.exponent);
 module _army_tray_grid_magnets(units) {
   grid_copies(n = 2, spacing = add_scalar(units * GRIDFINITY_BASE_UNIT, KL_GRIDFINITY_MAGNET_HOLE_SPACING - GRIDFINITY_BASE_UNIT))
     down(KL_EPSILON) cyl(d = KL_GRIDFINITY_MAGNET_HOLE_DIAMETER, h = KL_ARMY_TRAY_GRID_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
@@ -980,7 +984,7 @@ module army_tray_assembly(groups, layout, units_z, model_height, recess_depth = 
         for (side = [["front_wall", 0], ["back_wall", 180]]) position(side[0])
           army_tray_wall(layout.units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = BOTTOM + FRONT, spin = side[1]);
       translate([0, _army_tray_handle_shift(layout.units.y), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) yrot(90) army_tray_support(layout.units.y, debug_colors, disable_chamfer);
-      army_tray_pins(layout.units, units_z, debug_colors);
+      _army_tray_pins(layout.units, units_z, debug_colors);
       if (!is_undef(label)) translate([0, _army_tray_label_y(layout.units.y, label.units), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) {
         army_tray_label(label, label_font, debug_colors, disable_chamfer, anchor = "support");
         color(debug_colors ? HR_GREEN : KL_ARMY_TRAY_PIN_COLOR) for (y = army_tray_label_pins(label.units)) back(y) _army_tray_pin(1, LP_GRIP_NO_GRIP);
@@ -1007,7 +1011,7 @@ module army_tray_print_pins(units, label = undef, debug_colors = false, anchor =
   }
 }
 function _army_tray_handle_shift(units_y) = let(_holes = army_tray_handle_holes(units_y))(_holes[0] - _holes[1]) * KL_ARMY_TRAY_HANDLE_STEP / 2;
-module army_tray_pins(units, units_z, debug_colors = false) {
+module _army_tray_pins(units, units_z, debug_colors = false) {
   _size = army_tray_size(units);
   _handle_z = units_z * KL_GRIDFINITY_HEIGHT_UNIT - KL_ARMY_TRAY_SOCKET_SIZE / 2;
   color(debug_colors ? HR_GREEN : KL_ARMY_TRAY_PIN_COLOR) for (end = [0, 180]) zrot(end) {
@@ -1028,7 +1032,7 @@ function fit_label(units_y) = army_tray_label_fit(label_text, army_tray_label_un
 
 label = label_text == "" ? undef : fit_label(units.y);
 
-echo(str("Tray of ", units.x, "x", units.y, " units, ", units_z, " height units with the handle. Needs a HomeRacker support of ", army_tray_support_units(units.y), " units and ", 2 * len(army_tray_wall_pins(units.x)) + 2, " lock pins. The handle's pins go into hole ", handle_holes[0], " of one wall and ", handle_holes[1], " of the other."));
+echo(str("Tray of ", units.x, "x", units.y, " units, ", units_z, " height units with the handle. Needs a HomeRacker support of ", army_tray_support_units(units.y), " units and ", len(army_tray_pin_types(units)), " lock pins. The handle's pins go into hole ", handle_holes[0], " of one wall and ", handle_holes[1], " of the other."));
 if (!is_undef(label)) {
   echo(str("Label of ", label.units, " units with text size ", label.size, ". Needs ", len(army_tray_label_pins(label.units)), " headless lock pins."));
   if (label.text != label_text) {
@@ -1036,6 +1040,8 @@ if (!is_undef(label)) {
     echo(str("WARNING: The label's text is too long and got cut off after \"", label.text, "\". ", len(_depths) > 0 ? str("It fits trays from ", _depths[0], " units deep.") : "It fits no tray."));
   }
 }
+
+if (part == "label" && is_undef(label)) echo("WARNING: Enter a label_text to get a label.");
 
 if (part == "assembly")
   army_tray_assembly(groups, layout, units_z, model_height, recess_depth, grid_magnets, label, label_font_name, debug_colors, disable_chamfer, anchor = BOTTOM) {
@@ -1046,15 +1052,15 @@ if (part == "tray" || part == "print")
     if (debug_anchors) show_anchors();
   }
 if (part == "wall" || part == "print")
-  for (side = part == "print" ? [-1, 1] : [0]) translate(side == 0 ? [0, 0, 0] : [army_tray_size(units).x + PRINT_GAP, side * (wall_length + PRINT_GAP) / 2, 0])
+  for (side = part == "print" ? [-1, 1] : [0]) translate(side == 0 ? [0, 0, 0] : [army_tray_size(units).x + KL_ARMY_TRAY_PRINT_GAP, side * (wall_length + KL_ARMY_TRAY_PRINT_GAP) / 2, 0])
     army_tray_wall(units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = FRONT, orient = FRONT) {
       if (debug_anchors) show_anchors();
     }
 
 // left of the tray: support, label, lock pins
-print_support_x = -(army_tray_size(units).x + BASE_UNIT) / 2 - PRINT_GAP;
-print_label_x = print_support_x - (BASE_UNIT + HR_SLEEVE_WIDTH) / 2 - PRINT_GAP;
-print_pins_x = (is_undef(label) ? print_support_x - BASE_UNIT / 2 : print_label_x - HR_SLEEVE_WIDTH / 2) - KL_ARMY_TRAY_PRINT_PIN_SPACING.x - PRINT_GAP;
+print_support_x = -(army_tray_size(units).x + BASE_UNIT) / 2 - KL_ARMY_TRAY_PRINT_GAP;
+print_label_x = print_support_x - (BASE_UNIT + HR_SLEEVE_WIDTH) / 2 - KL_ARMY_TRAY_PRINT_GAP;
+print_pins_x = (is_undef(label) ? print_support_x - BASE_UNIT / 2 : print_label_x - HR_SLEEVE_WIDTH / 2) - KL_ARMY_TRAY_PRINT_PIN_SPACING.x - KL_ARMY_TRAY_PRINT_GAP;
 if (part == "support" || part == "print")
   right(part == "print" ? print_support_x : 0) army_tray_support(units.y, debug_colors, disable_chamfer, anchor = BOTTOM) {
     if (debug_anchors) show_anchors();

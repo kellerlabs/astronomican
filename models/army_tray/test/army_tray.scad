@@ -50,10 +50,16 @@ for (depth = [5, 7, 9]) {
   check_layout([rounds(60, 2), rounds(32, 1)], depth);
 }
 
+// Base sizes side by side in a single row keep their clearance
+for (clearance = [0, 1, 8], count = [1, 2, 4, 6]) if (clearance < 8 || count < 4) check_layout([ovals(count, clearance), rounds(25, 1, min(clearance, 1))], 3);
+check_layout([ovals(6, 1), rounds(25, 1, 1)], 2);
+check_layout([ovals(4, 0), rounds(25, 1, 0)], 2);
+
 // The unit this tray was made for
 unit = [rounds(25, 9, 1), ovals(1, 1)];
 assert(army_tray_layout(unit, 7).units == [1, 7]);
 assert(army_tray_layout(unit, 5).units == [2, 4]);
+assert(army_tray_layout([rounds(25, 9, 1), ovals(1, 8)], 5).units == [2, 4]);
 assert(army_tray_height(50) == 14);
 assert(army_tray_layout([rounds(25, 8, 1)], 5).units == [1, 5]);
 assert(army_tray_layout([rounds(60, 4, 1)], 7).units == [2, 7]);
