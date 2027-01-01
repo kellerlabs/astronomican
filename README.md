@@ -7,7 +7,7 @@ Open-source tools, models and notes for tabletop wargaming: magnetized base inse
 | Model | What it is |
 |---|---|
 | [Base Insert](models/base_insert/README.md) | Magnet insert for the hollow underside of a round or oval miniature base, or of a vehicle hull |
-| [Army Tray](models/army_tray/README.md) | Gridfinity tray that carries one unit of magnetized models in a crate, with a handle |
+| [Army Tray](models/army_tray/README.md) | Gridfinity tray that carries one unit of magnetized models or one vehicle in a crate, with a handle |
 
 See [models/README.md](models/README.md) for the catalog and [data/bases.json](data/bases.json) for the base sizes the models know.
 
