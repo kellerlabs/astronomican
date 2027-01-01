@@ -2,7 +2,7 @@
 
 ## 📌 What
 
-[bases.json](bases.json) lists every round and oval base size with its nominal size and the inner hollow measured from real bases, `null` until measured. See [read-base-sizes-from-json](../docs/decisions/read-base-sizes-from-json.md).
+[bases.json](bases.json) lists every round and oval base size with its nominal size and the inner hollow measured from real bases, `null` until measured. The outer size (`outer_diameter`, or `outer_length` and `outer_width`) is measured at the bottom rim, for the recesses of the [army tray](../models/army_tray/README.md). See [read-base-sizes-from-json](../docs/decisions/read-base-sizes-from-json.md).
 
 ## 📚 Sources
 

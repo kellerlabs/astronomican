@@ -1,0 +1,106 @@
+# 🚚 Army Tray
+
+## 📌 What
+
+A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker crate](https://github.com/kellerlabs/homeracker/blob/main/models/crates/README.md), on round and oval bases of mixed sizes. Two end walls hold a HomeRacker support as the handle, so the whole unit comes out without touching a model.
+
+> [!NOTE]
+> Not test-printed yet.
+
+## 🔧 How
+
+1. Open `parts/army_tray.scad` in OpenSCAD. In the **Customizer**, enter the tallest model and the number of models per base size. The console shows the tray's size, the support and the lock pins it needs.
+2. Set `part` to `print` before you export. The tray prints feet down, the walls lie on their outer face. No supports needed.
+3. Glue 6x2 mm magnets with CA glue, **North pole up**, into the recesses and into the four corner pockets of the feet.
+4. Put a wall on one end of the tray and push the lock pins in from the sides until they stop.
+5. Slide the support into the wall's socket, put the second wall on and secure the support with a lock pin at each end.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `part` | `assembly` | `assembly`, `print` (tray and both walls laid out), `tray` or `wall` |
+| `model_height` | `50` | Tallest model of the unit, base included |
+| `height_clearance` | `30` | Room between the tallest model and the handle, for fingers and for lifting a model off its magnets |
+| `units_y_max` | `5` | Largest depth in 42 mm units. A 256 mm bed prints crates up to 5 units, larger ones up to 7 |
+| `count_<size>` | `0` | Number of models on this base size |
+| `clearance_<size>` | `1` | Space around each base of this size; `0` puts them base to base |
+| `recess_depth` | `1.6` | How deep a base sinks in |
+| `grid_magnets` | `corners` | Magnet pockets in the feet: `corners`, `all` or `none` |
+| `debug_colors` | `false` | Color tray, walls and pins |
+| `debug_anchors` | `false` | Show the BOSL2 anchors |
+| `disable_chamfer` | `false` | Drop the chamfers |
+
+⚠️ Keep `grid_magnets` on `corners`. With magnets in every cell a tray holds much harder than its models do, and they can fall over when it lets go.
+
+### 📏 Clearance
+
+- The gap between two bases is the sum of their clearances, 2 mm by default.
+- 🔄 Turn models so that weapons point into a gap or along the tray, also away from trays next to it. Models on a single magnet turn freely. Round bases with several magnets get twice as many pockets, so a 60 mm base turns in steps of 60°. Only fill the pockets you use.
+- Ovals only turn by 180°. Point weapons that reach past the base away from the wall.
+- Raise the clearance when turning isn't enough.
+
+### 🧮 Tray sizes
+
+With 1 mm of clearance:
+
+| Unit | Up to 5 deep | Up to 7 deep |
+|---|---|---|
+| 9 on 25 mm and 1 on 60x35.5 mm | 2x4 | 1x7 |
+| 10 on 25 mm | 2x3 | 1x6 |
+| 20 on 25 mm | 2x5 | 2x5 |
+| 5 on 32 mm | 1x5 | 1x5 |
+| 10 on 32 mm | 2x5 | 2x5 |
+| 2 on 60 mm and 1 on 32 mm | 2x5 | 2x5 |
+| 4 on 60 mm | 3x5 | 2x7 |
+
+The tray takes the fewest units along X, then the fewest along Y. All ovals lie along X or all along Y, whichever gives the smaller tray.
+
+### Geometry
+
+- Base sizes with a section in the Customizer have a measured outer size in [bases.json](../../data/bases.json). A recess is 0.5 mm wider than the base.
+- Magnets per base follow the [base insert](../base_insert/README.md) defaults. ⚠️ Inserts with another `magnet_count` don't match.
+- Tray and handle together are a multiple of 7 mm high. The console's height units are the lowest crate that takes them.
+- Each wall holds the tray with two lock pins, on trays of one unit width with one in the middle. All walls narrow toward the pins, so a finger gets to the grips outside a crate.
+- The walls slope at 45° from the handle's socket down to the sides, at most down to the height of the tallest model. Walls too wide for that end in a flat top.
+- Sleeves and sockets have a 0.8 mm lead-in for the blocks on the tray and for the support.
+- The holes are HomeRacker lock pin holes with 2 mm of material around them. Crossed ribs keep the 1.2 mm walls from twisting.
+- The support ends up to 6.1 mm before each wall, the sockets fill that gap.
+
+### Usage
+
+```scad
+include <army_tray/lib/army_tray.scad>
+
+groups = [army_tray_group(round_base(25), 9), army_tray_group(oval_base(60, 35.5), 1)];
+army_tray_assembly(groups, army_tray_layout(groups, units_y_max = 7), army_tray_height(50), 50);
+```
+
+## 📸 Catalog
+
+| Part | Preview |
+|------|---------|
+| Army Tray for 9 models on 25 mm bases and 1 on a 60x35.5 mm oval | ![Army Tray](parts/renders/army_tray.png) |
+
+To refresh the preview:
+
+```sh
+scadm export-png models/army_tray/parts/army_tray.scad -D count_25=9 -D count_60x35=1 -D units_y_max=7 --colorscheme Metallic --camera 0,0,45,60,0,35,650
+```
+
+## 🗺️ Planned
+
+- A pedestal for vehicles with a [hull insert](https://github.com/kellerlabs/astronomican/pull/28)
+- Places for magnetized weapons and arms
+
+### 💡 Ideas
+
+- A web configurator that lays out a whole army and picks the crates
+
+## 📚 References
+
+- [carry-models-on-trays-with-a-handle](../../docs/decisions/carry-models-on-trays-with-a-handle.md)
+- [Base insert](../base_insert/README.md): the magnets in the bases
+- [HomeRacker core](https://github.com/kellerlabs/homeracker/blob/main/models/core/README.md): support and lock pins
+
+## ™️ Trademarks
+
+See the [root README](../../README.md#%EF%B8%8F-trademarks).

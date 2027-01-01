@@ -57,3 +57,11 @@ Gridfinity bin for handle tops of one base size or vehicle hull, lying flat in l
 ![Painting Handle Top Bin](./painting_handle_top_bin/parts/renders/painting_handle_top_bin.png)
 
 See [painting_handle_top_bin/README.md](painting_handle_top_bin/README.md) for details.
+
+### 🚚 Army Tray
+
+Gridfinity tray that carries one unit of magnetized models in a crate, on mixed base sizes, with two end walls and a HomeRacker support as the handle.
+
+![Army Tray](./army_tray/parts/renders/army_tray.png)
+
+See [army_tray/README.md](army_tray/README.md) for details.

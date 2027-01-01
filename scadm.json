@@ -13,7 +13,7 @@
     {
       "name": "homeracker",
       "repository": "kellerlabs/homeracker",
-      "version": "homeracker-v3.25.2",
+      "version": "homeracker-v3.26.0",
       "source": "github"
     }
   ],
@@ -23,6 +23,7 @@
     {"src": "models/painting_handle_fine_tip_bin/parts", "dest": "models/painting_handle_fine_tip_bin/flattened"},
     {"src": "models/painting_handle_stand/parts", "dest": "models/painting_handle_stand/flattened"},
     {"src": "models/painting_handle_top/parts", "dest": "models/painting_handle_top/flattened"},
-    {"src": "models/painting_handle_top_bin/parts", "dest": "models/painting_handle_top_bin/flattened"}
+    {"src": "models/painting_handle_top_bin/parts", "dest": "models/painting_handle_top_bin/flattened"},
+    {"src": "models/army_tray/parts", "dest": "models/army_tray/flattened"}
   ]
 }
