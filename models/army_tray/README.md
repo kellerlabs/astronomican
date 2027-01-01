@@ -2,7 +2,7 @@
 
 ## 📌 What
 
-A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker crate](https://github.com/kellerlabs/homeracker/blob/main/models/crates/README.md), on round and oval bases of mixed sizes. Two end walls hold a HomeRacker support as the handle, so the whole unit comes out without touching a model.
+A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker crate](https://github.com/kellerlabs/homeracker/blob/main/models/crates/README.md), on round and oval bases of mixed sizes. Two end walls hold a HomeRacker support as the handle, so the whole unit comes out without touching a model. The [hull tray](#-hull-tray) does the same for a vehicle without a base.
 
 > [!NOTE]
 > Test-printed as a 1x7 tray, the tray itself in TPU. With ten models aboard it stands firmly on its magnets in a 5x7 crate and lifts out by the handle. A crate stacked on top of it is not tested yet.
@@ -72,7 +72,7 @@ Both walls are the same part and fit trays of any depth. They depend on the tray
 | 8 | 22 | A | B |
 | 9 | 25 | A | A |
 
-The outer face of each wall shows this table: `GF` is the tray's depth in Gridfinity units, `HR` the support's length in HomeRacker units. Walls with less than 51 mm of straight side have no room for it.
+The outer face of each wall shows this table: `GF` is the tray's depth in Gridfinity units, `HR` the support's length in HomeRacker units. Walls with less than 51 mm of straight side have no room for it. Every wall carries its height units at the top, such as `H17`, so you can tell stored walls apart.
 
 ![Handle hole table on the outer face of a wall](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_wall_handle_hole_table.jpg)
 
@@ -82,7 +82,7 @@ The support needs holes in one direction, turned sideways in the handle. Depths 
 
 A [HomeRacker sleeve](https://github.com/kellerlabs/homeracker/blob/main/models/sleeve/README.md) with the unit's name clips onto the handle from above and ends flush with the sockets. Two headless lock pins hold it, one on a label of one unit.
 
-- It grows with the text in 15 mm steps, up to the space between the sockets:
+- It grows with the text in steps of two support units, up to the space between the sockets. The same number of support holes stays free on both sides:
 
   | Depth | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
   |---|---|---|---|---|---|---|---|---|
@@ -96,6 +96,45 @@ A [HomeRacker sleeve](https://github.com/kellerlabs/homeracker/blob/main/models/
   - **STL**: the sleeve comes out blank, in the length the text needs. Add the text in the slicer, where you choose its depth.
 - `scadm install` downloads both fonts. OpenSCAD replaces a missing font without a warning.
 
+### 🚜 Hull tray
+
+`parts/hull_tray.scad` carries one vehicle with a [hull insert](../base_insert/README.md#-hull-insert) and its magnetized weapons. A plate with four magnets reaches into the hull and keeps it from sliding. It is 2.6 mm high and carries the vehicle by its insert, so the rim hangs about 0.3 mm above the tray and doesn't rub. Walls, handle, lock pins and label are those of the army tray.
+
+> [!NOTE]
+> Test-printed for the hover tank. With the tank and both cannons aboard, it fits into a 5x7 crate next to a 1x7 army tray.
+
+1. Pick the hull in the Customizer. Its size comes from [hulls.json](../../data/hulls.json) and sets the tray's: the hover tank takes 3x5 units and 17 height units.
+2. Print and assemble it like the army tray. Glue 6x2 mm magnets, **North pole up**, into the plate, the weapon pockets and the four corner pockets of the feet.
+3. Put the vehicle on with the arrow on its insert pointing the same way as the arrow on the plate.
+4. Stand the weapons on their magnets in the front row.
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `hull` | `Martian hover tank 65x54` | A hull from `hulls.json` |
+| `weapons` | `2` | Magnet pockets in front of the hull, evenly spaced across the tray |
+
+`part`, `height_clearance`, `grid_magnets`, the label and the debug parameters work as on the army tray.
+
+#### 📐 Add a hull
+
+Besides the recess for the [hull insert](../base_insert/README.md#-hull-insert), the tray needs four measurements in `hulls.json`:
+
+| Value | Measure |
+|---|---|
+| `outer_width`, `outer_length`, `outer_height` | The whole vehicle standing on the table, with everything that stays on: guns at the sides, antennas |
+| `deep_end_overhang` | From the end of the vehicle to the edge of the recess, on the side the insert's arrow points to |
+
+The other side follows from the total length. Across its width, the recess has to sit in the middle.
+
+<details>
+<summary>📏 Tips for measuring the overhang</summary>
+
+- Turn the vehicle upside down on something soft.
+- Push a book against its end as a stop and measure from the book to the edge of the recess.
+- For the total length, put a book against each end and measure between them.
+
+</details>
+
 ### Geometry
 
 - Base sizes with a section in the Customizer have a measured outer size in [bases.json](../../data/bases.json). A recess is 0.5 mm wider than the base.
@@ -106,6 +145,7 @@ A [HomeRacker sleeve](https://github.com/kellerlabs/homeracker/blob/main/models/
 - The walls slope at 45° from the handle's socket down to the sides, at most down to the height of the tallest model. Walls too wide for that end in a flat top.
 - Sleeves and sockets have a 0.8 mm lead-in for the blocks on the tray and for the support.
 - The holes are HomeRacker lock pin holes with 2 mm of material around them. Crossed ribs keep the 1.2 mm walls from twisting.
+- The hull stands 3 mm in front of the lock pin blocks at the back. At least 20 mm stay free in front of it for the weapons, 28 mm with the hover tank.
 - The support ends up to 6.1 mm before each wall and sits at least 13.5 mm deep in the sockets. The handle is up to 3 mm off the middle.
 
 ### Usage
@@ -117,16 +157,24 @@ groups = [army_tray_group(round_base(25), 9), army_tray_group(oval_base(60, 35.5
 army_tray_assembly(groups, army_tray_layout(groups, units_y_max = 7), army_tray_height(50), 50);
 ```
 
+```scad
+include <army_tray/lib/hull_tray.scad>
+
+hull_tray(hull_by_name("Martian hover tank 65x54"), weapons = 2);
+```
+
 ## 📸 Catalog
 
 | Part | Preview |
 |------|---------|
 | Army Tray for 9 models on 25 mm bases and 1 on a 60x35.5 mm oval | ![Army Tray](parts/renders/army_tray.png) |
+| Hull Tray for the Martian hover tank | ![Hull Tray](parts/renders/hull_tray.png) |
 
-To refresh the preview:
+To refresh the previews:
 
 ```sh
 scadm export-png models/army_tray/parts/army_tray.scad -D count_25=9 -D count_60x35=1 -D units_y_max=7 -D 'label_text="Martian Infantry"' --colorscheme Metallic --camera 0,0,45,60,0,35,650
+scadm export-png models/army_tray/parts/hull_tray.scad -D 'label_text="Hover Tank"' --colorscheme Metallic --camera 0,0,50,45,0,115,620
 ```
 
 | **Ten Martian infantry models on a 1x7 tray** | **Turned so that weapons point into gaps** |
@@ -141,10 +189,17 @@ scadm export-png models/army_tray/parts/army_tray.scad -D count_25=9 -D count_60
 |---|---|
 | ![Army tray in a 5x7 crate](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_in_crate_5x7.jpg) | ![Army tray in a 5x7 crate from above](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_in_crate_5x7_top_view.jpg) |
 
+| **Hover tank and cannons on a 3x5 hull tray** | **Next to an army tray in a 5x7 crate** |
+|---|---|
+| ![Hover tank and cannons on a 3x5 hull tray](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/hull_tray_3x5_hover_tank_aboard.jpg) | ![Hull tray next to an army tray in a 5x7 crate](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/hull_tray_next_to_army_tray_in_crate_5x7.jpg) |
+
+| **Hover tank next to its magnetized cannons** | **Magnets in the cannons** |
+|---|---|
+| ![Hover tank next to its magnetized cannons](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/hover_tank_beside_its_magnetized_cannons.jpg) | ![Magnets in the cannons](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/hover_tank_cannon_magnets.jpg) |
+
 ## 🗺️ Planned
 
-- A pedestal for vehicles with a [hull insert](../base_insert/README.md#-hull-insert)
-- Places for magnetized weapons and arms
+- A tray for magnetized arms on [fine tips](../painting_handle_fine_tip/README.md)
 
 ### 💡 Ideas
 
@@ -153,7 +208,8 @@ scadm export-png models/army_tray/parts/army_tray.scad -D count_25=9 -D count_60
 ## 📚 References
 
 - [carry-models-on-trays-with-a-handle](../../docs/decisions/carry-models-on-trays-with-a-handle.md)
-- [Base insert](../base_insert/README.md): the magnets in the bases
+- [seat-hulls-on-trays-by-their-recess](../../docs/decisions/seat-hulls-on-trays-by-their-recess.md)
+- [Base insert](../base_insert/README.md): the magnets in bases and hulls
 - [HomeRacker core](https://github.com/kellerlabs/homeracker/blob/main/models/core/README.md): support and lock pins
 
 ## ™️ Trademarks

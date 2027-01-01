@@ -7,6 +7,7 @@ Lightweight records capturing the **why** behind architecture, tooling and workf
 | Decision | Date | Summary |
 |---|---|---|
 | [carry-models-on-trays-with-a-handle](carry-models-on-trays-with-a-handle.md) | 2026-12-31 | One Gridfinity tray per unit with mixed base sizes, two pinned end walls and a HomeRacker support as the handle; magnets only in the tray's corners |
+| [seat-hulls-on-trays-by-their-recess](seat-hulls-on-trays-by-their-recess.md) | 2027-01-01 | A plate on the tray reaches into the hull, whose outer size comes from `data/hulls.json`; magnetized weapons stand on plain magnet pockets |
 | [magnet-interface-for-painting-handles](magnet-interface-for-painting-handles.md) | 2026-12-08 | Magnet ring at ⅔ of the measured radius, independent of print tuning; handle tops with open pockets on HomeRacker supports |
 | [flatten-parts-for-makerworld](flatten-parts-for-makerworld.md) | 2026-12-13 | `scadm flatten` turns every model's parts into single files with libraries and `bases.json` inlined; budgets are measured on them |
 | [painting-handle-fine-tip](painting-handle-fine-tip.md) | 2026-12-13 | A single-line magnet tip on a neck, one height for every magnet size, widening into a hollow HomeRacker socket printed socket down; South toward the body on parts, North up on tips |

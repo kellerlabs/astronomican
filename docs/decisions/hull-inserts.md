@@ -27,4 +27,4 @@
 - A status marker adds only its layers outside the hull; its magnet disappears in the recess.
 - Mating parts need the hull's inner size and `hull_magnet_positions()`.
 - The insert fits one way round; an arrow on the tray side points to the deep end.
-- Each hull needs four measurements.
+- Each hull needs four measurements, and four more for a [tray](seat-hulls-on-trays-by-their-recess.md).

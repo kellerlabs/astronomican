@@ -132,7 +132,7 @@ KL_PAINTING_HANDLE_TOP_BIN_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;
 KL_PAINTING_HANDLE_TOP_BIN_POCKET_LABEL_DEPTH = KL_PRINTING_LAYER_HEIGHT;
 // --- from hull_insert.scad ---
 KL_HULL_INSERT_ROUNDING = 2;
-KL_HULLS = object([["hulls", [object([["name", "Martian hover tank 65x54"], ["measurement_note", "kit 59-20; the length leaves a gap at the shallow end, where the hull narrows; the walls are 54.1 apart at the narrowest"], ["inner_length", 65], ["inner_width", 54], ["inner_height_deep", 11.6], ["inner_height_shallow", 9.6], ["default_floor_thickness", 0.6]])]]]);
+KL_HULLS = object([["hulls", [object([["name", "Martian hover tank 65x54"], ["measurement_note", "kit 59-20; the length leaves a gap at the shallow end, where the hull narrows; the walls are 54.1 apart at the narrowest; the outer width includes the guns at the sides, the outer height the antennas"], ["inner_length", 65], ["inner_width", 54], ["inner_height_deep", 11.6], ["inner_height_shallow", 9.6], ["default_floor_thickness", 0.6], ["outer_width", 115], ["outer_length", 160], ["outer_height", 72], ["deep_end_overhang", 23.88]])]]]);
 // --- from hull_painting_handle_top.scad ---
 KL_HULL_PAINTING_HANDLE_TOP_FIT_CLEARANCE = 0.6;
 $fn = 100;

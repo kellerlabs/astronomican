@@ -106,6 +106,13 @@ for (x = [1:KL_ARMY_TRAY_UNITS_X_MAX], model = [20, 35, 50, 100, 250], clearance
   assert(_side[4].x >= KL_ARMY_TRAY_SOCKET_SIZE / 2 - KL_EPSILON, _name);
 }
 
+// The height mark fits on the front of the socket and the table stays clear of it
+for (units_z = [5, 14, 17, 99]) assert(textmetrics(_army_tray_height_mark(units_z), size = KL_ARMY_TRAY_MARK_SIZE, font = KL_ARMY_TRAY_FONT).size.x <= KL_ARMY_TRAY_SOCKET_SIZE - 2 * KL_BASE_CHAMFER, units_z);
+for (x = [1:KL_ARMY_TRAY_UNITS_X_MAX], model = [20:5:100], clearance = [0, 20, 60]) {
+  _height = army_tray_wall_height(army_tray_height(model, clearance));
+  assert(_army_tray_wall_side(x, _height, model)[3].y < _height - KL_ARMY_TRAY_MARK_Z - KL_ARMY_TRAY_MARK_SIZE / 2 - 1, str(x, " units, model ", model, ", clearance ", clearance));
+}
+
 // OpenSCAD replaces a missing font without a warning
 assert(fontmetrics(font = KL_FONT_HEADING).font.family == "Orbitron" && fontmetrics(font = KL_FONT_BODY).font.family == "Source Code Pro", "Run scadm install for the label's fonts");
 
@@ -118,6 +125,10 @@ for (y = [2:9], font = [KL_FONT_HEADING, KL_FONT_BODY], size = [5, 8, 9.5], text
   _width = function (letters, size) textmetrics(letters, size = size, font = font).size.x + 2 * KL_ARMY_TRAY_LABEL_MARGIN;
   assert(_fit.units <= _max && _end <= army_tray_size([1, y]).y / 2 - KL_ARMY_TRAY_SOCKET_DEPTH, _name);
   assert(_width(_fit.text, _fit.size) <= _army_tray_label_length(_fit.units) + KL_EPSILON, _name);
+  // as many free holes before the label as after it, and no longer than that takes
+  _free = function (side) len([for (slot = _army_tray_label_slots(y)) if (side * (slot - _army_tray_label_y(y, _fit.units)) > _fit.units * BASE_UNIT / 2) slot]);
+  assert(_free(-1) == _free(1), _name);
+  assert(_fit.units <= 2 || _width(_fit.text, _fit.size) > _army_tray_label_length(_fit.units - 2), _name);
   assert(_fit.size >= KL_ARMY_TRAY_LABEL_TEXT_SIZE_MIN && _fit.size <= size, _name);
   assert(_fit.size == size || _width(text, _fit.size + 0.5) > _army_tray_label_length(_max), _name);
   assert(_fit.text == text || (_fit.size == KL_ARMY_TRAY_LABEL_TEXT_SIZE_MIN && _width(substr(text, 0, len(_fit.text) + 2), _fit.size) > _army_tray_label_length(_max)), _name);
@@ -129,7 +140,8 @@ for (font = [KL_FONT_HEADING, KL_FONT_BODY]) {
   assert(max(_letters.ascent - _middle, _middle - _letters.descent) <= HR_SLEEVE_WIDTH / 2 - KL_BASE_CHAMFER, font);
 }
 assert([for (y = [2:9]) army_tray_label_units_max(y)] == [2, 4, 7, 11, 13, 16, 18, 21]);
-assert(army_tray_label_fit("Martian Infantry", 16) == object(text = "Martian Infantry", size = 8, units = 7));
+assert(army_tray_label_fit("Martian Infantry", 16) == object(text = "Martian Infantry", size = 8, units = 8));
+assert(army_tray_label_fit("Martian Infantry", 11).units == 7);
 
 // The print layout holds as many lock pins as the assembly needs
 assert(army_tray_pin_types([1, 7]) == [0, 0, 0, 0]);

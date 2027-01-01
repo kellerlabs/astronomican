@@ -44,6 +44,8 @@ KL_ARMY_TRAY_MAGNET_DEPTH = KL_BASE_INSERT_MAGNET_HEIGHT + KL_PRINTING_LAYER_HEI
 KL_ARMY_TRAY_GRID_MAGNET_DEPTH = 2 + KL_PRINTING_LAYER_HEIGHT * 2;  // in the feet, keeps 2mm magnets flush when the pocket's ceiling sags
 KL_ARMY_TRAY_DECK = KL_PRINTING_LAYER_HEIGHT * 3;                   // closes the gaps between the Gridfinity feet, below the magnets and the walls
 
+KL_ARMY_TRAY_FLOOR_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
+
 KL_ARMY_TRAY_WALL_STRENGTH = 1.2;
 KL_ARMY_TRAY_WALL_GAP = 0.1;      // between wall and tray
 KL_ARMY_TRAY_WALL_CHAMFER = 2.2;  // clears the rounded corners of a crate's cavity
@@ -86,6 +88,8 @@ KL_ARMY_TRAY_FONT = "Liberation Sans:style=Bold";  // ships with OpenSCAD
 KL_ARMY_TRAY_TEXT_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;
 KL_ARMY_TRAY_TEXT_FN = 24;       // enough for small letters, keeps renders fast
 KL_ARMY_TRAY_LETTER_SIZE = 3.5;  // beside the handle holes
+KL_ARMY_TRAY_MARK_SIZE = 6;      // height units on the front of the handle's socket
+KL_ARMY_TRAY_MARK_Z = 5;         // from the top of the wall to the mark's middle, stays clear of the table
 KL_ARMY_TRAY_TABLE_TEXT_SIZE = 4;
 KL_ARMY_TRAY_TABLE_SIZE = [31, 51];
 KL_ARMY_TRAY_TABLE_DEPTH_MAX = 9;  // largest tray depth in the table
@@ -304,10 +308,40 @@ module _army_tray_grid_magnets(units) {
     down(KL_EPSILON) cyl(d = KL_GRIDFINITY_MAGNET_HOLE_DIAMETER, h = KL_ARMY_TRAY_GRID_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
 }
 
+// Height of a tray with its surface this far above the feet
+function _army_tray_body_height(floor) = BB_HEIGHT + max(floor, KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_ANCHOR_HEIGHT);
+
+// Everything below and beside a tray's floor: feet with magnet pockets, deck and the blocks for the walls' lock pins
+module _army_tray_body(units, grid_magnets, disable_chamfer) {
+  assert(in_list(grid_magnets, ["corners", "all", "none"]), "grid_magnets must be corners, all or none");
+  _size = army_tray_size(units);
+  if (grid_magnets == "all")
+    grid_copies(n = units, spacing = GRIDFINITY_BASE_UNIT) difference() {
+      binbase_cell();
+      _army_tray_grid_magnets([1, 1]);
+    }
+  else
+    difference() {
+      binbase(units.x, units.y, anchor = BOTTOM);
+      if (grid_magnets == "corners") _army_tray_grid_magnets(units);
+    }
+  up(BB_HEIGHT - KL_EPSILON) linear_extrude(KL_ARMY_TRAY_DECK + KL_EPSILON) rect(_size, rounding = BB_TOP_PART_ROUNDING);
+  for (end = [0, 180], pin = army_tray_wall_pins(units.x)) up(BB_HEIGHT + KL_ARMY_TRAY_DECK - KL_EPSILON) zrot(end)
+    translate([pin[0], -_size.y / 2 + KL_ARMY_TRAY_WALL_STRENGTH + KL_ARMY_TRAY_WALL_GAP, 0]) _army_tray_anchor(disable_chamfer);
+}
+
+// Floor between the walls, its top this far above the feet. Takes BOSL2 children.
+module _army_tray_floor(units, floor, disable_chamfer) {
+  _size = army_tray_size(units);
+  up(BB_HEIGHT - KL_EPSILON)
+    kl_cuboid([_size.x, _size.y - 2 * KL_ARMY_TRAY_ANCHOR_DEPTH, floor + KL_EPSILON], rounding = KL_ARMY_TRAY_EDGE_ROUNDING, chamfer = disable_chamfer ? 0 : KL_ARMY_TRAY_FLOOR_CHAMFER, chamfer_edges = [TOP], anchor = BOTTOM)
+      children();
+}
+
 /**
  * 🧲 army_tray module
  *
- * BOSL2 attachable. The tray itself, printed feet down. "front_wall" and "back_wall" are where the walls' bottom edges sit.
+ * BOSL2 attachable. The tray itself, printed feet down.
  *
  * Parameters:
  *   groups (list): see army_tray_group().
@@ -321,48 +355,34 @@ module _army_tray_grid_magnets(units) {
  */
 module army_tray(groups, layout, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_magnets = "corners",
   debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
-  assert(in_list(grid_magnets, ["corners", "all", "none"]), "grid_magnets must be corners, all or none");
-  _units = layout.units;
-  _size = army_tray_size(_units);
+  _size = army_tray_size(layout.units);
   _floor = KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH + recess_depth;
-  _height = BB_HEIGHT + max(_floor, KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_ANCHOR_HEIGHT);
-  _chamfer = disable_chamfer ? 0 : KL_PRINTING_LAYER_HEIGHT * 2;
-  _anchors = [
-    named_anchor("front_wall", [0, -_size.y / 2, BB_HEIGHT + KL_ARMY_TRAY_DECK - _height / 2], UP, 0),
-    named_anchor("back_wall", [0, _size.y / 2, BB_HEIGHT + KL_ARMY_TRAY_DECK - _height / 2], UP, 180)
-  ];
+  _height = _army_tray_body_height(_floor);
+  _chamfer = disable_chamfer ? 0 : KL_ARMY_TRAY_FLOOR_CHAMFER;
 
-  attachable(anchor, spin, orient, size = [_size.x, _size.y, _height], anchors = _anchors) {
+  attachable(anchor, spin, orient, size = [_size.x, _size.y, _height]) {
     down(_height / 2) color(debug_colors ? HR_BLUE : KL_ARMY_TRAY_PRIMARY_COLOR) {
-      if (grid_magnets == "all")
-        grid_copies(n = _units, spacing = GRIDFINITY_BASE_UNIT) difference() {
-          binbase_cell();
-          _army_tray_grid_magnets([1, 1]);
-        }
-      else
-        difference() {
-          binbase(_units.x, _units.y, anchor = BOTTOM);
-          if (grid_magnets == "corners") _army_tray_grid_magnets(_units);
-        }
-      up(BB_HEIGHT - KL_EPSILON) linear_extrude(KL_ARMY_TRAY_DECK + KL_EPSILON) rect(_size, rounding = BB_TOP_PART_ROUNDING);
-      up(BB_HEIGHT - KL_EPSILON) difference() {
-        kl_cuboid([_size.x, _size.y - 2 * KL_ARMY_TRAY_ANCHOR_DEPTH, _floor + KL_EPSILON], rounding = KL_ARMY_TRAY_EDGE_ROUNDING, chamfer = _chamfer, chamfer_edges = [TOP], anchor = BOTTOM);
-        for (place = layout.placements) let(_group = groups[place[0]]) translate([place[1].x, place[1].y, _floor + KL_EPSILON]) {
+      _army_tray_body(layout.units, grid_magnets, disable_chamfer);
+      difference() {
+        _army_tray_floor(layout.units, _floor, disable_chamfer);
+        for (place = layout.placements) let(_group = groups[place[0]]) translate([place[1].x, place[1].y, BB_HEIGHT + _floor]) {
           down(recess_depth) linear_extrude(recess_depth + 1) polygon(_army_tray_base_path(_group, place[2], KL_ARMY_TRAY_RECESS_CLEARANCE));
           if (_chamfer > 0) hull() {
             down(_chamfer) linear_extrude(KL_EPSILON) polygon(_army_tray_base_path(_group, place[2], KL_ARMY_TRAY_RECESS_CLEARANCE));
             linear_extrude(KL_EPSILON) polygon(_army_tray_base_path(_group, place[2], KL_ARMY_TRAY_RECESS_CLEARANCE + _chamfer));
           }
           for (magnet = army_tray_magnet_positions(_group.base)) translate(place[2] ? [magnet.y, magnet.x, 0] : [magnet.x, magnet.y, 0])
-            down(recess_depth + KL_ARMY_TRAY_MAGNET_DEPTH)
-              cyl(d = KL_BASE_INSERT_MAGNET_DIAMETER + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE, h = KL_ARMY_TRAY_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
+            down(recess_depth) _army_tray_magnet_pocket();
         }
       }
-      for (end = [0, 180], pin = army_tray_wall_pins(_units.x)) up(BB_HEIGHT + KL_ARMY_TRAY_DECK - KL_EPSILON) zrot(end)
-        translate([pin[0], -_size.y / 2 + KL_ARMY_TRAY_WALL_STRENGTH + KL_ARMY_TRAY_WALL_GAP, 0]) _army_tray_anchor(disable_chamfer);
     }
     children();
   }
+}
+
+// Pocket for a 6x2mm magnet, its opening at z = 0
+module _army_tray_magnet_pocket() {
+  down(KL_ARMY_TRAY_MAGNET_DEPTH) cyl(d = KL_BASE_INSERT_MAGNET_DIAMETER + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE, h = KL_ARMY_TRAY_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
 }
 
 // Block that takes a lock pin along X
@@ -439,15 +459,24 @@ module _army_tray_letter(letter) {
   linear_extrude(KL_ARMY_TRAY_TEXT_DEPTH + KL_EPSILON) text(letter, size = KL_ARMY_TRAY_LETTER_SIZE, font = KL_ARMY_TRAY_FONT, halign = "center", valign = "center", $fn = KL_ARMY_TRAY_TEXT_FN);
 }
 
+// Names the height units, tells walls apart in storage
+function _army_tray_height_mark(units_z) = str("H", units_z);
+
+// Recessed in the outer face, its middle at z = 0
+module _army_tray_outer_text(text, size, halign = "center") {
+  back(KL_ARMY_TRAY_TEXT_DEPTH) xrot(90) linear_extrude(KL_ARMY_TRAY_TEXT_DEPTH + KL_EPSILON)
+    text(text, size = size, font = KL_ARMY_TRAY_FONT, halign = halign, valign = "center", $fn = KL_ARMY_TRAY_TEXT_FN);
+}
+
 // Recessed in the outer face, its middle at z = 0. One row per tray depth: Gridfinity units, HomeRacker support units and the holes for the handle's two lock pins
 module _army_tray_hole_table() {
   _rows = concat([["GF", "HR", "PINS"]], [for (depth = [KL_ARMY_TRAY_UNITS_Y_MIN:KL_ARMY_TRAY_TABLE_DEPTH_MAX])
     [str(depth), str(army_tray_support_units(depth)), str_join([for (hole = army_tray_handle_holes(depth)) KL_ARMY_TRAY_HANDLE_HOLES[hole]], "+")]]);
   _pitch = KL_ARMY_TRAY_TABLE_SIZE.y / len(_rows);
   _columns = [[-KL_ARMY_TRAY_TABLE_SIZE.x / 2, "left"], [-KL_ARMY_TRAY_TABLE_SIZE.x / 12, "center"], [KL_ARMY_TRAY_TABLE_SIZE.x / 2, "right"]];
-  back(KL_ARMY_TRAY_TEXT_DEPTH) xrot(90) linear_extrude(KL_ARMY_TRAY_TEXT_DEPTH + KL_EPSILON) for (row = idx(_rows), column = idx(_columns))
-    translate([_columns[column][0], ((len(_rows) - 1) / 2 - row) * _pitch])
-      text(_rows[row][column], size = KL_ARMY_TRAY_TABLE_TEXT_SIZE, font = KL_ARMY_TRAY_FONT, halign = _columns[column][1], valign = "center", $fn = KL_ARMY_TRAY_TEXT_FN);
+  for (row = idx(_rows), column = idx(_columns))
+    translate([_columns[column][0], 0, ((len(_rows) - 1) / 2 - row) * _pitch])
+      _army_tray_outer_text(_rows[row][column], KL_ARMY_TRAY_TABLE_TEXT_SIZE, _columns[column][1]);
 }
 
 /**
@@ -521,6 +550,7 @@ module army_tray_wall(units_x, units_z, model_height, debug_colors = false, disa
         _army_tray_opening(_depth - KL_ARMY_TRAY_WALL_STRENGTH, KL_ARMY_TRAY_SOCKET_INSIDE, 0, _lead_in);
       }
       up(_height - KL_ARMY_TRAY_SOCKET_SIZE / 2) _army_tray_handle_cuts(disable_chamfer);
+      up(_height - KL_ARMY_TRAY_MARK_Z) _army_tray_outer_text(_army_tray_height_mark(units_z), KL_ARMY_TRAY_MARK_SIZE);
       // in the middle of the straight sides
       if (_side[3].y - _table_bottom >= KL_ARMY_TRAY_TABLE_SIZE.y) up((_table_bottom + _side[3].y) / 2) _army_tray_hole_table();
     }
@@ -555,28 +585,50 @@ function _army_tray_label_y(units_y, units) =
   _middles[min_index([for (middle = _middles) abs(middle)])];
 
 /**
- * 📦 army_tray_assembly module
+ * 🖼️ army_tray_frame module
  *
- * BOSL2 attachable. Tray with both walls, handle and lock pins, as it stands in a crate.
- * Takes the arguments of army_tray(), units_z and model_height. label comes from army_tray_label_fit(), undef leaves the handle bare.
+ * BOSL2 attachable. Walls, handle, lock pins and label as they stand on a tray. The tray goes to its BOTTOM.
+ *
+ * Parameters:
+ *   units (list): [x, y] grid units of the tray.
+ *   units_z (int): height units of tray and handle, see army_tray_height().
+ *   model_height (number): tallest model, the walls slope in above it.
+ *   label (object, default=undef): see army_tray_label_fit(), undef leaves the handle bare.
+ *
+ * Usage:
+ *   army_tray_frame([1, 7], 14, 50) position(BOTTOM) army_tray(groups, layout, anchor = BOTTOM);
  */
-module army_tray_assembly(groups, layout, units_z, model_height, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_magnets = "corners", label = undef, label_font = KL_FONT_HEADING,
+module army_tray_frame(units, units_z, model_height, label = undef, label_font = KL_FONT_HEADING,
   debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
-  _size = army_tray_size(layout.units);
+  _size = army_tray_size(units);
   _height = units_z * KL_GRIDFINITY_HEIGHT_UNIT;
+  _handle_z = _height - KL_ARMY_TRAY_SOCKET_SIZE / 2;
 
   attachable(anchor, spin, orient, size = [_size.x, _size.y, _height]) {
     down(_height / 2) {
-      army_tray(groups, layout, recess_depth, grid_magnets, debug_colors, disable_chamfer, anchor = BOTTOM)
-        for (side = [["front_wall", 0], ["back_wall", 180]]) position(side[0])
-          army_tray_wall(layout.units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = BOTTOM + FRONT, spin = side[1]);
-      translate([0, _army_tray_handle_shift(layout.units.y), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) yrot(90) army_tray_support(layout.units.y, debug_colors, disable_chamfer);
-      _army_tray_pins(layout.units, units_z, debug_colors);
-      if (!is_undef(label)) translate([0, _army_tray_label_y(layout.units.y, label.units), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) {
+      for (end = [0, 180]) zrot(end) translate([0, -_size.y / 2, BB_HEIGHT + KL_ARMY_TRAY_DECK])
+        army_tray_wall(units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = BOTTOM + FRONT);
+      translate([0, _army_tray_handle_shift(units.y), _handle_z]) yrot(90) army_tray_support(units.y, debug_colors, disable_chamfer);
+      _army_tray_pins(units, units_z, debug_colors);
+      if (!is_undef(label)) translate([0, _army_tray_label_y(units.y, label.units), _handle_z]) {
         army_tray_label(label, label_font, debug_colors, disable_chamfer, anchor = "support");
         color(debug_colors ? HR_GREEN : KL_ARMY_TRAY_PIN_COLOR) for (y = army_tray_label_pins(label.units)) back(y) _army_tray_pin(1, LP_GRIP_NO_GRIP);
       }
     }
+    children();
+  }
+}
+
+/**
+ * 📦 army_tray_assembly module
+ *
+ * BOSL2 attachable. Tray with both walls, handle and lock pins, as it stands in a crate.
+ * Takes the arguments of army_tray() and army_tray_frame().
+ */
+module army_tray_assembly(groups, layout, units_z, model_height, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_magnets = "corners", label = undef, label_font = KL_FONT_HEADING,
+  debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
+  army_tray_frame(layout.units, units_z, model_height, label, label_font, debug_colors, disable_chamfer, anchor, spin, orient) {
+    position(BOTTOM) army_tray(groups, layout, recess_depth, grid_magnets, debug_colors, disable_chamfer, anchor = BOTTOM);
     children();
   }
 }

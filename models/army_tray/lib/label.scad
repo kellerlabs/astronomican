@@ -41,7 +41,7 @@ KL_ARMY_TRAY_LABEL_FN = 24;
  * 🏷️ army_tray_label_fit function
  *
  * Returns how a text goes on a label of at most units_max HomeRacker units, as an object:
- *   units (int): length of the label.
+ *   units (int): length of the label. Odd or even like units_max, so the same number of holes stays free on both sides.
  *   size (number): text size. Shrinks where the text doesn't fit, down to KL_ARMY_TRAY_LABEL_TEXT_SIZE_MIN.
  *   text (string): what fits at that size, whole letters only.
  *
@@ -55,9 +55,10 @@ function army_tray_label_fit(text, units_max, size = KL_ARMY_TRAY_LABEL_TEXT_SIZ
     _room = _army_tray_label_length(units_max) - 2 * KL_ARMY_TRAY_LABEL_MARGIN,
     _sizes = [for (shrunk = [size:-0.5:KL_ARMY_TRAY_LABEL_TEXT_SIZE_MIN]) if (_width(text, shrunk) <= _room) shrunk],
     _size = len(_sizes) > 0 ? _sizes[0] : KL_ARMY_TRAY_LABEL_TEXT_SIZE_MIN,
-    _text = len(_sizes) > 0 ? text : _army_tray_label_cut(text, function (letters) _width(letters, _size) <= _room)
+    _text = len(_sizes) > 0 ? text : _army_tray_label_cut(text, function (letters) _width(letters, _size) <= _room),
+    _units = max(1, ceil((_width(_text, _size) + 2 * KL_ARMY_TRAY_LABEL_MARGIN + KL_TOLERANCE) / BASE_UNIT))
   )
-  object(text = _text, size = _size, units = max(1, ceil((_width(_text, _size) + 2 * KL_ARMY_TRAY_LABEL_MARGIN + KL_TOLERANCE) / BASE_UNIT)));
+  object(text = _text, size = _size, units = _units + (units_max - _units) % 2);
 
 // Drops letters from the end until the text fits
 function _army_tray_label_cut(text, fits) = text == "" || (fits(text) && text[len(text) - 1] != " ") ? text : _army_tray_label_cut(substr(text, 0, len(text) - 1), fits);

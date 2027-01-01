@@ -165,6 +165,7 @@ KL_ARMY_TRAY_RECESS_WALL = 1.2;
 KL_ARMY_TRAY_MAGNET_DEPTH = KL_BASE_INSERT_MAGNET_HEIGHT + KL_PRINTING_LAYER_HEIGHT;
 KL_ARMY_TRAY_GRID_MAGNET_DEPTH = 2 + KL_PRINTING_LAYER_HEIGHT * 2;
 KL_ARMY_TRAY_DECK = KL_PRINTING_LAYER_HEIGHT * 3;
+KL_ARMY_TRAY_FLOOR_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
 KL_ARMY_TRAY_WALL_STRENGTH = 1.2;
 KL_ARMY_TRAY_WALL_GAP = 0.1;
 KL_ARMY_TRAY_WALL_CHAMFER = 2.2;
@@ -201,14 +202,17 @@ KL_ARMY_TRAY_FONT = "Liberation Sans:style=Bold";
 KL_ARMY_TRAY_TEXT_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;
 KL_ARMY_TRAY_TEXT_FN = 24;
 KL_ARMY_TRAY_LETTER_SIZE = 3.5;
+KL_ARMY_TRAY_MARK_SIZE = 6;
+KL_ARMY_TRAY_MARK_Z = 5;
 KL_ARMY_TRAY_TABLE_TEXT_SIZE = 4;
 KL_ARMY_TRAY_TABLE_SIZE = [31, 51];
 KL_ARMY_TRAY_TABLE_DEPTH_MAX = 9;
 KL_ARMY_TRAY_PRINT_PIN_SPACING = [12, 28];
 KL_ARMY_TRAY_UNITS_X_MAX = 7;
 KL_ARMY_TRAY_UNITS_Y_MIN = 2;
-$fn = 100;
+// --- from army_tray_parts.scad ---
 KL_ARMY_TRAY_PRINT_GAP = 5;
+$fn = 100;
 
 groups = [
   army_tray_group(round_base(25), count_25, clearance_25),
@@ -217,12 +221,6 @@ groups = [
   army_tray_group(oval_base(60, 35.5), count_60x35, clearance_60x35)
 ];
 layout = army_tray_layout(groups, units_y_max);
-units = layout.units;
-units_z = army_tray_height(model_height, height_clearance);
-handle_holes = [for (hole = army_tray_handle_holes(units.y)) KL_ARMY_TRAY_HANDLE_HOLES[hole]];
-wall_length = army_tray_wall_height(units_z);
-
-label_font_name = label_font == "Orbitron" ? KL_FONT_HEADING : KL_FONT_BODY;
 function kl_rounded_level(p1, p2, z, rounding = 0) = [[abs(p2.x - p1.x), abs(p2.y - p1.y)], rounding, z, (p1 + p2) / 2];
 module kl_rounded_stack(levels) {
   assert(len(levels) >= 2, "kl_rounded_stack: needs at least two levels");
@@ -657,9 +655,10 @@ function army_tray_label_fit(text, units_max, size = KL_ARMY_TRAY_LABEL_TEXT_SIZ
     _room = _army_tray_label_length(units_max) - 2 * KL_ARMY_TRAY_LABEL_MARGIN,
     _sizes = [for (shrunk = [size:-0.5:KL_ARMY_TRAY_LABEL_TEXT_SIZE_MIN]) if (_width(text, shrunk) <= _room) shrunk],
     _size = len(_sizes) > 0 ? _sizes[0] : KL_ARMY_TRAY_LABEL_TEXT_SIZE_MIN,
-    _text = len(_sizes) > 0 ? text : _army_tray_label_cut(text, function (letters) _width(letters, _size) <= _room)
+    _text = len(_sizes) > 0 ? text : _army_tray_label_cut(text, function (letters) _width(letters, _size) <= _room),
+    _units = max(1, ceil((_width(_text, _size) + 2 * KL_ARMY_TRAY_LABEL_MARGIN + KL_TOLERANCE) / BASE_UNIT))
   )
-  object(text = _text, size = _size, units = max(1, ceil((_width(_text, _size) + 2 * KL_ARMY_TRAY_LABEL_MARGIN + KL_TOLERANCE) / BASE_UNIT)));
+  object(text = _text, size = _size, units = _units + (units_max - _units) % 2);
 function _army_tray_label_cut(text, fits) = text == "" || (fits(text) && text[len(text) - 1] != " ") ? text : _army_tray_label_cut(substr(text, 0, len(text) - 1), fits);
 function _army_tray_label_length(units) = units * BASE_UNIT - KL_TOLERANCE;
 function army_tray_label_pins(units) = units == 1 ? [0] : [-1, 1] * (units - 1) * BASE_UNIT / 2;
@@ -784,50 +783,58 @@ module _army_tray_grid_magnets(units) {
   grid_copies(n = 2, spacing = add_scalar(units * GRIDFINITY_BASE_UNIT, KL_GRIDFINITY_MAGNET_HOLE_SPACING - GRIDFINITY_BASE_UNIT))
     down(KL_EPSILON) cyl(d = KL_GRIDFINITY_MAGNET_HOLE_DIAMETER, h = KL_ARMY_TRAY_GRID_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
 }
+function _army_tray_body_height(floor) = BB_HEIGHT + max(floor, KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_ANCHOR_HEIGHT);
+module _army_tray_body(units, grid_magnets, disable_chamfer) {
+  assert(in_list(grid_magnets, ["corners", "all", "none"]), "grid_magnets must be corners, all or none");
+  _size = army_tray_size(units);
+  if (grid_magnets == "all")
+    grid_copies(n = units, spacing = GRIDFINITY_BASE_UNIT) difference() {
+      binbase_cell();
+      _army_tray_grid_magnets([1, 1]);
+    }
+  else
+    difference() {
+      binbase(units.x, units.y, anchor = BOTTOM);
+      if (grid_magnets == "corners") _army_tray_grid_magnets(units);
+    }
+  up(BB_HEIGHT - KL_EPSILON) linear_extrude(KL_ARMY_TRAY_DECK + KL_EPSILON) rect(_size, rounding = BB_TOP_PART_ROUNDING);
+  for (end = [0, 180], pin = army_tray_wall_pins(units.x)) up(BB_HEIGHT + KL_ARMY_TRAY_DECK - KL_EPSILON) zrot(end)
+    translate([pin[0], -_size.y / 2 + KL_ARMY_TRAY_WALL_STRENGTH + KL_ARMY_TRAY_WALL_GAP, 0]) _army_tray_anchor(disable_chamfer);
+}
+module _army_tray_floor(units, floor, disable_chamfer) {
+  _size = army_tray_size(units);
+  up(BB_HEIGHT - KL_EPSILON)
+    kl_cuboid([_size.x, _size.y - 2 * KL_ARMY_TRAY_ANCHOR_DEPTH, floor + KL_EPSILON], rounding = KL_ARMY_TRAY_EDGE_ROUNDING, chamfer = disable_chamfer ? 0 : KL_ARMY_TRAY_FLOOR_CHAMFER, chamfer_edges = [TOP], anchor = BOTTOM)
+      children();
+}
 module army_tray(groups, layout, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_magnets = "corners",
   debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
-  assert(in_list(grid_magnets, ["corners", "all", "none"]), "grid_magnets must be corners, all or none");
-  _units = layout.units;
-  _size = army_tray_size(_units);
+  _size = army_tray_size(layout.units);
   _floor = KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH + recess_depth;
-  _height = BB_HEIGHT + max(_floor, KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_ANCHOR_HEIGHT);
-  _chamfer = disable_chamfer ? 0 : KL_PRINTING_LAYER_HEIGHT * 2;
-  _anchors = [
-    named_anchor("front_wall", [0, -_size.y / 2, BB_HEIGHT + KL_ARMY_TRAY_DECK - _height / 2], UP, 0),
-    named_anchor("back_wall", [0, _size.y / 2, BB_HEIGHT + KL_ARMY_TRAY_DECK - _height / 2], UP, 180)
-  ];
+  _height = _army_tray_body_height(_floor);
+  _chamfer = disable_chamfer ? 0 : KL_ARMY_TRAY_FLOOR_CHAMFER;
 
-  attachable(anchor, spin, orient, size = [_size.x, _size.y, _height], anchors = _anchors) {
+  attachable(anchor, spin, orient, size = [_size.x, _size.y, _height]) {
     down(_height / 2) color(debug_colors ? HR_BLUE : KL_ARMY_TRAY_PRIMARY_COLOR) {
-      if (grid_magnets == "all")
-        grid_copies(n = _units, spacing = GRIDFINITY_BASE_UNIT) difference() {
-          binbase_cell();
-          _army_tray_grid_magnets([1, 1]);
-        }
-      else
-        difference() {
-          binbase(_units.x, _units.y, anchor = BOTTOM);
-          if (grid_magnets == "corners") _army_tray_grid_magnets(_units);
-        }
-      up(BB_HEIGHT - KL_EPSILON) linear_extrude(KL_ARMY_TRAY_DECK + KL_EPSILON) rect(_size, rounding = BB_TOP_PART_ROUNDING);
-      up(BB_HEIGHT - KL_EPSILON) difference() {
-        kl_cuboid([_size.x, _size.y - 2 * KL_ARMY_TRAY_ANCHOR_DEPTH, _floor + KL_EPSILON], rounding = KL_ARMY_TRAY_EDGE_ROUNDING, chamfer = _chamfer, chamfer_edges = [TOP], anchor = BOTTOM);
-        for (place = layout.placements) let(_group = groups[place[0]]) translate([place[1].x, place[1].y, _floor + KL_EPSILON]) {
+      _army_tray_body(layout.units, grid_magnets, disable_chamfer);
+      difference() {
+        _army_tray_floor(layout.units, _floor, disable_chamfer);
+        for (place = layout.placements) let(_group = groups[place[0]]) translate([place[1].x, place[1].y, BB_HEIGHT + _floor]) {
           down(recess_depth) linear_extrude(recess_depth + 1) polygon(_army_tray_base_path(_group, place[2], KL_ARMY_TRAY_RECESS_CLEARANCE));
           if (_chamfer > 0) hull() {
             down(_chamfer) linear_extrude(KL_EPSILON) polygon(_army_tray_base_path(_group, place[2], KL_ARMY_TRAY_RECESS_CLEARANCE));
             linear_extrude(KL_EPSILON) polygon(_army_tray_base_path(_group, place[2], KL_ARMY_TRAY_RECESS_CLEARANCE + _chamfer));
           }
           for (magnet = army_tray_magnet_positions(_group.base)) translate(place[2] ? [magnet.y, magnet.x, 0] : [magnet.x, magnet.y, 0])
-            down(recess_depth + KL_ARMY_TRAY_MAGNET_DEPTH)
-              cyl(d = KL_BASE_INSERT_MAGNET_DIAMETER + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE, h = KL_ARMY_TRAY_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
+            down(recess_depth) _army_tray_magnet_pocket();
         }
       }
-      for (end = [0, 180], pin = army_tray_wall_pins(_units.x)) up(BB_HEIGHT + KL_ARMY_TRAY_DECK - KL_EPSILON) zrot(end)
-        translate([pin[0], -_size.y / 2 + KL_ARMY_TRAY_WALL_STRENGTH + KL_ARMY_TRAY_WALL_GAP, 0]) _army_tray_anchor(disable_chamfer);
     }
     children();
   }
+}
+module _army_tray_magnet_pocket() {
+  down(KL_ARMY_TRAY_MAGNET_DEPTH) cyl(d = KL_BASE_INSERT_MAGNET_DIAMETER + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE, h = KL_ARMY_TRAY_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
 }
 module _army_tray_anchor(disable_chamfer) {
   _front = KL_ARMY_TRAY_WALL_STRENGTH + KL_ARMY_TRAY_WALL_GAP;
@@ -888,14 +895,19 @@ module _army_tray_handle_cuts(disable_chamfer) {
 module _army_tray_letter(letter) {
   linear_extrude(KL_ARMY_TRAY_TEXT_DEPTH + KL_EPSILON) text(letter, size = KL_ARMY_TRAY_LETTER_SIZE, font = KL_ARMY_TRAY_FONT, halign = "center", valign = "center", $fn = KL_ARMY_TRAY_TEXT_FN);
 }
+function _army_tray_height_mark(units_z) = str("H", units_z);
+module _army_tray_outer_text(text, size, halign = "center") {
+  back(KL_ARMY_TRAY_TEXT_DEPTH) xrot(90) linear_extrude(KL_ARMY_TRAY_TEXT_DEPTH + KL_EPSILON)
+    text(text, size = size, font = KL_ARMY_TRAY_FONT, halign = halign, valign = "center", $fn = KL_ARMY_TRAY_TEXT_FN);
+}
 module _army_tray_hole_table() {
   _rows = concat([["GF", "HR", "PINS"]], [for (depth = [KL_ARMY_TRAY_UNITS_Y_MIN:KL_ARMY_TRAY_TABLE_DEPTH_MAX])
     [str(depth), str(army_tray_support_units(depth)), str_join([for (hole = army_tray_handle_holes(depth)) KL_ARMY_TRAY_HANDLE_HOLES[hole]], "+")]]);
   _pitch = KL_ARMY_TRAY_TABLE_SIZE.y / len(_rows);
   _columns = [[-KL_ARMY_TRAY_TABLE_SIZE.x / 2, "left"], [-KL_ARMY_TRAY_TABLE_SIZE.x / 12, "center"], [KL_ARMY_TRAY_TABLE_SIZE.x / 2, "right"]];
-  back(KL_ARMY_TRAY_TEXT_DEPTH) xrot(90) linear_extrude(KL_ARMY_TRAY_TEXT_DEPTH + KL_EPSILON) for (row = idx(_rows), column = idx(_columns))
-    translate([_columns[column][0], ((len(_rows) - 1) / 2 - row) * _pitch])
-      text(_rows[row][column], size = KL_ARMY_TRAY_TABLE_TEXT_SIZE, font = KL_ARMY_TRAY_FONT, halign = _columns[column][1], valign = "center", $fn = KL_ARMY_TRAY_TEXT_FN);
+  for (row = idx(_rows), column = idx(_columns))
+    translate([_columns[column][0], 0, ((len(_rows) - 1) / 2 - row) * _pitch])
+      _army_tray_outer_text(_rows[row][column], KL_ARMY_TRAY_TABLE_TEXT_SIZE, _columns[column][1]);
 }
 module army_tray_wall(units_x, units_z, model_height, debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
   _width = army_tray_size([units_x, 1]).x;
@@ -954,6 +966,7 @@ module army_tray_wall(units_x, units_z, model_height, debug_colors = false, disa
         _army_tray_opening(_depth - KL_ARMY_TRAY_WALL_STRENGTH, KL_ARMY_TRAY_SOCKET_INSIDE, 0, _lead_in);
       }
       up(_height - KL_ARMY_TRAY_SOCKET_SIZE / 2) _army_tray_handle_cuts(disable_chamfer);
+      up(_height - KL_ARMY_TRAY_MARK_Z) _army_tray_outer_text(_army_tray_height_mark(units_z), KL_ARMY_TRAY_MARK_SIZE);
 
       if (_side[3].y - _table_bottom >= KL_ARMY_TRAY_TABLE_SIZE.y) up((_table_bottom + _side[3].y) / 2) _army_tray_hole_table();
     }
@@ -973,19 +986,19 @@ function _army_tray_label_y(units_y, units) =
     _middles = [for (i = [0:len(_slots) - units])(_slots[i] + _slots[i + units - 1]) / 2]
   )
   _middles[min_index([for (middle = _middles) abs(middle)])];
-module army_tray_assembly(groups, layout, units_z, model_height, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_magnets = "corners", label = undef, label_font = KL_FONT_HEADING,
+module army_tray_frame(units, units_z, model_height, label = undef, label_font = KL_FONT_HEADING,
   debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
-  _size = army_tray_size(layout.units);
+  _size = army_tray_size(units);
   _height = units_z * KL_GRIDFINITY_HEIGHT_UNIT;
+  _handle_z = _height - KL_ARMY_TRAY_SOCKET_SIZE / 2;
 
   attachable(anchor, spin, orient, size = [_size.x, _size.y, _height]) {
     down(_height / 2) {
-      army_tray(groups, layout, recess_depth, grid_magnets, debug_colors, disable_chamfer, anchor = BOTTOM)
-        for (side = [["front_wall", 0], ["back_wall", 180]]) position(side[0])
-          army_tray_wall(layout.units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = BOTTOM + FRONT, spin = side[1]);
-      translate([0, _army_tray_handle_shift(layout.units.y), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) yrot(90) army_tray_support(layout.units.y, debug_colors, disable_chamfer);
-      _army_tray_pins(layout.units, units_z, debug_colors);
-      if (!is_undef(label)) translate([0, _army_tray_label_y(layout.units.y, label.units), _height - KL_ARMY_TRAY_SOCKET_SIZE / 2]) {
+      for (end = [0, 180]) zrot(end) translate([0, -_size.y / 2, BB_HEIGHT + KL_ARMY_TRAY_DECK])
+        army_tray_wall(units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = BOTTOM + FRONT);
+      translate([0, _army_tray_handle_shift(units.y), _handle_z]) yrot(90) army_tray_support(units.y, debug_colors, disable_chamfer);
+      _army_tray_pins(units, units_z, debug_colors);
+      if (!is_undef(label)) translate([0, _army_tray_label_y(units.y, label.units), _handle_z]) {
         army_tray_label(label, label_font, debug_colors, disable_chamfer, anchor = "support");
         color(debug_colors ? HR_GREEN : KL_ARMY_TRAY_PIN_COLOR) for (y = army_tray_label_pins(label.units)) back(y) _army_tray_pin(1, LP_GRIP_NO_GRIP);
       }
@@ -1027,50 +1040,53 @@ module _army_tray_pins(units, units_z, debug_colors = false) {
 module _army_tray_pin(side, grip_type = LP_GRIP_STANDARD) {
   zrot(side > 0 ? -90 : 90) yrot(90) lockpin(grip_type);
 }
+module army_tray_parts(part, units, model_height, height_clearance = KL_ARMY_TRAY_HEIGHT_CLEARANCE, label_text = "", label_font = "Orbitron", label_text_size = KL_ARMY_TRAY_LABEL_TEXT_SIZE,
+  debug_colors = false, debug_anchors = false, disable_chamfer = false) {
+  _units_z = army_tray_height(model_height, height_clearance);
+  _holes = [for (hole = army_tray_handle_holes(units.y)) KL_ARMY_TRAY_HANDLE_HOLES[hole]];
+  _font = label_font == "Orbitron" ? KL_FONT_HEADING : KL_FONT_BODY;
+  _fit_label = function (units_y) army_tray_label_fit(label_text, army_tray_label_units_max(units_y), label_text_size, _font);
+  _label = label_text == "" ? undef : _fit_label(units.y);
 
-function fit_label(units_y) = army_tray_label_fit(label_text, army_tray_label_units_max(units_y), label_text_size, label_font_name);
-
-label = label_text == "" ? undef : fit_label(units.y);
-
-echo(str("Tray of ", units.x, "x", units.y, " units, ", units_z, " height units with the handle. Needs a HomeRacker support of ", army_tray_support_units(units.y), " units and ", len(army_tray_pin_types(units)), " lock pins. The handle's pins go into hole ", handle_holes[0], " of one wall and ", handle_holes[1], " of the other."));
-if (!is_undef(label)) {
-  echo(str("Label of ", label.units, " units with text size ", label.size, ". Needs ", len(army_tray_label_pins(label.units)), " headless lock pins."));
-  if (label.text != label_text) {
-    _depths = [for (depth = [units.y + 1:1:KL_ARMY_TRAY_TABLE_DEPTH_MAX]) if (fit_label(depth).text == label_text) depth];
-    echo(str("WARNING: The label's text is too long and got cut off after \"", label.text, "\". ", len(_depths) > 0 ? str("It fits trays from ", _depths[0], " units deep.") : "It fits no tray."));
+  echo(str("Tray of ", units.x, "x", units.y, " units, ", _units_z, " height units with the handle. Needs a HomeRacker support of ", army_tray_support_units(units.y), " units and ", len(army_tray_pin_types(units)), " lock pins. The handle's pins go into hole ", _holes[0], " of one wall and ", _holes[1], " of the other."));
+  if (!is_undef(_label)) {
+    echo(str("Label of ", _label.units, " units with text size ", _label.size, ". Needs ", len(army_tray_label_pins(_label.units)), " headless lock pins."));
+    if (_label.text != label_text) {
+      _depths = [for (depth = [units.y + 1:1:KL_ARMY_TRAY_TABLE_DEPTH_MAX]) if (_fit_label(depth).text == label_text) depth];
+      echo(str("WARNING: The label's text is too long and got cut off after \"", _label.text, "\". ", len(_depths) > 0 ? str("It fits trays from ", _depths[0], " units deep.") : "It fits no tray."));
+    }
   }
+  if (part == "label" && is_undef(_label)) echo("WARNING: Enter a label_text to get a label.");
+
+  _print = part == "print";
+  _size = army_tray_size(units);
+  _wall_length = army_tray_wall_height(_units_z);
+
+  _support_x = -(_size.x + BASE_UNIT) / 2 - KL_ARMY_TRAY_PRINT_GAP;
+  _label_x = _support_x - (BASE_UNIT + HR_SLEEVE_WIDTH) / 2 - KL_ARMY_TRAY_PRINT_GAP;
+  _pins_x = (is_undef(_label) ? _support_x - BASE_UNIT / 2 : _label_x - HR_SLEEVE_WIDTH / 2) - KL_ARMY_TRAY_PRINT_PIN_SPACING.x - KL_ARMY_TRAY_PRINT_GAP;
+
+  if (part == "assembly") {
+    army_tray_frame(units, _units_z, model_height, _label, _font, debug_colors, disable_chamfer, anchor = BOTTOM)
+      if (debug_anchors) show_anchors();
+    children();
+  }
+  if (part == "tray" || _print) children();
+  if (part == "wall" || _print)
+    for (side = _print ? [-1, 1] : [0]) translate(_print ? [_size.x + KL_ARMY_TRAY_PRINT_GAP, side * (_wall_length + KL_ARMY_TRAY_PRINT_GAP) / 2, 0] : [0, 0, 0])
+      army_tray_wall(units.x, _units_z, model_height, debug_colors, disable_chamfer, anchor = FRONT, orient = FRONT)
+        if (debug_anchors) show_anchors();
+  if (part == "support" || _print)
+    right(_print ? _support_x : 0) army_tray_support(units.y, debug_colors, disable_chamfer, anchor = BOTTOM)
+      if (debug_anchors) show_anchors();
+  if (part == "lockpins" || _print)
+    right(_print ? _pins_x : 0) army_tray_print_pins(units, _label, debug_colors, anchor = BOTTOM)
+      if (debug_anchors) show_anchors();
+  if (!is_undef(_label) && (part == "label" || _print))
+    right(_print ? _label_x : 0) army_tray_label(_label, _font, debug_colors, disable_chamfer, anchor = TOP, orient = DOWN)
+      if (debug_anchors) show_anchors();
 }
 
-if (part == "label" && is_undef(label)) echo("WARNING: Enter a label_text to get a label.");
-
-if (part == "assembly")
-  army_tray_assembly(groups, layout, units_z, model_height, recess_depth, grid_magnets, label, label_font_name, debug_colors, disable_chamfer, anchor = BOTTOM) {
-    if (debug_anchors) show_anchors();
-  }
-if (part == "tray" || part == "print")
-  army_tray(groups, layout, recess_depth, grid_magnets, debug_colors, disable_chamfer, anchor = BOTTOM) {
-    if (debug_anchors) show_anchors();
-  }
-if (part == "wall" || part == "print")
-  for (side = part == "print" ? [-1, 1] : [0]) translate(side == 0 ? [0, 0, 0] : [army_tray_size(units).x + KL_ARMY_TRAY_PRINT_GAP, side * (wall_length + KL_ARMY_TRAY_PRINT_GAP) / 2, 0])
-    army_tray_wall(units.x, units_z, model_height, debug_colors, disable_chamfer, anchor = FRONT, orient = FRONT) {
-      if (debug_anchors) show_anchors();
-    }
-
-// left of the tray: support, label, lock pins
-print_support_x = -(army_tray_size(units).x + BASE_UNIT) / 2 - KL_ARMY_TRAY_PRINT_GAP;
-print_label_x = print_support_x - (BASE_UNIT + HR_SLEEVE_WIDTH) / 2 - KL_ARMY_TRAY_PRINT_GAP;
-print_pins_x = (is_undef(label) ? print_support_x - BASE_UNIT / 2 : print_label_x - HR_SLEEVE_WIDTH / 2) - KL_ARMY_TRAY_PRINT_PIN_SPACING.x - KL_ARMY_TRAY_PRINT_GAP;
-if (part == "support" || part == "print")
-  right(part == "print" ? print_support_x : 0) army_tray_support(units.y, debug_colors, disable_chamfer, anchor = BOTTOM) {
-    if (debug_anchors) show_anchors();
-  }
-if (part == "lockpins" || part == "print")
-  right(part == "print" ? print_pins_x : 0) army_tray_print_pins(units, label, debug_colors, anchor = BOTTOM) {
-    if (debug_anchors) show_anchors();
-  }
-if (!is_undef(label) && (part == "label" || part == "print"))
-  right(part == "print" ? print_label_x : 0)
-    army_tray_label(label, label_font_name, debug_colors, disable_chamfer, anchor = TOP, orient = DOWN) {
-      if (debug_anchors) show_anchors();
-    }
+army_tray_parts(part, layout.units, model_height, height_clearance, label_text, label_font, label_text_size, debug_colors, debug_anchors, disable_chamfer)
+  army_tray(groups, layout, recess_depth, grid_magnets, debug_colors, disable_chamfer, anchor = BOTTOM)
+    if (debug_anchors && part != "assembly") show_anchors();
