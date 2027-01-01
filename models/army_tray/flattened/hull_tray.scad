@@ -165,6 +165,8 @@ KL_ARMY_TRAY_FONT = "Liberation Sans:style=Bold";
 KL_ARMY_TRAY_TEXT_DEPTH = KL_PRINTING_LAYER_HEIGHT * 2;
 KL_ARMY_TRAY_TEXT_FN = 24;
 KL_ARMY_TRAY_LETTER_SIZE = 3.5;
+KL_ARMY_TRAY_MARK_SIZE = 6;
+KL_ARMY_TRAY_MARK_Z = 5;
 KL_ARMY_TRAY_TABLE_TEXT_SIZE = 4;
 KL_ARMY_TRAY_TABLE_SIZE = [31, 51];
 KL_ARMY_TRAY_TABLE_DEPTH_MAX = 9;
@@ -668,14 +670,19 @@ module _army_tray_handle_cuts(disable_chamfer) {
 module _army_tray_letter(letter) {
   linear_extrude(KL_ARMY_TRAY_TEXT_DEPTH + KL_EPSILON) text(letter, size = KL_ARMY_TRAY_LETTER_SIZE, font = KL_ARMY_TRAY_FONT, halign = "center", valign = "center", $fn = KL_ARMY_TRAY_TEXT_FN);
 }
+function _army_tray_height_mark(units_z) = str("H", units_z);
+module _army_tray_outer_text(text, size, halign = "center") {
+  back(KL_ARMY_TRAY_TEXT_DEPTH) xrot(90) linear_extrude(KL_ARMY_TRAY_TEXT_DEPTH + KL_EPSILON)
+    text(text, size = size, font = KL_ARMY_TRAY_FONT, halign = halign, valign = "center", $fn = KL_ARMY_TRAY_TEXT_FN);
+}
 module _army_tray_hole_table() {
   _rows = concat([["GF", "HR", "PINS"]], [for (depth = [KL_ARMY_TRAY_UNITS_Y_MIN:KL_ARMY_TRAY_TABLE_DEPTH_MAX])
     [str(depth), str(army_tray_support_units(depth)), str_join([for (hole = army_tray_handle_holes(depth)) KL_ARMY_TRAY_HANDLE_HOLES[hole]], "+")]]);
   _pitch = KL_ARMY_TRAY_TABLE_SIZE.y / len(_rows);
   _columns = [[-KL_ARMY_TRAY_TABLE_SIZE.x / 2, "left"], [-KL_ARMY_TRAY_TABLE_SIZE.x / 12, "center"], [KL_ARMY_TRAY_TABLE_SIZE.x / 2, "right"]];
-  back(KL_ARMY_TRAY_TEXT_DEPTH) xrot(90) linear_extrude(KL_ARMY_TRAY_TEXT_DEPTH + KL_EPSILON) for (row = idx(_rows), column = idx(_columns))
-    translate([_columns[column][0], ((len(_rows) - 1) / 2 - row) * _pitch])
-      text(_rows[row][column], size = KL_ARMY_TRAY_TABLE_TEXT_SIZE, font = KL_ARMY_TRAY_FONT, halign = _columns[column][1], valign = "center", $fn = KL_ARMY_TRAY_TEXT_FN);
+  for (row = idx(_rows), column = idx(_columns))
+    translate([_columns[column][0], 0, ((len(_rows) - 1) / 2 - row) * _pitch])
+      _army_tray_outer_text(_rows[row][column], KL_ARMY_TRAY_TABLE_TEXT_SIZE, _columns[column][1]);
 }
 module army_tray_wall(units_x, units_z, model_height, debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
   _width = army_tray_size([units_x, 1]).x;
@@ -734,6 +741,7 @@ module army_tray_wall(units_x, units_z, model_height, debug_colors = false, disa
         _army_tray_opening(_depth - KL_ARMY_TRAY_WALL_STRENGTH, KL_ARMY_TRAY_SOCKET_INSIDE, 0, _lead_in);
       }
       up(_height - KL_ARMY_TRAY_SOCKET_SIZE / 2) _army_tray_handle_cuts(disable_chamfer);
+      up(_height - KL_ARMY_TRAY_MARK_Z) _army_tray_outer_text(_army_tray_height_mark(units_z), KL_ARMY_TRAY_MARK_SIZE);
 
       if (_side[3].y - _table_bottom >= KL_ARMY_TRAY_TABLE_SIZE.y) up((_table_bottom + _side[3].y) / 2) _army_tray_hole_table();
     }

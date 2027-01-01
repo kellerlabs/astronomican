@@ -106,6 +106,13 @@ for (x = [1:KL_ARMY_TRAY_UNITS_X_MAX], model = [20, 35, 50, 100, 250], clearance
   assert(_side[4].x >= KL_ARMY_TRAY_SOCKET_SIZE / 2 - KL_EPSILON, _name);
 }
 
+// The height mark fits on the front of the socket and the table stays clear of it
+for (units_z = [5, 14, 17, 99]) assert(textmetrics(_army_tray_height_mark(units_z), size = KL_ARMY_TRAY_MARK_SIZE, font = KL_ARMY_TRAY_FONT).size.x <= KL_ARMY_TRAY_SOCKET_SIZE - 2 * KL_BASE_CHAMFER, units_z);
+for (x = [1:KL_ARMY_TRAY_UNITS_X_MAX], model = [20:5:100], clearance = [0, 20, 60]) {
+  _height = army_tray_wall_height(army_tray_height(model, clearance));
+  assert(_army_tray_wall_side(x, _height, model)[3].y < _height - KL_ARMY_TRAY_MARK_Z - KL_ARMY_TRAY_MARK_SIZE / 2 - 1, str(x, " units, model ", model, ", clearance ", clearance));
+}
+
 // OpenSCAD replaces a missing font without a warning
 assert(fontmetrics(font = KL_FONT_HEADING).font.family == "Orbitron" && fontmetrics(font = KL_FONT_BODY).font.family == "Source Code Pro", "Run scadm install for the label's fonts");
 

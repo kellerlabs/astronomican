@@ -72,7 +72,7 @@ Both walls are the same part and fit trays of any depth. They depend on the tray
 | 8 | 22 | A | B |
 | 9 | 25 | A | A |
 
-The outer face of each wall shows this table: `GF` is the tray's depth in Gridfinity units, `HR` the support's length in HomeRacker units. Walls with less than 51 mm of straight side have no room for it.
+The outer face of each wall shows this table: `GF` is the tray's depth in Gridfinity units, `HR` the support's length in HomeRacker units. Walls with less than 51 mm of straight side have no room for it. Every wall carries its height units at the top, such as `H17`, so you can tell stored walls apart.
 
 ![Handle hole table on the outer face of a wall](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_wall_handle_hole_table.jpg)
 
