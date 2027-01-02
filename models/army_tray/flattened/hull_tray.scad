@@ -230,6 +230,7 @@ KL_ARMY_TRAY_TABLE_TEXT_SIZE = 4;
 KL_ARMY_TRAY_TABLE_SIZE = [31, 51];
 KL_ARMY_TRAY_TABLE_DEPTH_MAX = 9;
 KL_ARMY_TRAY_PRINT_PIN_SPACING = [12, 28];
+KL_ARMY_TRAY_UNITS_X_MAX = 7;
 KL_ARMY_TRAY_UNITS_Y_MIN = 2;
 // --- from army_tray_parts.scad ---
 KL_ARMY_TRAY_PRINT_GAP = 5;
@@ -1031,9 +1032,12 @@ function hull_tray_layout(hull, weapons = []) =
     "The hull's outer_width, outer_length, outer_height and deep_end_overhang must be measured, add them to data/hulls.json")
   let(
     _layouts = [for (turned = [false, true]) _hull_tray_row(hull, weapons, turned)],
-    _areas = [for (layout = _layouts) layout.units.x * layout.units.y]
+    _fitting = [for (layout = _layouts) if (layout.units.x <= KL_ARMY_TRAY_UNITS_X_MAX) layout],
+    _candidates = len(_fitting) > 0 ? _fitting : _layouts,
+    _smallest = _candidates[min_index([for (layout = _candidates) layout.units.x * layout.units.y])]
   )
-  _layouts[min_index(_areas)];
+  len(_fitting) > 0 ? _smallest
+  : echo(str("WARNING: The tray is ", _smallest.units.x, " units wide, the largest crate takes ", KL_ARMY_TRAY_UNITS_X_MAX, ". Split the weapons over several trays.")) _smallest;
 function _hull_tray_row(hull, weapons, turned) =
   let(
     _items = [for (i = idx(weapons)) each repeat(i, weapons[i].count)],
