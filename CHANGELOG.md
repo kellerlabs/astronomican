@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.2.0](https://github.com/kellerlabs/astronomican/compare/v1.1.2...v1.2.0) (2027-01-02)
+
+
+### ✨ Features
+
+* add insert, handle top and storage bin for vehicle hulls ([#28](https://github.com/kellerlabs/astronomican/issues/28)) ([d8b0ee5](https://github.com/kellerlabs/astronomican/commit/d8b0ee55234367c06f2e2088d852448e38aa3ca1))
+* **army_tray:** add hull tray for a vehicle and its magnetized weapons ([#38](https://github.com/kellerlabs/astronomican/issues/38)) ([37d9d00](https://github.com/kellerlabs/astronomican/commit/37d9d009bc9f7b5b0ea7bcf0a9115b8a0ff884d6))
+* **army_tray:** add tray that carries a unit with a HomeRacker handle ([#35](https://github.com/kellerlabs/astronomican/issues/35)) ([ef0012d](https://github.com/kellerlabs/astronomican/commit/ef0012d22dcad486a0af819be660985afd44b08e))
+* **army_tray:** carry models on 105x70 mm oval bases ([#39](https://github.com/kellerlabs/astronomican/issues/39)) ([63dfe22](https://github.com/kellerlabs/astronomican/commit/63dfe225d4f294c331d3f246fad8a3a869055bab))
+* **army_tray:** hold loose weapons on tips and pedestals ([#42](https://github.com/kellerlabs/astronomican/issues/42)) ([387566f](https://github.com/kellerlabs/astronomican/commit/387566f9ed923eb0320379cf937f51124cb70f82))
+
+
+### 📦 Dependencies
+
+* update dependency camunda/infra-global-github-actions/pull-request to v1.1.7 ([#41](https://github.com/kellerlabs/astronomican/issues/41)) ([000adb4](https://github.com/kellerlabs/astronomican/commit/000adb47b2b38ffe2ffaf7ffd96380e0540163c8))
+* update dependency openscad to v2027 ([#40](https://github.com/kellerlabs/astronomican/issues/40)) ([3cf55ea](https://github.com/kellerlabs/astronomican/commit/3cf55ea68cfe34aa316de185f450d47927af2a71))
+* update pre-commit hook renovatebot/pre-commit-hooks to v45.56.0 ([#36](https://github.com/kellerlabs/astronomican/issues/36)) ([c9e4df5](https://github.com/kellerlabs/astronomican/commit/c9e4df5b6613e99563bb8035e31a31eb22d5211e))
+
 ## [1.1.2](https://github.com/kellerlabs/astronomican/compare/v1.1.1...v1.1.2) (2026-12-26)
 
 
