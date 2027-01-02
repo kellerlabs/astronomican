@@ -38,7 +38,7 @@ KL_HULL_TRAY_ARROW_DEPTH = KL_PRINTING_LAYER_HEIGHT * 3;
  * 🗂️ hull_tray_layout function
  *
  * Returns object(units, plate_y, placements) for the smallest tray that takes a hull with its weapons in front: grid units, the middle of the plate along Y and the weapons as in army_tray_layout().
- * The hull's deep end points to the front and the hull stands as far back as it goes. The weapons stand in one row, all along X or all along Y, whichever gives the smaller tray within the width of the largest crate. A load too wide for it renders with a warning.
+ * The hull's deep end points to the front and the hull stands as far back as it goes. The weapons stand in one row, all along X or all along Y, whichever gives the smaller tray that fits the largest crate. A load too large for it renders with a warning.
  *
  * Parameters:
  *   hull (object): entry of hulls.json, see hull_by_name().
@@ -52,12 +52,12 @@ function hull_tray_layout(hull, weapons = []) =
     "The hull's outer_width, outer_length, outer_height and deep_end_overhang must be measured, add them to data/hulls.json")
   let(
     _layouts = [for (turned = [false, true]) _hull_tray_row(hull, weapons, turned)],
-    _fitting = [for (layout = _layouts) if (layout.units.x <= KL_ARMY_TRAY_UNITS_X_MAX) layout],
+    _fitting = [for (layout = _layouts) if (max(layout.units) <= KL_ARMY_TRAY_UNITS_X_MAX) layout],
     _candidates = len(_fitting) > 0 ? _fitting : _layouts,
     _smallest = _candidates[min_index([for (layout = _candidates) layout.units.x * layout.units.y])]
   )
   len(_fitting) > 0 ? _smallest
-  : echo(str("WARNING: The tray is ", _smallest.units.x, " units wide, the largest crate takes ", KL_ARMY_TRAY_UNITS_X_MAX, ". Split the weapons over several trays.")) _smallest;
+  : echo(str("WARNING: The tray takes ", _smallest.units.x, "x", _smallest.units.y, " units, the largest crate has ", KL_ARMY_TRAY_UNITS_X_MAX, "x", KL_ARMY_TRAY_UNITS_X_MAX, ". Split the weapons over several trays.")) _smallest;
 
 // Layout with the weapons along Y, or along X when turned
 function _hull_tray_row(hull, weapons, turned) =

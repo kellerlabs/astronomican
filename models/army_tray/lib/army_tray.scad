@@ -113,7 +113,7 @@ KL_ARMY_TRAY_TABLE_DEPTH_MAX = 9;  // largest tray depth in the table
 
 KL_ARMY_TRAY_PRINT_PIN_SPACING = [12, 28];  // between the lock pins on the print bed
 
-KL_ARMY_TRAY_UNITS_X_MAX = 7;  // the largest crate
+KL_ARMY_TRAY_UNITS_X_MAX = 7;  // the largest crate, as deep as it is wide
 KL_ARMY_TRAY_UNITS_Y_MIN = 2;  // leaves room for a hand between the handle's sockets
 
 /**

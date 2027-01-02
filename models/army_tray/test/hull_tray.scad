@@ -55,9 +55,10 @@ assert(army_tray_height(tank.outer_height) == 17);
 assert(hull_tray_layout(tank, [guns(2)]).units == [3, 5] && hull_tray_layout(tank, [guns(2)]).placements[0][2]);
 assert(hull_tray_layout(tank) == object(units = [3, 5], plate_y = layout.plate_y, placements = []));
 
-// The smaller of both trays has to fit the largest crate, a load too wide either way still renders
+// The smaller of both trays has to fit the largest crate, a load too large either way still renders
 bulky = function (weapon, count) hull_tray_layout(tank, [army_tray_pedestal_group(weapon, [9.2, 9.2], count)]).units;
 assert(bulky([73, 65], 4) == [7, 7], bulky([73, 65], 4));
+assert(bulky([20, 115], 2) == [6, 5], bulky([20, 115], 2));
 assert(bulky([73, 65], 8).x > KL_ARMY_TRAY_UNITS_X_MAX);
 
 // The printed insert sits 2.26mm above the rim, the plate still lifts the hull by more than a layer

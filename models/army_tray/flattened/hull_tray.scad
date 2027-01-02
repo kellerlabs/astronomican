@@ -1032,12 +1032,12 @@ function hull_tray_layout(hull, weapons = []) =
     "The hull's outer_width, outer_length, outer_height and deep_end_overhang must be measured, add them to data/hulls.json")
   let(
     _layouts = [for (turned = [false, true]) _hull_tray_row(hull, weapons, turned)],
-    _fitting = [for (layout = _layouts) if (layout.units.x <= KL_ARMY_TRAY_UNITS_X_MAX) layout],
+    _fitting = [for (layout = _layouts) if (max(layout.units) <= KL_ARMY_TRAY_UNITS_X_MAX) layout],
     _candidates = len(_fitting) > 0 ? _fitting : _layouts,
     _smallest = _candidates[min_index([for (layout = _candidates) layout.units.x * layout.units.y])]
   )
   len(_fitting) > 0 ? _smallest
-  : echo(str("WARNING: The tray is ", _smallest.units.x, " units wide, the largest crate takes ", KL_ARMY_TRAY_UNITS_X_MAX, ". Split the weapons over several trays.")) _smallest;
+  : echo(str("WARNING: The tray takes ", _smallest.units.x, "x", _smallest.units.y, " units, the largest crate has ", KL_ARMY_TRAY_UNITS_X_MAX, "x", KL_ARMY_TRAY_UNITS_X_MAX, ". Split the weapons over several trays.")) _smallest;
 function _hull_tray_row(hull, weapons, turned) =
   let(
     _items = [for (i = idx(weapons)) each repeat(i, weapons[i].count)],
