@@ -48,7 +48,7 @@ KL_ARMY_TRAY_DECK = KL_PRINTING_LAYER_HEIGHT * 3;                   // closes th
 KL_ARMY_TRAY_FLOOR_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
 
 // Weapons that travel off their model
-KL_ARMY_TRAY_WEAPON_EXPONENT = 10;                         // outline of a weapon, a rectangle with slightly rounded corners
+KL_ARMY_TRAY_WEAPON_EXPONENT = 1000;                       // outline of a weapon, a rectangle down to 0.1mm at its corners
 KL_ARMY_TRAY_TIP_FOOT = 2;                                 // widens the neck of a tip at 45 degrees on the floor
 KL_ARMY_TRAY_PEDESTAL_CLEARANCE = 0.2;                     // a pedestal is this much smaller than the flat spot of its weapon
 KL_ARMY_TRAY_PEDESTAL_WALL = KL_PRINTING_LAYER_WIDTH * 2;  // least material around a pedestal's magnet
@@ -394,8 +394,9 @@ module _army_tray_grid_magnets(units) {
     down(KL_EPSILON) cyl(d = KL_GRIDFINITY_MAGNET_HOLE_DIAMETER, h = KL_ARMY_TRAY_GRID_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
 }
 
-// Height of a tray with its surface this far above the feet
-function _army_tray_body_height(floor) = BB_HEIGHT + max(floor, KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_ANCHOR_HEIGHT);
+// Height of a tray with its surface this far above the feet, up to its tallest tip or pedestal
+function _army_tray_body_height(floor, groups, placements) =
+  BB_HEIGHT + max([floor, KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_ANCHOR_HEIGHT, each [for (place = placements) let(_group = groups[place[0]]) if (!is_undef(_group.mount)) floor + _army_tray_mount_height(_group)]]);
 
 // Everything below and beside a tray's floor: feet with magnet pockets, deck and the blocks for the walls' lock pins
 module _army_tray_body(units, grid_magnets, disable_chamfer) {
@@ -443,7 +444,7 @@ module army_tray(groups, layout, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_
   debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
   _size = army_tray_size(layout.units);
   _floor = KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH + recess_depth;
-  _height = _army_tray_body_height(_floor);
+  _height = _army_tray_body_height(_floor, groups, layout.placements);
   _chamfer = disable_chamfer ? 0 : KL_ARMY_TRAY_FLOOR_CHAMFER;
 
   attachable(anchor, spin, orient, size = [_size.x, _size.y, _height]) {

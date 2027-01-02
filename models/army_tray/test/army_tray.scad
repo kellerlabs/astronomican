@@ -107,6 +107,24 @@ assert(army_tray_layout(robots_wide, 5).units == [3, 5]);
 assert(army_tray_layout(robots_alone, 5).units == [2, 5]);
 assert(army_tray_height(70) == 17);
 
+// Weapons keep their clearance corner to corner, to bases and to each other
+cannons = function (count) army_tray_pedestal_group([20, 20], [9.2, 9.2], count);
+
+function corner_gap(group, place, other, other_place) =
+  let(
+    _half = function (group, place) is_undef(group.mount) || group.mount == "tip" ? [0, 0] : _army_tray_shape(group, place[2])[0],
+    _radius = function (group) is_undef(group.mount) || group.mount == "tip" ? group.semi_axes.x : 0,
+    _halves = _half(group, place) + _half(other, other_place),
+    _way = place[1] - other_place[1]
+  )
+  norm([for (axis = [0, 1]) max(0, abs(_way[axis]) - _halves[axis])]) - _radius(group) - _radius(other);
+
+for (groups = [robots, [cannons(3)], [cannons(8)], [rounds(60, 1, 2), guns(3)], [rounds(25, 5, 2), cannons(4)]], depth = [5, 7]) {
+  _places = army_tray_layout(groups, depth).placements;
+  for (i = idx(_places), j = idx(_places)) if (i < j) let(_group = groups[_places[i][0]], _other = groups[_places[j][0]], _gap = corner_gap(_group, _places[i], _other, _places[j]))
+    assert(_gap >= max(_group.clearance, _other.clearance) - LAYOUT_TOLERANCE, str(_group, _other, _gap));
+}
+
 // The weapon's outline surrounds its pedestal, distances count from the magnet's rim
 assert(approx(guns(1).semi_axes, [17.3, 40] / 2));
 assert(approx(guns(1).magnet_position, [-17.3 / 2 + 2.7 + 1, -20 + 5.7 + 1]));
@@ -207,6 +225,16 @@ assert(army_tray_pin_types([2, 4], army_tray_label_fit("Infantry", 7)) == [0, 0,
 left(120) army_tray_print_pins([2, 4], army_tray_label_fit("Infantry", 7), anchor = BOTTOM);
 left(160) army_tray_support(7, anchor = BOTTOM);
 left(180) army_tray_support(6, anchor = BOTTOM);
+
+// The attachable reaches up to the tallest holder, or to the walls' anchors when they are higher
+_floor_top = BB_HEIGHT + KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH;
+
+module check_height(height) {
+  assert(approx($parent_size.z, height), str($parent_size.z, " instead of ", height));
+}
+
+army_tray(robots, army_tray_layout(robots, 5), anchor = BOTTOM) check_height(_floor_top + KL_ARMY_TRAY_RECESS_DEPTH + army_tray_tip_height(8));
+army_tray([rounds(25, 9)], army_tray_layout([rounds(25, 9)], 5)) check_height(BB_HEIGHT + KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_ANCHOR_HEIGHT);
 
 army_tray_assembly(unit, army_tray_layout(unit, 7), 14, 50, label = army_tray_label_fit("Martian Infantry", army_tray_label_units_max(7)));
 left(60) army_tray_label(army_tray_label_fit("I", 2, font = KL_FONT_BODY), KL_FONT_BODY, debug_colors = true, disable_chamfer = true);

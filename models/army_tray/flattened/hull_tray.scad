@@ -180,7 +180,7 @@ KL_ARMY_TRAY_MAGNET_DEPTH = KL_BASE_INSERT_MAGNET_HEIGHT + KL_PRINTING_LAYER_HEI
 KL_ARMY_TRAY_GRID_MAGNET_DEPTH = 2 + KL_PRINTING_LAYER_HEIGHT * 2;
 KL_ARMY_TRAY_DECK = KL_PRINTING_LAYER_HEIGHT * 3;
 KL_ARMY_TRAY_FLOOR_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
-KL_ARMY_TRAY_WEAPON_EXPONENT = 10;
+KL_ARMY_TRAY_WEAPON_EXPONENT = 1000;
 KL_ARMY_TRAY_TIP_FOOT = 2;
 KL_ARMY_TRAY_PEDESTAL_CLEARANCE = 0.2;
 KL_ARMY_TRAY_PEDESTAL_WALL = KL_PRINTING_LAYER_WIDTH * 2;
@@ -691,7 +691,8 @@ module _army_tray_grid_magnets(units) {
   grid_copies(n = 2, spacing = add_scalar(units * GRIDFINITY_BASE_UNIT, KL_GRIDFINITY_MAGNET_HOLE_SPACING - GRIDFINITY_BASE_UNIT))
     down(KL_EPSILON) cyl(d = KL_GRIDFINITY_MAGNET_HOLE_DIAMETER, h = KL_ARMY_TRAY_GRID_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
 }
-function _army_tray_body_height(floor) = BB_HEIGHT + max(floor, KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_ANCHOR_HEIGHT);
+function _army_tray_body_height(floor, groups, placements) =
+  BB_HEIGHT + max([floor, KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_ANCHOR_HEIGHT, each [for (place = placements) let(_group = groups[place[0]]) if (!is_undef(_group.mount)) floor + _army_tray_mount_height(_group)]]);
 module _army_tray_body(units, grid_magnets, disable_chamfer) {
   assert(in_list(grid_magnets, ["corners", "all", "none"]), "grid_magnets must be corners, all or none");
   _size = army_tray_size(units);
@@ -1056,7 +1057,7 @@ module hull_tray(hull, weapons = [], grid_magnets = "corners", debug_colors = fa
   _layout = hull_tray_layout(hull, weapons);
   _size = army_tray_size(_layout.units);
   _floor = KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH;
-  _height = _army_tray_body_height(_floor + KL_HULL_TRAY_PLATE_HEIGHT);
+  _height = max(BB_HEIGHT + _floor + KL_HULL_TRAY_PLATE_HEIGHT, _army_tray_body_height(_floor, weapons, _layout.placements));
   _plate = [hull.inner_width - KL_HULL_TRAY_FIT_CLEARANCE, hull.inner_length - KL_HULL_TRAY_FIT_CLEARANCE, KL_HULL_TRAY_PLATE_HEIGHT + KL_EPSILON];
 
   attachable(anchor, spin, orient, size = [_size.x, _size.y, _height]) {

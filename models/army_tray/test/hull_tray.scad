@@ -58,6 +58,9 @@ assert(hull_tray_layout(tank) == object(units = [3, 5], plate_y = layout.plate_y
 // The printed insert sits 2.26mm above the rim, the plate still lifts the hull by more than a layer
 assert(KL_HULL_TRAY_PLATE_HEIGHT - 2.26 > KL_PRINTING_LAYER_HEIGHT);
 
+// The attachable reaches up to the tallest holder
+hull_tray(tank, [arms(1)]) assert(approx($parent_size.z, BB_HEIGHT + KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH + army_tray_tip_height(8)));
+
 army_tray_parts("assembly", layout.units, tank.outer_height, label_text = "Hover Tank") hull_tray(tank, [cannons(2)], anchor = BOTTOM);
 right(400) army_tray_parts("print", layout.units, tank.outer_height, debug_colors = true) hull_tray(tank, [arms(7)], debug_colors = true, anchor = BOTTOM);
 right(800) hull_tray(tank, grid_magnets = "none", disable_chamfer = true);

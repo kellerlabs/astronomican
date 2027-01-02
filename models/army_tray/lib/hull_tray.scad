@@ -96,7 +96,7 @@ module hull_tray(hull, weapons = [], grid_magnets = "corners", debug_colors = fa
   _layout = hull_tray_layout(hull, weapons);
   _size = army_tray_size(_layout.units);
   _floor = KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH;
-  _height = _army_tray_body_height(_floor + KL_HULL_TRAY_PLATE_HEIGHT);
+  _height = max(BB_HEIGHT + _floor + KL_HULL_TRAY_PLATE_HEIGHT, _army_tray_body_height(_floor, weapons, _layout.placements));
   _plate = [hull.inner_width - KL_HULL_TRAY_FIT_CLEARANCE, hull.inner_length - KL_HULL_TRAY_FIT_CLEARANCE, KL_HULL_TRAY_PLATE_HEIGHT + KL_EPSILON];
 
   attachable(anchor, spin, orient, size = [_size.x, _size.y, _height]) {
