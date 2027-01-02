@@ -205,14 +205,15 @@ function army_tray_pedestal_group(weapon, flat, count = 1, clearance = KL_ARMY_T
     _diameter = min(magnet[0], floor(2 * _room - KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE + KL_EPSILON)),
     // the floor takes the pocket of a 2mm magnet, a higher one needs more pedestal
     _height = max(height, magnet[1] + KL_PRINTING_LAYER_HEIGHT - KL_ARMY_TRAY_MAGNET_DEPTH),
-    _warning = count == 0 ? undef
-    : _height > height + KL_EPSILON ? str("WARNING: A magnet of ", magnet[1], "mm height needs a pedestal of ", _height, "mm.")
-    : _grown ? "WARNING: The flat spot leaves no room for a magnet, so the pedestal is larger than the flat spot. Check its size and the distance of the magnet to its edge."
-    : _diameter < magnet[0] ? str("WARNING: A ", magnet[0], "mm magnet is too large for the pedestal, it takes one of ", _diameter, "mm.") : undef
+    _warnings = [
+      if (_height > height + KL_EPSILON) str("A magnet of ", magnet[1], "mm height needs a pedestal of ", _height, "mm."),
+      if (_grown) "The flat spot leaves no room for a magnet, so the pedestal is larger than the flat spot. Check its size and the distance of the magnet to its edge.",
+      if (_diameter < magnet[0]) str("A ", magnet[0], "mm magnet is too large for the pedestal, it takes one of ", _diameter, "mm.")
+    ]
   )
   let(_group = object(mount = "pedestal", count = count, clearance = clearance, semi_axes = (_max - _min) / 2, exponent = KL_ARMY_TRAY_WEAPON_EXPONENT,
     magnet = [_diameter, magnet[1]], magnet_position = -(_min + _max) / 2, pedestal_position = (_pedestal_min + _pedestal_max - _min - _max) / 2, pedestal_size = _pedestal_max - _pedestal_min, pedestal_height = _height))
-  is_undef(_warning) ? _group : echo(_warning) _group;
+  count == 0 || len(_warnings) == 0 ? _group : echo(str("WARNING: ", str_join(_warnings, " "))) _group;
 
 /**
  * 🗂️ army_tray_layout function

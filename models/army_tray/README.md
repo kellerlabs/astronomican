@@ -41,7 +41,7 @@ A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker cr
 - Between two neighbours the larger clearance counts, 2 mm by default. The same space stays free to the sides of the tray, so models don't catch on the crate.
 - 🔄 Turn models so that weapons point into a gap or along the tray, also away from trays next to it. Models on a single magnet turn freely. Round bases with several magnets get twice as many pockets, so a 60 mm base turns in steps of 60°. Only fill the pockets you use.
 - Ovals only turn by 180°. Point weapons that reach past the base away from the wall.
-- Raise the clearance when turning isn't enough: measure from the base's rim to the tip that reaches out furthest. With that value the model turns freely.
+- Raise the clearance when turning isn't enough: measure from the base's rim to the tip that reaches out furthest. With that value the model turns freely past its neighbours' bases. Where two weapons can point into the same gap, enter the sum of both distances.
 
 ### 🧮 Tray sizes
 
