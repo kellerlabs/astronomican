@@ -261,6 +261,14 @@ scadm export-png models/army_tray/parts/weapon_holder_test.scad -D weapon_width=
 |---|
 | ![Martian warlord on a 2x3 tray](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_2x3_martian_warlord_aboard.jpg) |
 
+| **Two robots, their handler and loose weapons on a 2x6 tray** | **From above** |
+|---|---|
+| ![Two robots, their handler and loose weapons on a 2x6 tray](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_2x6_robots_aboard.jpg) | ![Robot tray from above, with its handle next to it](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_2x6_robots_top_view.jpg) |
+
+| **Magnets in tips and pedestals** | **Three trays in a 5x7 crate** |
+|---|---|
+| ![Empty robot tray with magnets in tips and pedestals](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_2x6_robots_empty.jpg) | ![Robot tray next to a hull tray and a warlord tray in a 5x7 crate](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_2x6_robots_in_crate_5x7.jpg) |
+
 | **Hover tank and cannons on a 3x5 hull tray** | **Next to an army tray in a 5x7 crate** |
 |---|---|
 | ![Hover tank and cannons on a 3x5 hull tray](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/hull_tray_3x5_hover_tank_aboard.jpg) | ![Hull tray next to an army tray in a 5x7 crate](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/hull_tray_next_to_army_tray_in_crate_5x7.jpg) |
