@@ -20,7 +20,7 @@
 - **Height**: follows the tallest model of the unit plus 20 mm. The total is rounded up to whole Gridfinity height units, so in a crate of the same height the crate or lid above holds the tray down. Units in a crate change over time, and wall extensions raise the crate when a taller one moves in.
 - **Grid magnets**: only in the tray's four corners. A 2x7 tray has 56 pockets in its feet and a 25 mm base a single magnet, so a fully magnetized tray comes loose with a jolt.
 - **Recess**: 1.6 mm deep and 0.5 mm wider than the base's measured outer size in [bases.json](../../data/bases.json). A 60 mm base measures 64.4 mm.
-- **Clearance**: one value per base size, 1 mm by default, the same in all directions. Models stand base to base in a game too, and weapons that reach further point into gaps once the model is turned. Nine 25 mm bases and a 60x35.5 mm oval fit on 1x7 units that way, with 5 mm around the rounds and 8 mm around the oval they need 2x6.
+- **Clearance**: one value per base size, 2 mm by default, the same in all directions. Between two neighbours the larger value counts, so the same space stays free between models and to the sides of the tray, where a model could catch on the crate. Models stand base to base in a game too, and weapons that reach further point into gaps once the model is turned. Nine 25 mm bases and a 60x35.5 mm oval fit on 1x7 units that way, with 5 mm around the rounds and 8 mm around the oval they need 2x5.
 - **Magnet pockets**: twice as many as magnets on round bases with several, for finer turning steps.
 - **Layout**: largest bases first, each at the frontmost free spot of evenly spaced columns. The shortest result over several column counts and both oval directions wins.
 
@@ -29,6 +29,7 @@ Rejected:
 - HomeRacker connectors and supports as the whole frame: they take almost 40 mm of depth.
 - Walls made for one depth, with the hole where the support ends: a unit that grows needs new walls.
 - Five hole positions for a centred handle: they take sockets of about 33 mm.
+- Adding up the clearances of two neighbours: models end up twice as far from each other as from the sides of the tray.
 - Overhang per side of every model: too many parameters, and turning models solves most of it.
 - Several angled recesses per oval: they merge into a star that no longer holds the base sideways.
 - One height for all trays of a crate: every change of units would mean new walls.

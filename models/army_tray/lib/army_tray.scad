@@ -29,13 +29,14 @@ include <homeracker/models/core/lib/lockpin.scad>
 include <homeracker/models/essentials/lib/kl_cuboid.scad>
 include <homeracker/models/gridfinity/lib/binbase.scad>
 include <../../base_insert/lib/base_insert.scad>
+include <../../painting_handle_fine_tip/lib/painting_handle_fine_tip.scad>
 include <label.scad>
 
 KL_ARMY_TRAY_PRIMARY_COLOR = KL_SCORCHED_EARTH;
 KL_ARMY_TRAY_WALL_COLOR = KL_MARTIAN_RED;
 KL_ARMY_TRAY_PIN_COLOR = KL_IVORY_WHITE;
 
-KL_ARMY_TRAY_CLEARANCE = 1;            // default space around a base, models also stand base to base in a game
+KL_ARMY_TRAY_CLEARANCE = 2;            // default space around a base or weapon, between two of them the larger one counts
 KL_ARMY_TRAY_HEIGHT_CLEARANCE = 20;    // default room between model and handle, for fingers and for lifting a model off its magnets
 KL_ARMY_TRAY_RECESS_CLEARANCE = 0.25;  // around a base, it drops in and lifts out freely
 KL_ARMY_TRAY_RECESS_DEPTH = 1.6;       // default, holds a base sideways
@@ -45,6 +46,22 @@ KL_ARMY_TRAY_GRID_MAGNET_DEPTH = 2 + KL_PRINTING_LAYER_HEIGHT * 2;  // in the fe
 KL_ARMY_TRAY_DECK = KL_PRINTING_LAYER_HEIGHT * 3;                   // closes the gaps between the Gridfinity feet, below the magnets and the walls
 
 KL_ARMY_TRAY_FLOOR_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
+
+// Weapons that travel off their model
+KL_ARMY_TRAY_WEAPON_EXPONENT = 10;                         // outline of a weapon, a rectangle with slightly rounded corners
+KL_ARMY_TRAY_TIP_FOOT = 2;                                 // widens the neck of a tip at 45 degrees on the floor
+KL_ARMY_TRAY_PEDESTAL_CLEARANCE = 0.2;                     // a pedestal is this much smaller than the flat spot of its weapon
+KL_ARMY_TRAY_PEDESTAL_WALL = KL_PRINTING_LAYER_WIDTH * 2;  // least material around a pedestal's magnet
+KL_ARMY_TRAY_PEDESTAL_HEIGHT = 4;
+
+// Blocks in place of bases and weapons in the preview
+KL_ARMY_TRAY_GHOST_ALPHA = 0.45;
+KL_ARMY_TRAY_GHOST_BASE_HEIGHT = 4;
+KL_ARMY_TRAY_GHOST_WEAPON_HEIGHT = 10;
+KL_ARMY_TRAY_GHOST_TIP_REACH = 0.8;  // part of a tip's neck inside its weapon
+KL_ARMY_TRAY_GHOST_LIFT = 0.1;       // keeps faces that touch from flickering
+
+KL_ARMY_TRAY_TEST_PLATE = 3;  // thickness of the plate below a single weapon holder
 
 KL_ARMY_TRAY_WALL_STRENGTH = 1.2;
 KL_ARMY_TRAY_WALL_GAP = 0.1;      // between wall and tray
@@ -117,7 +134,7 @@ function army_tray_size(units) = [for (count = units) count * GRIDFINITY_BASE_UN
  * Parameters:
  *   base (object): entry of bases.json, see round_base() and oval_base().
  *   count (int): number of models.
- *   clearance (number, default=1): space around each base, for weapons and arms that reach past it.
+ *   clearance (number, default=2): space around each base, for weapons and arms that reach past it. Between two neighbours the larger value counts.
  *
  * Usage:
  *   army_tray_group(round_base(25), 9)
@@ -129,6 +146,75 @@ function army_tray_group(base, count, clearance = KL_ARMY_TRAY_CLEARANCE) =
   object(base = base, count = count, clearance = clearance, semi_axes = _outer / 2, exponent = base.shape == "round" ? 2 : base.inner_shape_exponent);
 
 /**
+ * 📌 army_tray_tip_group function
+ *
+ * Returns weapons with their magnet inside a cuff, as army_tray_layout() takes them. Each goes on a tip shaped like the painting handle's fine tip.
+ *
+ * Parameters:
+ *   width (number): width of the weapon. Parts that stick out further point into a gap.
+ *   count (int): number of weapons.
+ *   clearance (number, default=2): space around each weapon, see army_tray_group().
+ *   magnet (string, default="3x2"): see painting_handle_fine_tip_magnet().
+ *   neck_length (number, default=8): straight neck between foot and tip.
+ *
+ * Usage:
+ *   army_tray_tip_group(14, 8)
+ */
+function army_tray_tip_group(width, count, clearance = KL_ARMY_TRAY_CLEARANCE, magnet = "3x2", neck_length = KL_PAINTING_HANDLE_FINE_TIP_NECK_LENGTH) =
+  assert(clearance >= 0 && neck_length >= 0, "clearance and neck_length must not be negative")
+  let(_magnet = painting_handle_fine_tip_magnet(magnet), _half = max(width / 2, painting_handle_fine_tip_radius(_magnet[0]) + KL_ARMY_TRAY_TIP_FOOT))
+  object(mount = "tip", count = count, clearance = clearance, semi_axes = [_half, _half], exponent = 2, magnet = _magnet, neck_length = neck_length);
+
+/**
+ * 🧱 army_tray_pedestal_group function
+ *
+ * Returns weapons with their magnet on a flat spot, as army_tray_layout() takes them. Each lies on a pedestal, so parts that hang below the flat spot stay off the floor.
+ * Distances count from the rim of the weapon's magnet, 0 puts the magnet in the middle. A tray magnet too large for the pedestal shrinks with a warning, a flat spot too small for any magnet gets a larger pedestal.
+ *
+ * Parameters:
+ *   weapon (list): [width, length] of the whole weapon seen from above.
+ *   flat (list): [width, length] of the flat spot, with the magnet in the middle of its width.
+ *   count (int, default=1): number of weapons.
+ *   clearance (number, default=2): space around each weapon, see army_tray_group().
+ *   weapon_offset (list, default=[0, 0]): magnet to the weapon's [left side, end], seen from above with that end towards you.
+ *   flat_offset (number, default=0): magnet to the flat spot's edge towards the same end.
+ *   weapon_magnet (number, default=6): diameter of the weapon's magnet.
+ *   height (number, default=4): height of the pedestal, more than what hangs below the flat spot. 0 leaves a flush pocket in the floor.
+ *   magnet (list, default=[6, 2]): [diameter, height] of the magnet in the pedestal.
+ *
+ * Usage:
+ *   army_tray_pedestal_group([17.3, 40], [7, 12], 4, weapon_offset = [2.7, 5.7], flat_offset = 2.8, weapon_magnet = 2, magnet = [4, 2])
+ */
+function army_tray_pedestal_group(weapon, flat, count = 1, clearance = KL_ARMY_TRAY_CLEARANCE, weapon_offset = [0, 0], flat_offset = 0, weapon_magnet = KL_BASE_INSERT_MAGNET_DIAMETER,
+  height = KL_ARMY_TRAY_PEDESTAL_HEIGHT, magnet = [KL_BASE_INSERT_MAGNET_DIAMETER, KL_BASE_INSERT_MAGNET_HEIGHT]) =
+  assert(clearance >= 0, "clearance must not be negative")
+  let(
+    // from the magnet's middle to the middle of weapon and pedestal
+    _to_middle = function (size, offset) offset > 0 ? size / 2 - offset - weapon_magnet / 2 : 0,
+    _weapon_middle = [for (axis = [0, 1]) _to_middle(weapon[axis], weapon_offset[axis])],
+    _flat_middle = [0, _to_middle(flat.y, flat_offset)],
+    _flat_half = add_scalar(flat, -KL_ARMY_TRAY_PEDESTAL_CLEARANCE) / 2,
+    // the smallest magnet has 1mm
+    _needed = (1 + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE) / 2 + KL_ARMY_TRAY_PEDESTAL_WALL,
+    _pedestal_min = [for (axis = [0, 1]) min(_flat_middle[axis] - _flat_half[axis], -_needed)],
+    _pedestal_max = [for (axis = [0, 1]) max(_flat_middle[axis] + _flat_half[axis], _needed)],
+    _grown = max(_pedestal_max - _pedestal_min - 2 * _flat_half) > KL_EPSILON,
+    _min = [for (axis = [0, 1]) min(_weapon_middle[axis] - weapon[axis] / 2, _pedestal_min[axis])],
+    _max = [for (axis = [0, 1]) max(_weapon_middle[axis] + weapon[axis] / 2, _pedestal_max[axis])],
+    _room = min(min(_pedestal_max), -max(_pedestal_min)) - KL_ARMY_TRAY_PEDESTAL_WALL,
+    _diameter = min(magnet[0], floor(2 * _room - KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE + KL_EPSILON)),
+    // the floor takes the pocket of a 2mm magnet, a higher one needs more pedestal
+    _height = max(height, magnet[1] + KL_PRINTING_LAYER_HEIGHT - KL_ARMY_TRAY_MAGNET_DEPTH),
+    _warning = count == 0 ? undef
+    : _height > height + KL_EPSILON ? str("WARNING: A magnet of ", magnet[1], "mm height needs a pedestal of ", _height, "mm.")
+    : _grown ? "WARNING: The flat spot leaves no room for a magnet, so the pedestal is larger than the flat spot. Check its size and the distance of the magnet to its edge."
+    : _diameter < magnet[0] ? str("WARNING: A ", magnet[0], "mm magnet is too large for the pedestal, it takes one of ", _diameter, "mm.") : undef
+  )
+  let(_group = object(mount = "pedestal", count = count, clearance = clearance, semi_axes = (_max - _min) / 2, exponent = KL_ARMY_TRAY_WEAPON_EXPONENT,
+    magnet = [_diameter, magnet[1]], magnet_position = -(_min + _max) / 2, pedestal_position = (_pedestal_min + _pedestal_max - _min - _max) / 2, pedestal_size = _pedestal_max - _pedestal_min, pedestal_height = _height))
+  is_undef(_warning) ? _group : echo(_warning) _group;
+
+/**
  * 🗂️ army_tray_layout function
  *
  * Returns object(units, placements) for the smallest tray that holds all groups: the fewest units along X within the largest depth, then the fewest along Y.
@@ -136,7 +222,7 @@ function army_tray_group(base, count, clearance = KL_ARMY_TRAY_CLEARANCE) =
  * Places the largest bases first, each as far to the front as possible, for several numbers of columns and ovals along X or Y, and keeps the shortest result.
  *
  * Parameters:
- *   groups (list): see army_tray_group().
+ *   groups (list): see army_tray_group(), army_tray_tip_group() and army_tray_pedestal_group().
  *   units_y_max (int): largest depth in grid units.
  *
  * Usage:
@@ -173,7 +259,7 @@ function _army_tray_outline_point(semi_axes, exponent, angle) =
 
 // How close two shapes may come: a lookup() table from the distance of their centers along X to the smallest one along Y
 function _army_tray_contact(a, b) =
-  [for (angle = [90:-1:0]) let(_point = _army_tray_outline_point(a[0], a[1], angle) + _army_tray_outline_point(b[0], b[1], angle) + (a[2] + b[2]) * [cos(angle), sin(angle)])
+  [for (angle = [90:-1:0]) let(_point = _army_tray_outline_point(a[0], a[1], angle) + _army_tray_outline_point(b[0], b[1], angle) + max(a[2], b[2]) * [cos(angle), sin(angle)])
     [_point.x, angle == 0 ? 0 : _point.y]];
 
 // Smallest distance from the tray's side and end to a base's center
@@ -344,7 +430,7 @@ module _army_tray_floor(units, floor, disable_chamfer) {
  * BOSL2 attachable. The tray itself, printed feet down.
  *
  * Parameters:
- *   groups (list): see army_tray_group().
+ *   groups (list): see army_tray_group(), army_tray_tip_group() and army_tray_pedestal_group().
  *   layout (object): from army_tray_layout() for the same groups.
  *   recess_depth (number, default=1.6): how deep a base sinks in.
  *   grid_magnets (string, default="corners"): "corners", "all" or "none", pockets for 6x2mm magnets in the feet.
@@ -365,7 +451,7 @@ module army_tray(groups, layout, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_
       _army_tray_body(layout.units, grid_magnets, disable_chamfer);
       difference() {
         _army_tray_floor(layout.units, _floor, disable_chamfer);
-        for (place = layout.placements) let(_group = groups[place[0]]) translate([place[1].x, place[1].y, BB_HEIGHT + _floor]) {
+        for (place = layout.placements) let(_group = groups[place[0]]) if (is_undef(_group.mount)) translate([place[1].x, place[1].y, BB_HEIGHT + _floor]) {
           down(recess_depth) linear_extrude(recess_depth + 1) polygon(_army_tray_base_path(_group, place[2], KL_ARMY_TRAY_RECESS_CLEARANCE));
           if (_chamfer > 0) hull() {
             down(_chamfer) linear_extrude(KL_EPSILON) polygon(_army_tray_base_path(_group, place[2], KL_ARMY_TRAY_RECESS_CLEARANCE));
@@ -374,15 +460,116 @@ module army_tray(groups, layout, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH, grid_
           for (magnet = army_tray_magnet_positions(_group.base)) translate(place[2] ? [magnet.y, magnet.x, 0] : [magnet.x, magnet.y, 0])
             down(recess_depth) _army_tray_magnet_pocket();
         }
+        up(BB_HEIGHT + _floor) _army_tray_mount_pockets(groups, layout.placements);
       }
+      up(BB_HEIGHT + _floor) _army_tray_mounts(groups, layout.placements, disable_chamfer);
     }
     children();
   }
 }
 
-// Pocket for a 6x2mm magnet, its opening at z = 0
-module _army_tray_magnet_pocket() {
-  down(KL_ARMY_TRAY_MAGNET_DEPTH) cyl(d = KL_BASE_INSERT_MAGNET_DIAMETER + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE, h = KL_ARMY_TRAY_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
+/**
+ * 👻 army_tray_ghosts module
+ *
+ * Shows every base and weapon of a tray as a transparent block with its outline, without their real heights. The tray stands on z = 0.
+ * For the preview only, full renders and exports leave it out. Draw it after everything else, so the tray shines through.
+ *
+ * Parameters:
+ *   groups (list), layout (object), recess_depth (number): as for army_tray().
+ */
+module army_tray_ghosts(groups, layout, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH) {
+  _floor = BB_HEIGHT + KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH + recess_depth;
+  if ($preview) for (place = layout.placements) let(_group = groups[place[0]])
+    translate([place[1].x, place[1].y, _floor - (is_undef(_group.mount) ? recess_depth : 0)]) zrot(place[2] ? 90 : 0) _army_tray_ghost(_group);
+}
+
+/**
+ * 🧪 army_tray_weapon_test module
+ *
+ * BOSL2 attachable. One tip or pedestal on a plate with the weapon's outline, to try the fit before printing a tray. With the right measurements the weapon stays within the plate.
+ *
+ * Parameters:
+ *   group (object): from army_tray_tip_group() or army_tray_pedestal_group().
+ *
+ * Usage:
+ *   army_tray_weapon_test(army_tray_tip_group(14, 1));
+ */
+module army_tray_weapon_test(group, debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
+  _height = KL_ARMY_TRAY_TEST_PLATE + _army_tray_mount_height(group);
+  _place = [0, [0, 0], false];
+  attachable(anchor, spin, orient, size = [2 * group.semi_axes.x, 2 * group.semi_axes.y, _height]) {
+    down(_height / 2) {
+      color(debug_colors ? HR_BLUE : KL_ARMY_TRAY_PRIMARY_COLOR) {
+        difference() {
+          linear_extrude(KL_ARMY_TRAY_TEST_PLATE) if (group.mount == "tip") circle(group.semi_axes.x);
+          else rect(2 * group.semi_axes);
+          up(KL_ARMY_TRAY_TEST_PLATE) _army_tray_mount_pockets([group], [_place]);
+        }
+        up(KL_ARMY_TRAY_TEST_PLATE) _army_tray_mounts([group], [_place], disable_chamfer);
+      }
+      if ($preview) up(KL_ARMY_TRAY_TEST_PLATE) _army_tray_ghost(group);
+    }
+    children();
+  }
+}
+
+// Block in place of one base or weapon, standing where it stands on a tray's floor at z = 0
+module _army_tray_ghost(group) {
+  _weapon = !is_undef(group.mount);
+  _top = _weapon ? _army_tray_mount_height(group) + KL_ARMY_TRAY_GHOST_WEAPON_HEIGHT : KL_ARMY_TRAY_GHOST_BASE_HEIGHT;
+  // a tip reaches into its weapon with most of the neck
+  _bottom = group.mount == "tip" ? KL_ARMY_TRAY_TIP_FOOT + group.neck_length * (1 - KL_ARMY_TRAY_GHOST_TIP_REACH) : _weapon ? _army_tray_mount_height(group) : 0;
+  color(group.mount == "tip" ? KL_MARTIAN_RED : _weapon ? KL_PRAETORIAN_GOLD : KL_IVORY_WHITE, KL_ARMY_TRAY_GHOST_ALPHA)
+    up(_bottom + KL_ARMY_TRAY_GHOST_LIFT) linear_extrude(_top - _bottom) polygon(_army_tray_base_path(group, false, 0));
+}
+
+function _army_tray_mount_height(group) = group.mount == "tip" ? army_tray_tip_height(group.neck_length) : group.pedestal_height;
+
+// Tips and pedestals of all weapons, standing on the floor at z = 0. The floor needs _army_tray_mount_pockets() cut out.
+module _army_tray_mounts(groups, placements, disable_chamfer = false) {
+  for (place = placements) let(_group = groups[place[0]]) if (!is_undef(_group.mount)) translate(place[1]) zrot(place[2] ? 90 : 0) {
+    if (_group.mount == "tip") _army_tray_tip(_group.magnet, _group.neck_length);
+    else if (_group.pedestal_height > 0) difference() {
+      translate(_group.pedestal_position) down(KL_EPSILON) kl_cuboid([_group.pedestal_size.x, _group.pedestal_size.y, _group.pedestal_height + KL_EPSILON], rounding = KL_ARMY_TRAY_EDGE_ROUNDING,
+        chamfer = disable_chamfer ? 0 : min(KL_PRINTING_LAYER_HEIGHT, _group.pedestal_height / 2), chamfer_edges = [TOP], anchor = BOTTOM);
+      _army_tray_pedestal_pocket(_group);
+    }
+  }
+}
+
+// Magnet pockets of all pedestals, for pedestals lower than their pocket they reach into the floor
+module _army_tray_mount_pockets(groups, placements) {
+  for (place = placements) let(_group = groups[place[0]]) if (_group.mount == "pedestal") translate(place[1]) zrot(place[2] ? 90 : 0) _army_tray_pedestal_pocket(_group);
+}
+
+module _army_tray_pedestal_pocket(group) {
+  translate([group.magnet_position.x, group.magnet_position.y, group.pedestal_height]) _army_tray_magnet_pocket(group.magnet);
+}
+
+// Pocket for a magnet, its opening at z = 0
+module _army_tray_magnet_pocket(magnet = [KL_BASE_INSERT_MAGNET_DIAMETER, KL_BASE_INSERT_MAGNET_HEIGHT]) {
+  _depth = magnet[1] + KL_PRINTING_LAYER_HEIGHT;
+  down(_depth) cyl(d = magnet[0] + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE, h = _depth + KL_EPSILON, anchor = BOTTOM);
+}
+
+/**
+ * 📏 army_tray_tip_height function
+ *
+ * Returns the height of a tip above the tray's floor, without the magnet that stands half proud.
+ *
+ * Usage:
+ *   army_tray_tip_height(8)  // 10.8
+ */
+function army_tray_tip_height(neck_length) = KL_ARMY_TRAY_TIP_FOOT + neck_length + KL_PAINTING_HANDLE_FINE_TIP_NECK_RIM - KL_PAINTING_HANDLE_FINE_TIP_TIP_RIM;
+
+// Neck and tip of the painting handle's fine tip on a foot, standing on z = 0
+module _army_tray_tip(magnet, neck_length) {
+  _height = army_tray_tip_height(neck_length);
+  _neck = painting_handle_fine_tip_radius(magnet[0]);
+  _hole = (magnet[0] + KL_TOLERANCE) / 2;
+  _pocket = _height - painting_handle_fine_tip_pocket_depth(magnet[1]);
+  rotate_sweep(deduplicate([[0, -KL_EPSILON], [_neck + KL_ARMY_TRAY_TIP_FOOT, -KL_EPSILON], [_neck + KL_ARMY_TRAY_TIP_FOOT, 0], [_neck, KL_ARMY_TRAY_TIP_FOOT], [_neck, KL_ARMY_TRAY_TIP_FOOT + neck_length],
+    [_hole + KL_PAINTING_HANDLE_FINE_TIP_TIP_RIM, _height], [_hole, _height], [_hole, _pocket], [0, _pocket]]), closed = true);
 }
 
 // Block that takes a lock pin along X
