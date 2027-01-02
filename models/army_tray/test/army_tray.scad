@@ -78,6 +78,13 @@ assert(army_tray_layout([rounds(60, 4, 1)], 7).units == [2, 7]);
 assert(army_tray_layout([rounds(25, 0)], 5) == object(units = [1, 5], placements = []));
 assert(army_tray_layout([rounds(32, 1, 4.5)], 5).units == [1, 2]);
 
+// The tallest single model, on the largest measured oval
+warlord = [army_tray_group(oval_base(105, 70), 1)];
+for (depth = [3, 5, 7]) check_layout(warlord, depth);
+check_layout([army_tray_group(oval_base(105, 70), 2), rounds(25, 3)], 7);
+assert(army_tray_layout(warlord, 5) == object(units = [2, 3], placements = [[0, [0, 0], false]]));
+assert(len(army_tray_magnet_positions(oval_base(105, 70))) == 4);
+
 // Three magnets get six pockets, the insert's own positions among them
 assert(len(army_tray_magnet_positions(round_base(60))) == 6);
 assert(len(army_tray_magnet_positions(round_base(25))) == 1);
@@ -156,4 +163,5 @@ right(120) army_tray_assembly([rounds(25, 11)], army_tray_layout([rounds(25, 11)
 right(220) army_tray([rounds(25, 0)], army_tray_layout([rounds(25, 0)], 5), grid_magnets = "none");
 right(300) army_tray([rounds(60, 2), rounds(32, 1)], army_tray_layout([rounds(60, 2), rounds(32, 1)], 5), grid_magnets = "all", disable_chamfer = true);
 right(400) army_tray_wall(2, 20, 80, disable_chamfer = true);
+right(500) army_tray_assembly(warlord, army_tray_layout(warlord, 5), army_tray_height(96), 96);
 right(700) army_tray_wall(KL_ARMY_TRAY_UNITS_X_MAX, 16, 50);

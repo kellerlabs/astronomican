@@ -38,6 +38,12 @@ count_60x35 = 0;  // [0:1:20]
 // Space around each base in mm
 clearance_60x35 = 1;  // [0:0.5:60]
 
+/* [Oval bases, 105x70 mm] */
+// Number of models
+count_105x70 = 0;  // [0:1:20]
+// Space around each base in mm
+clearance_105x70 = 1;  // [0:0.5:60]
+
 /* [Tray] */
 // How deep a base sinks into the tray in mm
 recess_depth = 1.6;  // [0.4:0.2:2.4]
@@ -66,7 +72,8 @@ groups = [
   army_tray_group(round_base(25), count_25, clearance_25),
   army_tray_group(round_base(32), count_32, clearance_32),
   army_tray_group(round_base(60), count_60, clearance_60),
-  army_tray_group(oval_base(60, 35.5), count_60x35, clearance_60x35)
+  army_tray_group(oval_base(60, 35.5), count_60x35, clearance_60x35),
+  army_tray_group(oval_base(105, 70), count_105x70, clearance_105x70)
 ];
 layout = army_tray_layout(groups, units_y_max);
 
