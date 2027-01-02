@@ -5,12 +5,52 @@ include <BOSL2/std.scad>
 part = "assembly";  // [assembly, print, tray, wall, support, lockpins, label]
 // Hull, lists the hulls measured in data/hulls.json
 hull = "Martian hover tank 65x54";  // ["Martian hover tank 65x54"]
-// Pockets for 6x2mm magnets in front of the hull, for weapons with a magnet
-weapons = 2;  // [0:1:8]
 // Room between the hull's highest point and the handle in mm, for fingers and for lifting the hull off its magnets
 height_clearance = 20;  // [15:1:80]
 // Pockets for 6x2mm magnets in the feet. Four in the corners let go easily when you lift the tray.
 grid_magnets = "corners";  // [corners, all, none]
+// Show blocks in place of hull and weapons in the previews of assembly and tray. They never get exported.
+show_models = true;  // [false,true]
+
+/* [Weapons on tips] */
+// Number of weapons with their magnet inside a cuff, such as arms
+count_tips = 0;  // [0:1:8]
+// Space around each weapon in mm, between two neighbours the larger value counts
+clearance_tips = 2;  // [0:0.5:60]
+// Width of a weapon in mm. Turn parts that stick out further into a gap.
+tip_weapon_width = 14;  // [5:0.5:60]
+// Magnet on the tip, diameter x height in mm
+tip_magnet = "3x2";  // [2x1, 3x1, 3x2]
+// Straight neck below the tip in mm, reaches past armour around the weapon's magnet
+tip_neck_length = 8;  // [0:0.5:20]
+
+/* [Weapons on pedestals] */
+// Number of weapons with their magnet on a flat spot
+count_pedestals = 2;  // [0:1:8]
+// Space around each weapon in mm, between two neighbours the larger value counts
+clearance_pedestals = 2;  // [0:0.5:60]
+// Whole weapon seen from above, width in mm
+weapon_width = 20;  // [5:0.1:120]
+// Whole weapon seen from above, length in mm
+weapon_length = 20;  // [5:0.1:200]
+// From the rim of the weapon's magnet to the left side of the weapon in mm, seen from above with the end nearest to the magnet towards you. 0 when the magnet is in the middle
+weapon_to_side = 0;  // [0:0.1:60]
+// From the rim of the weapon's magnet to the nearest end of the weapon in mm, 0 when the magnet is in the middle
+weapon_to_end = 0;  // [0:0.1:100]
+// Diameter of the weapon's own magnet in mm
+weapon_magnet_diameter = 6;  // [1:0.5:10]
+// Flat spot around the magnet, width in mm. The magnet sits in the middle of it.
+flat_width = 9.2;  // [4:0.1:60]
+// Flat spot around the magnet, length in mm
+flat_length = 9.2;  // [4:0.1:100]
+// From the rim of the weapon's magnet to the flat spot's edge towards the same end in mm, 0 when the magnet is in the middle
+flat_to_end = 0;  // [0:0.1:50]
+// Height of the pedestal in mm, more than what hangs below the flat spot. 0 leaves a flush magnet pocket in the floor.
+pedestal_height = 4;  // [0:0.2:20]
+// Magnet in the pedestal, diameter in mm. Shrinks when the pedestal is too small for it, see the console.
+pedestal_magnet_diameter = 6;  // [1:1:10]
+// Magnet in the pedestal, height in mm
+pedestal_magnet_height = 2;  // [1:0.5:3]
 
 /* [Label] */
 // Name of the vehicle, on a sleeve on top of the handle. Leave it empty for a handle without a label.
@@ -98,6 +138,7 @@ KL_PRINTING_LAYER_HEIGHT = 0.2;
 KL_PRINTING_LAYER_WIDTH = 0.4;
 KL_MARTIAN_RED = "#DE4343";
 KL_SCORCHED_EARTH = "#333333";
+KL_PRAETORIAN_GOLD = "#CEA629";
 KL_IVORY_WHITE = "#FFFFFF";
 // --- from base_insert.scad ---
 KL_BASE_INSERT_MAGNET_DIAMETER = 6;
@@ -106,6 +147,12 @@ KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE = 0.5;
 KL_BASE_INSERT_MAGNET_RING_FRACTION = 2 / 3;
 KL_BASE_INSERT_MIN_WALL = KL_PRINTING_LAYER_WIDTH * 3;
 KL_BASE_INSERT_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
+KL_BASE_INSERT_OVAL_SHAPE_EXPONENT = 2;
+// --- from painting_handle_fine_tip.scad ---
+KL_PAINTING_HANDLE_FINE_TIP_NECK_RIM = KL_PRINTING_LAYER_WIDTH * 3;
+KL_PAINTING_HANDLE_FINE_TIP_TIP_RIM = KL_PRINTING_LAYER_WIDTH;
+KL_PAINTING_HANDLE_FINE_TIP_NECK_LENGTH = 8;
+KL_PAINTING_HANDLE_FINE_TIP_MAGNETS = [["2x1", [2, 1]], ["3x1", [3, 1]], ["3x2", [3, 2]]];
 // --- from kl_fonts.scad ---
 KL_FONT_HEADING = "Orbitron:style=Black";
 KL_FONT_BODY = "Source Code Pro:style=Medium";
@@ -126,11 +173,23 @@ KL_ARMY_TRAY_LABEL_FN = 24;
 KL_ARMY_TRAY_PRIMARY_COLOR = KL_SCORCHED_EARTH;
 KL_ARMY_TRAY_WALL_COLOR = KL_MARTIAN_RED;
 KL_ARMY_TRAY_PIN_COLOR = KL_IVORY_WHITE;
+KL_ARMY_TRAY_CLEARANCE = 2;
 KL_ARMY_TRAY_HEIGHT_CLEARANCE = 20;
+KL_ARMY_TRAY_RECESS_DEPTH = 1.6;
 KL_ARMY_TRAY_MAGNET_DEPTH = KL_BASE_INSERT_MAGNET_HEIGHT + KL_PRINTING_LAYER_HEIGHT;
 KL_ARMY_TRAY_GRID_MAGNET_DEPTH = 2 + KL_PRINTING_LAYER_HEIGHT * 2;
 KL_ARMY_TRAY_DECK = KL_PRINTING_LAYER_HEIGHT * 3;
 KL_ARMY_TRAY_FLOOR_CHAMFER = KL_PRINTING_LAYER_HEIGHT * 2;
+KL_ARMY_TRAY_WEAPON_EXPONENT = 1000;
+KL_ARMY_TRAY_TIP_FOOT = 2;
+KL_ARMY_TRAY_PEDESTAL_CLEARANCE = 0.2;
+KL_ARMY_TRAY_PEDESTAL_WALL = KL_PRINTING_LAYER_WIDTH * 2;
+KL_ARMY_TRAY_PEDESTAL_HEIGHT = 4;
+KL_ARMY_TRAY_GHOST_ALPHA = 0.45;
+KL_ARMY_TRAY_GHOST_BASE_HEIGHT = 4;
+KL_ARMY_TRAY_GHOST_WEAPON_HEIGHT = 10;
+KL_ARMY_TRAY_GHOST_TIP_REACH = 0.8;
+KL_ARMY_TRAY_GHOST_LIFT = 0.1;
 KL_ARMY_TRAY_WALL_STRENGTH = 1.2;
 KL_ARMY_TRAY_WALL_GAP = 0.1;
 KL_ARMY_TRAY_WALL_CHAMFER = 2.2;
@@ -171,6 +230,7 @@ KL_ARMY_TRAY_TABLE_TEXT_SIZE = 4;
 KL_ARMY_TRAY_TABLE_SIZE = [31, 51];
 KL_ARMY_TRAY_TABLE_DEPTH_MAX = 9;
 KL_ARMY_TRAY_PRINT_PIN_SPACING = [12, 28];
+KL_ARMY_TRAY_UNITS_X_MAX = 7;
 KL_ARMY_TRAY_UNITS_Y_MIN = 2;
 // --- from army_tray_parts.scad ---
 KL_ARMY_TRAY_PRINT_GAP = 5;
@@ -184,11 +244,15 @@ KL_HULL_TRAY_FIT_CLEARANCE = 0.6;
 KL_HULL_TRAY_SIDE_CLEARANCE = 1;
 KL_HULL_TRAY_END_CLEARANCE = 3;
 KL_HULL_TRAY_WEAPON_STRIP = 20;
-KL_HULL_TRAY_WEAPON_SPACING = 15;
 KL_HULL_TRAY_ARROW_WIDTH = 20;
 KL_HULL_TRAY_ARROW_DEPTH = KL_PRINTING_LAYER_HEIGHT * 3;
 $fn = 100;
 _hull = hull_by_name(hull);
+weapons = [
+  army_tray_tip_group(tip_weapon_width, count_tips, clearance_tips, tip_magnet, tip_neck_length),
+  army_tray_pedestal_group([weapon_width, weapon_length], [flat_width, flat_length], count_pedestals, clearance_pedestals, [weapon_to_side, weapon_to_end], flat_to_end, weapon_magnet_diameter,
+    pedestal_height, [pedestal_magnet_diameter, pedestal_magnet_height])
+];
 function kl_rounded_level(p1, p2, z, rounding = 0) = [[abs(p2.x - p1.x), abs(p2.y - p1.y)], rounding, z, (p1 + p2) / 2];
 module kl_rounded_stack(levels) {
   assert(len(levels) >= 2, "kl_rounded_stack: needs at least two levels");
@@ -507,6 +571,16 @@ module binbase(units_x = 1, units_y = 1, anchor = CENTER, spin = 0, orient = UP,
     children();
   }
 }
+function superellipse(semi_axes, exponent = KL_BASE_INSERT_OVAL_SHAPE_EXPONENT) =
+  let(_segments = segs(max(semi_axes)))
+  [for (i = [0:_segments - 1]) let(_angle = 360 * i / _segments, _cos = cos(_angle), _sin = sin(_angle))
+    [semi_axes.x * sign(_cos) * pow(abs(_cos), 2 / exponent), semi_axes.y * sign(_sin) * pow(abs(_sin), 2 / exponent)]];
+function painting_handle_fine_tip_magnet(name) =
+  let(_size = struct_val(KL_PAINTING_HANDLE_FINE_TIP_MAGNETS, name))
+  assert(!is_undef(_size), str("Unknown magnet size ", name, ", use one of ", [for (entry = KL_PAINTING_HANDLE_FINE_TIP_MAGNETS) entry[0]]))
+  _size;
+function painting_handle_fine_tip_radius(magnet_diameter) = (magnet_diameter + KL_TOLERANCE) / 2 + KL_PAINTING_HANDLE_FINE_TIP_NECK_RIM;
+function painting_handle_fine_tip_pocket_depth(magnet_height) = ceil(magnet_height / 2 / KL_PRINTING_LAYER_HEIGHT - 1e-9) * KL_PRINTING_LAYER_HEIGHT;
 module sleeve(
   length, color = HR_SLEEVE_PRIMARY_COLOR,
   debug_colors = false, disable_chamfer = false,
@@ -571,6 +645,40 @@ module _army_tray_label_text(fit, font, height) {
   linear_extrude(height) zrot(90) fwd(_army_tray_label_cap_height(fit.size, font) / 2) text(fit.text, size = fit.size, font = font, halign = "center", valign = "baseline", $fn = KL_ARMY_TRAY_LABEL_FN);
 }
 function army_tray_size(units) = [for (count = units) count * GRIDFINITY_BASE_UNIT - BINBASE_SUBTRACTOR];
+function army_tray_tip_group(width, count, clearance = KL_ARMY_TRAY_CLEARANCE, magnet = "3x2", neck_length = KL_PAINTING_HANDLE_FINE_TIP_NECK_LENGTH) =
+  assert(clearance >= 0 && neck_length >= 0, "clearance and neck_length must not be negative")
+  let(_magnet = painting_handle_fine_tip_magnet(magnet), _half = max(width / 2, painting_handle_fine_tip_radius(_magnet[0]) + KL_ARMY_TRAY_TIP_FOOT))
+  object(mount = "tip", count = count, clearance = clearance, semi_axes = [_half, _half], exponent = 2, magnet = _magnet, neck_length = neck_length);
+function army_tray_pedestal_group(weapon, flat, count = 1, clearance = KL_ARMY_TRAY_CLEARANCE, weapon_offset = [0, 0], flat_offset = 0, weapon_magnet = KL_BASE_INSERT_MAGNET_DIAMETER,
+  height = KL_ARMY_TRAY_PEDESTAL_HEIGHT, magnet = [KL_BASE_INSERT_MAGNET_DIAMETER, KL_BASE_INSERT_MAGNET_HEIGHT]) =
+  assert(clearance >= 0, "clearance must not be negative")
+  let(
+
+    _to_middle = function (size, offset) offset > 0 ? size / 2 - offset - weapon_magnet / 2 : 0,
+    _weapon_middle = [for (axis = [0, 1]) _to_middle(weapon[axis], weapon_offset[axis])],
+    _flat_middle = [0, _to_middle(flat.y, flat_offset)],
+    _flat_half = add_scalar(flat, -KL_ARMY_TRAY_PEDESTAL_CLEARANCE) / 2,
+
+    _needed = (1 + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE) / 2 + KL_ARMY_TRAY_PEDESTAL_WALL,
+    _pedestal_min = [for (axis = [0, 1]) min(_flat_middle[axis] - _flat_half[axis], -_needed)],
+    _pedestal_max = [for (axis = [0, 1]) max(_flat_middle[axis] + _flat_half[axis], _needed)],
+    _grown = max(_pedestal_max - _pedestal_min - 2 * _flat_half) > KL_EPSILON,
+    _min = [for (axis = [0, 1]) min(_weapon_middle[axis] - weapon[axis] / 2, _pedestal_min[axis])],
+    _max = [for (axis = [0, 1]) max(_weapon_middle[axis] + weapon[axis] / 2, _pedestal_max[axis])],
+    _room = min(min(_pedestal_max), -max(_pedestal_min)) - KL_ARMY_TRAY_PEDESTAL_WALL,
+    _diameter = min(magnet[0], floor(2 * _room - KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE + KL_EPSILON)),
+
+    _height = max(height, magnet[1] + KL_PRINTING_LAYER_HEIGHT - KL_ARMY_TRAY_MAGNET_DEPTH),
+    _warnings = [
+      if (_height > height + KL_EPSILON) str("A magnet of ", magnet[1], "mm height needs a pedestal of ", _height, "mm."),
+      if (_grown) "The flat spot leaves no room for a magnet, so the pedestal is larger than the flat spot. Check its size and the distance of the magnet to its edge.",
+      if (_diameter < magnet[0]) str("A ", magnet[0], "mm magnet is too large for the pedestal, it takes one of ", _diameter, "mm.")
+    ]
+  )
+  let(_group = object(mount = "pedestal", count = count, clearance = clearance, semi_axes = (_max - _min) / 2, exponent = KL_ARMY_TRAY_WEAPON_EXPONENT,
+    magnet = [_diameter, magnet[1]], magnet_position = -(_min + _max) / 2, pedestal_position = (_pedestal_min + _pedestal_max - _min - _max) / 2, pedestal_size = _pedestal_max - _pedestal_min, pedestal_height = _height))
+  count == 0 || len(_warnings) == 0 ? _group : echo(str("WARNING: ", str_join(_warnings, " "))) _group;
+function _army_tray_shape(group, turned) = [turned ? [group.semi_axes.y, group.semi_axes.x] : group.semi_axes, group.exponent, group.clearance];
 function army_tray_height(model_height, height_clearance = KL_ARMY_TRAY_HEIGHT_CLEARANCE) =
   ceil((BB_HEIGHT + KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH + model_height + height_clearance + KL_ARMY_TRAY_SOCKET_SIZE) / KL_GRIDFINITY_HEIGHT_UNIT);
 function army_tray_wall_height(units_z) = units_z * KL_GRIDFINITY_HEIGHT_UNIT - BB_HEIGHT - KL_ARMY_TRAY_DECK;
@@ -580,11 +688,13 @@ function army_tray_handle_holes(units_y) =
   KL_ARMY_TRAY_HANDLE_PAIRS[floor((_army_tray_inside(units_y) - army_tray_support_units(units_y) * BASE_UNIT) / KL_ARMY_TRAY_HANDLE_STEP)];
 function army_tray_wall_pins(units_x) =
   units_x == 1 ? [[0, 1]] : [for (side = [-1, 1])[side * (army_tray_size([units_x, 1]).x / 2 - KL_ARMY_TRAY_PIN_INSET), side]];
+function _army_tray_base_path(group, turned, extra) = superellipse(_army_tray_shape(group, turned)[0] + [extra, extra], group.exponent);
 module _army_tray_grid_magnets(units) {
   grid_copies(n = 2, spacing = add_scalar(units * GRIDFINITY_BASE_UNIT, KL_GRIDFINITY_MAGNET_HOLE_SPACING - GRIDFINITY_BASE_UNIT))
     down(KL_EPSILON) cyl(d = KL_GRIDFINITY_MAGNET_HOLE_DIAMETER, h = KL_ARMY_TRAY_GRID_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
 }
-function _army_tray_body_height(floor) = BB_HEIGHT + max(floor, KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_ANCHOR_HEIGHT);
+function _army_tray_body_height(floor, groups, placements) =
+  BB_HEIGHT + max([floor, KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_ANCHOR_HEIGHT, each [for (place = placements) let(_group = groups[place[0]]) if (!is_undef(_group.mount)) floor + _army_tray_mount_height(_group)]]);
 module _army_tray_body(units, grid_magnets, disable_chamfer) {
   assert(in_list(grid_magnets, ["corners", "all", "none"]), "grid_magnets must be corners, all or none");
   _size = army_tray_size(units);
@@ -608,8 +718,48 @@ module _army_tray_floor(units, floor, disable_chamfer) {
     kl_cuboid([_size.x, _size.y - 2 * KL_ARMY_TRAY_ANCHOR_DEPTH, floor + KL_EPSILON], rounding = KL_ARMY_TRAY_EDGE_ROUNDING, chamfer = disable_chamfer ? 0 : KL_ARMY_TRAY_FLOOR_CHAMFER, chamfer_edges = [TOP], anchor = BOTTOM)
       children();
 }
-module _army_tray_magnet_pocket() {
-  down(KL_ARMY_TRAY_MAGNET_DEPTH) cyl(d = KL_BASE_INSERT_MAGNET_DIAMETER + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE, h = KL_ARMY_TRAY_MAGNET_DEPTH + KL_EPSILON, anchor = BOTTOM);
+module army_tray_ghosts(groups, layout, recess_depth = KL_ARMY_TRAY_RECESS_DEPTH) {
+  _floor = BB_HEIGHT + KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH + recess_depth;
+  if ($preview) for (place = layout.placements) let(_group = groups[place[0]])
+    translate([place[1].x, place[1].y, _floor - (is_undef(_group.mount) ? recess_depth : 0)]) zrot(place[2] ? 90 : 0) _army_tray_ghost(_group);
+}
+module _army_tray_ghost(group) {
+  _weapon = !is_undef(group.mount);
+  _top = _weapon ? _army_tray_mount_height(group) + KL_ARMY_TRAY_GHOST_WEAPON_HEIGHT : KL_ARMY_TRAY_GHOST_BASE_HEIGHT;
+
+  _bottom = group.mount == "tip" ? KL_ARMY_TRAY_TIP_FOOT + group.neck_length * (1 - KL_ARMY_TRAY_GHOST_TIP_REACH) : _weapon ? _army_tray_mount_height(group) : 0;
+  color(group.mount == "tip" ? KL_MARTIAN_RED : _weapon ? KL_PRAETORIAN_GOLD : KL_IVORY_WHITE, KL_ARMY_TRAY_GHOST_ALPHA)
+    up(_bottom + KL_ARMY_TRAY_GHOST_LIFT) linear_extrude(_top - _bottom) polygon(_army_tray_base_path(group, false, 0));
+}
+function _army_tray_mount_height(group) = group.mount == "tip" ? army_tray_tip_height(group.neck_length) : group.pedestal_height;
+module _army_tray_mounts(groups, placements, disable_chamfer = false) {
+  for (place = placements) let(_group = groups[place[0]]) if (!is_undef(_group.mount)) translate(place[1]) zrot(place[2] ? 90 : 0) {
+    if (_group.mount == "tip") _army_tray_tip(_group.magnet, _group.neck_length);
+    else if (_group.pedestal_height > 0) difference() {
+      translate(_group.pedestal_position) down(KL_EPSILON) kl_cuboid([_group.pedestal_size.x, _group.pedestal_size.y, _group.pedestal_height + KL_EPSILON], rounding = KL_ARMY_TRAY_EDGE_ROUNDING,
+        chamfer = disable_chamfer ? 0 : min(KL_PRINTING_LAYER_HEIGHT, _group.pedestal_height / 2), chamfer_edges = [TOP], anchor = BOTTOM);
+      _army_tray_pedestal_pocket(_group);
+    }
+  }
+}
+module _army_tray_mount_pockets(groups, placements) {
+  for (place = placements) let(_group = groups[place[0]]) if (_group.mount == "pedestal") translate(place[1]) zrot(place[2] ? 90 : 0) _army_tray_pedestal_pocket(_group);
+}
+module _army_tray_pedestal_pocket(group) {
+  translate([group.magnet_position.x, group.magnet_position.y, group.pedestal_height]) _army_tray_magnet_pocket(group.magnet);
+}
+module _army_tray_magnet_pocket(magnet = [KL_BASE_INSERT_MAGNET_DIAMETER, KL_BASE_INSERT_MAGNET_HEIGHT]) {
+  _depth = magnet[1] + KL_PRINTING_LAYER_HEIGHT;
+  down(_depth) cyl(d = magnet[0] + KL_BASE_INSERT_MAGNET_HOLE_CLEARANCE, h = _depth + KL_EPSILON, anchor = BOTTOM);
+}
+function army_tray_tip_height(neck_length) = KL_ARMY_TRAY_TIP_FOOT + neck_length + KL_PAINTING_HANDLE_FINE_TIP_NECK_RIM - KL_PAINTING_HANDLE_FINE_TIP_TIP_RIM;
+module _army_tray_tip(magnet, neck_length) {
+  _height = army_tray_tip_height(neck_length);
+  _neck = painting_handle_fine_tip_radius(magnet[0]);
+  _hole = (magnet[0] + KL_TOLERANCE) / 2;
+  _pocket = _height - painting_handle_fine_tip_pocket_depth(magnet[1]);
+  rotate_sweep(deduplicate([[0, -KL_EPSILON], [_neck + KL_ARMY_TRAY_TIP_FOOT, -KL_EPSILON], [_neck + KL_ARMY_TRAY_TIP_FOOT, 0], [_neck, KL_ARMY_TRAY_TIP_FOOT], [_neck, KL_ARMY_TRAY_TIP_FOOT + neck_length],
+    [_hole + KL_PAINTING_HANDLE_FINE_TIP_TIP_RIM, _height], [_hole, _height], [_hole, _pocket], [0, _pocket]]), closed = true);
 }
 module _army_tray_anchor(disable_chamfer) {
   _front = KL_ARMY_TRAY_WALL_STRENGTH + KL_ARMY_TRAY_WALL_GAP;
@@ -877,26 +1027,42 @@ function hull_magnet_positions(inner_length, inner_width, magnet_diameter = KL_B
   assert(min(_caps) >= _min_offset, str("Four ", magnet_diameter, "mm magnets don't fit in a ", inner_length, "x", inner_width, "mm hull"))
   let(_warning = min(_requested) >= _min_offset ? undef : echo(str("WARNING: a ", ring_fraction, " ring fraction puts magnets on each other, widened to ", _offsets.x, " by ", _offsets.y, "mm from the centre")))
   [[_offsets.x, _offsets.y], [-_offsets.x, _offsets.y], [-_offsets.x, -_offsets.y], [_offsets.x, -_offsets.y]];
-function hull_tray_layout(hull) =
+function hull_tray_layout(hull, weapons = []) =
   assert(is_num(hull.outer_width) && is_num(hull.outer_length) && is_num(hull.outer_height) && is_num(hull.deep_end_overhang),
     "The hull's outer_width, outer_length, outer_height and deep_end_overhang must be measured, add them to data/hulls.json")
   let(
-    _ends = 2 * KL_ARMY_TRAY_ANCHOR_DEPTH + KL_HULL_TRAY_END_CLEARANCE + KL_HULL_TRAY_WEAPON_STRIP,
-    _needed = [hull.outer_width + 2 * KL_HULL_TRAY_SIDE_CLEARANCE, hull.outer_length + _ends],
-    _units = [for (size = _needed) max(KL_ARMY_TRAY_UNITS_Y_MIN, ceil((size + BINBASE_SUBTRACTOR) / GRIDFINITY_BASE_UNIT))],
-    _floor_end = army_tray_size(_units).y / 2 - KL_ARMY_TRAY_ANCHOR_DEPTH,
-    _hull_front = _floor_end - KL_HULL_TRAY_END_CLEARANCE - hull.outer_length
+    _layouts = [for (turned = [false, true]) _hull_tray_row(hull, weapons, turned)],
+    _fitting = [for (layout = _layouts) if (max(layout.units) <= KL_ARMY_TRAY_UNITS_X_MAX) layout],
+    _candidates = len(_fitting) > 0 ? _fitting : _layouts,
+    _smallest = _candidates[min_index([for (layout = _candidates) layout.units.x * layout.units.y])]
   )
-  object(units = _units, plate_y = _hull_front + hull.deep_end_overhang + hull.inner_length / 2, weapons_y = (_hull_front - _floor_end) / 2);
-function hull_tray_weapon_positions(layout, count) =
-  let(_spacing = army_tray_size(layout.units).x / max(count, 1))
-  assert(_spacing >= KL_HULL_TRAY_WEAPON_SPACING, str(count, " weapons don't fit side by side, this tray takes ", floor(army_tray_size(layout.units).x / KL_HULL_TRAY_WEAPON_SPACING)))
-  [for (i = [0:1:count - 1])[(i - (count - 1) / 2) * _spacing, layout.weapons_y]];
-module hull_tray(hull, weapons = 2, grid_magnets = "corners", debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
-  _layout = hull_tray_layout(hull);
+  len(_fitting) > 0 ? _smallest
+  : echo(str("WARNING: The tray takes ", _smallest.units.x, "x", _smallest.units.y, " units, the largest crate has ", KL_ARMY_TRAY_UNITS_X_MAX, "x", KL_ARMY_TRAY_UNITS_X_MAX, ". Split the weapons over several trays.")) _smallest;
+function _hull_tray_row(hull, weapons, turned) =
+  let(
+    _items = [for (i = idx(weapons)) each repeat(i, weapons[i].count)],
+    _sizes = [for (item = _items) let(_size = 2 * weapons[item].semi_axes) turned ? [_size.y, _size.x] : _size],
+    _clearances = [for (item = _items) weapons[item].clearance],
+
+    _gaps = [for (i = [0:len(_items)]) max(i > 0 ? _clearances[i - 1] : 0, i < len(_items) ? _clearances[i] : 0)],
+    _row = sum([for (size = _sizes) size.x], 0) + sum(_gaps),
+    _strip = max([KL_HULL_TRAY_WEAPON_STRIP, each [for (i = idx(_items)) _sizes[i].y + 2 * _clearances[i]]]),
+    _needed = [max(hull.outer_width + 2 * KL_HULL_TRAY_SIDE_CLEARANCE, _row), hull.outer_length + 2 * KL_ARMY_TRAY_ANCHOR_DEPTH + KL_HULL_TRAY_END_CLEARANCE + _strip],
+    _units = [for (size = _needed) max(KL_ARMY_TRAY_UNITS_Y_MIN, ceil((size + BINBASE_SUBTRACTOR - KL_EPSILON) / GRIDFINITY_BASE_UNIT))],
+    _size = army_tray_size(_units),
+    _floor_end = _size.y / 2 - KL_ARMY_TRAY_ANCHOR_DEPTH,
+    _hull_front = _floor_end - KL_HULL_TRAY_END_CLEARANCE - hull.outer_length,
+    _spare = (_size.x - _row) / max(len(_items), 1),
+
+    _starts = [for (i = idx(_items)) sum([for (j = [0:1:i - 1]) _sizes[j].x], 0) + sum([for (j = [0:i]) _gaps[j]]) + (i + 0.5) * _spare]
+  )
+  object(units = _units, plate_y = _hull_front + hull.deep_end_overhang + hull.inner_length / 2,
+    placements = [for (i = idx(_items))[_items[i], [_starts[i] + (_sizes[i].x - _size.x) / 2, (_hull_front - _floor_end) / 2], turned && weapons[_items[i]].semi_axes.x != weapons[_items[i]].semi_axes.y]]);
+module hull_tray(hull, weapons = [], grid_magnets = "corners", debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
+  _layout = hull_tray_layout(hull, weapons);
   _size = army_tray_size(_layout.units);
   _floor = KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH;
-  _height = _army_tray_body_height(_floor + KL_HULL_TRAY_PLATE_HEIGHT);
+  _height = max(BB_HEIGHT + _floor + KL_HULL_TRAY_PLATE_HEIGHT, _army_tray_body_height(_floor, weapons, _layout.placements));
   _plate = [hull.inner_width - KL_HULL_TRAY_FIT_CLEARANCE, hull.inner_length - KL_HULL_TRAY_FIT_CLEARANCE, KL_HULL_TRAY_PLATE_HEIGHT + KL_EPSILON];
 
   attachable(anchor, spin, orient, size = [_size.x, _size.y, _height]) {
@@ -910,13 +1076,22 @@ module hull_tray(hull, weapons = 2, grid_magnets = "corners", debug_colors = fal
 
               up(KL_EPSILON) regular_prism(3, side = KL_HULL_TRAY_ARROW_WIDTH, h = KL_HULL_TRAY_ARROW_DEPTH + KL_EPSILON, anchor = TOP, spin = -90);
             }
-        position(TOP) tag("remove") move_copies(hull_tray_weapon_positions(_layout, weapons)) _army_tray_magnet_pocket();
+        position(TOP) tag("remove") _army_tray_mount_pockets(weapons, _layout.placements);
       }
+      up(BB_HEIGHT + _floor) _army_tray_mounts(weapons, _layout.placements, disable_chamfer);
     }
     children();
   }
 }
+module hull_tray_ghosts(hull, weapons = []) {
+  _layout = hull_tray_layout(hull, weapons);
+  _front = _layout.plate_y - hull.inner_length / 2 - hull.deep_end_overhang;
+  if ($preview) translate([0, _front + hull.outer_length / 2, BB_HEIGHT + KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH + KL_HULL_TRAY_PLATE_HEIGHT + KL_ARMY_TRAY_GHOST_LIFT])
+    color(KL_IVORY_WHITE, KL_ARMY_TRAY_GHOST_ALPHA) cuboid([hull.outer_width, hull.outer_length, KL_ARMY_TRAY_GHOST_BASE_HEIGHT], anchor = BOTTOM);
+  army_tray_ghosts(weapons, _layout, recess_depth = 0);
+}
 
-army_tray_parts(part, hull_tray_layout(_hull).units, _hull.outer_height, height_clearance, label_text, label_font, label_text_size, debug_colors, debug_anchors, disable_chamfer)
+army_tray_parts(part, hull_tray_layout(_hull, weapons).units, _hull.outer_height, height_clearance, label_text, label_font, label_text_size, debug_colors, debug_anchors, disable_chamfer)
   hull_tray(_hull, weapons, grid_magnets, debug_colors, disable_chamfer, anchor = BOTTOM)
     if (debug_anchors && part != "assembly") show_anchors();
+if (in_list(part, ["assembly", "tray"]) && show_models) hull_tray_ghosts(_hull, weapons);

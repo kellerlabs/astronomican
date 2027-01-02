@@ -31,46 +31,55 @@ KL_HULL_TRAY_FIT_CLEARANCE = 0.6;                                               
 KL_HULL_TRAY_SIDE_CLEARANCE = 1;                                                   // hull to the tray's sides
 KL_HULL_TRAY_END_CLEARANCE = 3;                                                    // hull to the lock pin blocks behind it
 KL_HULL_TRAY_WEAPON_STRIP = 20;                                                    // least depth in front of the hull for weapons
-KL_HULL_TRAY_WEAPON_SPACING = 15;                                                  // least distance between two weapon magnets
 KL_HULL_TRAY_ARROW_WIDTH = 20;
 KL_HULL_TRAY_ARROW_DEPTH = KL_PRINTING_LAYER_HEIGHT * 3;
 
 /**
  * 🗂️ hull_tray_layout function
  *
- * Returns object(units, plate_y, weapons_y) for the smallest tray that takes a hull with its weapons in front: grid units, the middle of the plate and the row of weapon magnets along Y.
- * The hull's deep end points to the front and the hull stands as far back as it goes.
+ * Returns object(units, plate_y, placements) for the smallest tray that takes a hull with its weapons in front: grid units, the middle of the plate along Y and the weapons as in army_tray_layout().
+ * The hull's deep end points to the front and the hull stands as far back as it goes. The weapons stand in one row, all along X or all along Y, whichever gives the smaller tray that fits the largest crate. A load too large for it renders with a warning.
  *
  * Parameters:
  *   hull (object): entry of hulls.json, see hull_by_name().
+ *   weapons (list, default=[]): see army_tray_tip_group() and army_tray_pedestal_group().
  *
  * Usage:
  *   hull_tray_layout(hull_by_name("Martian hover tank 65x54")).units  // [3, 5]
  */
-function hull_tray_layout(hull) =
+function hull_tray_layout(hull, weapons = []) =
   assert(is_num(hull.outer_width) && is_num(hull.outer_length) && is_num(hull.outer_height) && is_num(hull.deep_end_overhang),
     "The hull's outer_width, outer_length, outer_height and deep_end_overhang must be measured, add them to data/hulls.json")
   let(
-    _ends = 2 * KL_ARMY_TRAY_ANCHOR_DEPTH + KL_HULL_TRAY_END_CLEARANCE + KL_HULL_TRAY_WEAPON_STRIP,
-    _needed = [hull.outer_width + 2 * KL_HULL_TRAY_SIDE_CLEARANCE, hull.outer_length + _ends],
-    _units = [for (size = _needed) max(KL_ARMY_TRAY_UNITS_Y_MIN, ceil((size + BINBASE_SUBTRACTOR) / GRIDFINITY_BASE_UNIT))],
-    _floor_end = army_tray_size(_units).y / 2 - KL_ARMY_TRAY_ANCHOR_DEPTH,
-    _hull_front = _floor_end - KL_HULL_TRAY_END_CLEARANCE - hull.outer_length
+    _layouts = [for (turned = [false, true]) _hull_tray_row(hull, weapons, turned)],
+    _fitting = [for (layout = _layouts) if (max(layout.units) <= KL_ARMY_TRAY_UNITS_X_MAX) layout],
+    _candidates = len(_fitting) > 0 ? _fitting : _layouts,
+    _smallest = _candidates[min_index([for (layout = _candidates) layout.units.x * layout.units.y])]
   )
-  object(units = _units, plate_y = _hull_front + hull.deep_end_overhang + hull.inner_length / 2, weapons_y = (_hull_front - _floor_end) / 2);
+  len(_fitting) > 0 ? _smallest
+  : echo(str("WARNING: The tray takes ", _smallest.units.x, "x", _smallest.units.y, " units, the largest crate has ", KL_ARMY_TRAY_UNITS_X_MAX, "x", KL_ARMY_TRAY_UNITS_X_MAX, ". Split the weapons over several trays.")) _smallest;
 
-/**
- * 🧲 hull_tray_weapon_positions function
- *
- * Returns the [x, y] of each weapon magnet, evenly spaced across the tray.
- *
- * Usage:
- *   hull_tray_weapon_positions(hull_tray_layout(hull), 2)  // [[-31.38, -81.5], [31.38, -81.5]]
- */
-function hull_tray_weapon_positions(layout, count) =
-  let(_spacing = army_tray_size(layout.units).x / max(count, 1))
-  assert(_spacing >= KL_HULL_TRAY_WEAPON_SPACING, str(count, " weapons don't fit side by side, this tray takes ", floor(army_tray_size(layout.units).x / KL_HULL_TRAY_WEAPON_SPACING)))
-  [for (i = [0:1:count - 1])[(i - (count - 1) / 2) * _spacing, layout.weapons_y]];
+// Layout with the weapons along Y, or along X when turned
+function _hull_tray_row(hull, weapons, turned) =
+  let(
+    _items = [for (i = idx(weapons)) each repeat(i, weapons[i].count)],
+    _sizes = [for (item = _items) let(_size = 2 * weapons[item].semi_axes) turned ? [_size.y, _size.x] : _size],
+    _clearances = [for (item = _items) weapons[item].clearance],
+    // space before the first weapon, between two of them and after the last one
+    _gaps = [for (i = [0:len(_items)]) max(i > 0 ? _clearances[i - 1] : 0, i < len(_items) ? _clearances[i] : 0)],
+    _row = sum([for (size = _sizes) size.x], 0) + sum(_gaps),
+    _strip = max([KL_HULL_TRAY_WEAPON_STRIP, each [for (i = idx(_items)) _sizes[i].y + 2 * _clearances[i]]]),
+    _needed = [max(hull.outer_width + 2 * KL_HULL_TRAY_SIDE_CLEARANCE, _row), hull.outer_length + 2 * KL_ARMY_TRAY_ANCHOR_DEPTH + KL_HULL_TRAY_END_CLEARANCE + _strip],
+    _units = [for (size = _needed) max(KL_ARMY_TRAY_UNITS_Y_MIN, ceil((size + BINBASE_SUBTRACTOR - KL_EPSILON) / GRIDFINITY_BASE_UNIT))],
+    _size = army_tray_size(_units),
+    _floor_end = _size.y / 2 - KL_ARMY_TRAY_ANCHOR_DEPTH,
+    _hull_front = _floor_end - KL_HULL_TRAY_END_CLEARANCE - hull.outer_length,
+    _spare = (_size.x - _row) / max(len(_items), 1),
+    // from the tray's side to the near side of each weapon
+    _starts = [for (i = idx(_items)) sum([for (j = [0:1:i - 1]) _sizes[j].x], 0) + sum([for (j = [0:i]) _gaps[j]]) + (i + 0.5) * _spare]
+  )
+  object(units = _units, plate_y = _hull_front + hull.deep_end_overhang + hull.inner_length / 2,
+    placements = [for (i = idx(_items))[_items[i], [_starts[i] + (_sizes[i].x - _size.x) / 2, (_hull_front - _floor_end) / 2], turned && weapons[_items[i]].semi_axes.x != weapons[_items[i]].semi_axes.y]]);
 
 /**
  * 🚜 hull_tray module
@@ -80,17 +89,17 @@ function hull_tray_weapon_positions(layout, count) =
  *
  * Parameters:
  *   hull (object): entry of hulls.json, see hull_by_name().
- *   weapons (int, default=2): magnet pockets for weapons in front of the hull.
+ *   weapons (list, default=[]): loose weapons in front of the hull, see army_tray_tip_group() and army_tray_pedestal_group().
  *   grid_magnets (string, default="corners"): "corners", "all" or "none", pockets for 6x2mm magnets in the feet.
  *
  * Usage:
  *   hull_tray(hull_by_name("Martian hover tank 65x54"));
  */
-module hull_tray(hull, weapons = 2, grid_magnets = "corners", debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
-  _layout = hull_tray_layout(hull);
+module hull_tray(hull, weapons = [], grid_magnets = "corners", debug_colors = false, disable_chamfer = false, anchor = CENTER, spin = 0, orient = UP) {
+  _layout = hull_tray_layout(hull, weapons);
   _size = army_tray_size(_layout.units);
   _floor = KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH;
-  _height = _army_tray_body_height(_floor + KL_HULL_TRAY_PLATE_HEIGHT);
+  _height = max(BB_HEIGHT + _floor + KL_HULL_TRAY_PLATE_HEIGHT, _army_tray_body_height(_floor, weapons, _layout.placements));
   _plate = [hull.inner_width - KL_HULL_TRAY_FIT_CLEARANCE, hull.inner_length - KL_HULL_TRAY_FIT_CLEARANCE, KL_HULL_TRAY_PLATE_HEIGHT + KL_EPSILON];
 
   attachable(anchor, spin, orient, size = [_size.x, _size.y, _height]) {
@@ -104,9 +113,23 @@ module hull_tray(hull, weapons = 2, grid_magnets = "corners", debug_colors = fal
               // points to the deep end, like the one on the insert
               up(KL_EPSILON) regular_prism(3, side = KL_HULL_TRAY_ARROW_WIDTH, h = KL_HULL_TRAY_ARROW_DEPTH + KL_EPSILON, anchor = TOP, spin = -90);
             }
-        position(TOP) tag("remove") move_copies(hull_tray_weapon_positions(_layout, weapons)) _army_tray_magnet_pocket();
+        position(TOP) tag("remove") _army_tray_mount_pockets(weapons, _layout.placements);
       }
+      up(BB_HEIGHT + _floor) _army_tray_mounts(weapons, _layout.placements, disable_chamfer);
     }
     children();
   }
+}
+
+/**
+ * 👻 hull_tray_ghosts module
+ *
+ * Shows the hull and its weapons as transparent blocks with their outlines, see army_tray_ghosts(). Takes the arguments of hull_tray().
+ */
+module hull_tray_ghosts(hull, weapons = []) {
+  _layout = hull_tray_layout(hull, weapons);
+  _front = _layout.plate_y - hull.inner_length / 2 - hull.deep_end_overhang;
+  if ($preview) translate([0, _front + hull.outer_length / 2, BB_HEIGHT + KL_ARMY_TRAY_DECK + KL_ARMY_TRAY_MAGNET_DEPTH + KL_HULL_TRAY_PLATE_HEIGHT + KL_ARMY_TRAY_GHOST_LIFT])
+    color(KL_IVORY_WHITE, KL_ARMY_TRAY_GHOST_ALPHA) cuboid([hull.outer_width, hull.outer_length, KL_ARMY_TRAY_GHOST_BASE_HEIGHT], anchor = BOTTOM);
+  army_tray_ghosts(weapons, _layout, recess_depth = 0);
 }

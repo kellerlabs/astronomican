@@ -60,7 +60,7 @@ See [painting_handle_top_bin/README.md](painting_handle_top_bin/README.md) for d
 
 ### 🚚 Army Tray
 
-Gridfinity tray that carries one unit of magnetized models in a crate, on mixed base sizes, with two end walls and a HomeRacker support as the handle. A hull tray carries one vehicle with its magnetized weapons.
+Gridfinity tray that carries one unit of magnetized models and their loose weapons in a crate, on mixed base sizes, with two end walls and a HomeRacker support as the handle. A hull tray carries one vehicle with its magnetized weapons.
 
 ![Army Tray](./army_tray/parts/renders/army_tray.png) ![Hull Tray](./army_tray/parts/renders/hull_tray.png)
 
