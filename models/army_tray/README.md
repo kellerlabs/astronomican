@@ -5,7 +5,7 @@
 A Gridfinity tray that carries one unit of magnetized models in a [HomeRacker crate](https://github.com/kellerlabs/homeracker/blob/main/models/crates/README.md), on round and oval bases of mixed sizes. Two end walls hold a HomeRacker support as the handle, so the whole unit comes out without touching a model. The [hull tray](#-hull-tray) does the same for a vehicle without a base.
 
 > [!NOTE]
-> Test-printed as a 1x7 tray, the tray itself in TPU. With ten models aboard it stands firmly on its magnets in a 5x7 crate and lifts out by the handle. A crate stacked on top of it is not tested yet.
+> Test-printed as a 1x7 tray, the tray itself in TPU. With ten models aboard it stands firmly on its magnets in a 5x7 crate and lifts out by the handle. A crate stacked on top of it is not tested yet. Also test-printed as a 2x3 tray for a Martian warlord on a 105x70 mm base.
 
 ## 🔧 How
 
@@ -189,6 +189,10 @@ scadm export-png models/army_tray/parts/hull_tray.scad -D 'label_text="Hover Tan
 | **In a 5x7 crate** | **From above** |
 |---|---|
 | ![Army tray in a 5x7 crate](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_in_crate_5x7.jpg) | ![Army tray in a 5x7 crate from above](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_1x7_in_crate_5x7_top_view.jpg) |
+
+| **Martian warlord on a 2x3 tray** |
+|---|
+| ![Martian warlord on a 2x3 tray](https://raw.githubusercontent.com/kellerlabs/assets/main/astronomican/models/army_tray/army_tray_2x3_martian_warlord_aboard.jpg) |
 
 | **Hover tank and cannons on a 3x5 hull tray** | **Next to an army tray in a 5x7 crate** |
 |---|---|
